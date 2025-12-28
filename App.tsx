@@ -99,7 +99,7 @@ const GUESTS: Resident[] = [
     name: { cn: '牵比绒kibi', en: 'Kibi', jp: 'キビ' },
     role: { cn: '绒毛使者', en: 'Fluffy Envoy', jp: 'もふもふ使者' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/images/lifurry-qianbirong.jpeg', // 映射图7: 化妆镜前反光
+    image: 'resource/images/lifurry-qianbirong.jpg', // 映射图7: 化妆镜前反光
     description: {
       cn: '温暖与触感的代名词。作为全网极具人气的兽装博主，他将福瑞文化的治愈力传递给每一个渴求温暖的灵魂。',
       en: 'Synonymous with warmth and touch. A popular blogger who passes on the healing power of Furry culture.',
