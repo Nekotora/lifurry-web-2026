@@ -6,6 +6,8 @@
 
 export type Language = 'cn' | 'en' | 'jp';
 
+export type ViewState = 'home' | 'story' | 'news' | 'profile' | 'tickets';
+
 export interface Resident {
   id: string;
   name: { [key in Language]: string };
@@ -13,17 +15,16 @@ export interface Resident {
   image: string;
   category: { [key in Language]: string };
   description: { [key in Language]: string };
-  bilibili: string; // 新增跳转链接
+  bilibili: string;
 }
 
-export interface Artist {
+export interface NewsItem {
   id: string;
-  name: string;
-  genre: string;
-  day: string;
+  title: string;
+  date: string;
   image: string;
-  description: string;
-  bilibili?: string;
+  excerpt: string;
+  category: string;
 }
 
 export interface ChatMessage {
@@ -32,9 +33,10 @@ export interface ChatMessage {
   isError?: boolean;
 }
 
-export enum Section {
-  HERO = 'hero',
-  STORY = 'story',
-  RESIDENTS = 'residents',
-  TICKETS = 'tickets',
+export interface Artist {
+  id: string;
+  name: string;
+  image: string;
+  day: string;
+  genre: string;
 }

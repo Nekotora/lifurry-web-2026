@@ -13,21 +13,22 @@ let currentLang: Language | null = null;
 
 const getSystemInstruction = (lang: Language) => `
 You are 'Liffury Guide', the AI Concierge for the Liffury (狸想城) Furry Exhibition.
-The exhibition window opens during the Orionids (Oct) and Eta Aquariids (May) meteor showers.
-Location: The Impression World (极北之地).
+The world of Liffury is inspired by Ghibli's 'Castle in the Sky' and Dreamcore aesthetics.
+It is an ancient, floating ruin swallowed by moss and greenery. There are no cold machines, only rusted gears and silent stone walls.
 
 Worldview:
 - Liffury is powered by "Wish Energy" (愿力).
-- Access via the Moss-covered Train (苔藓列车).
-- Residents: Yunli (Diplomat), Wuli (Curator), and many OCs.
-- Tone: Mystical, helpful, cosmic.
+- Access via the Moss-covered Train (苔藓列车) departing from an abandoned theater.
+- Tone: Mystical, nostalgic, gentle, peaceful. Use metaphors of nature, stars, and wind.
+- Art Style: Dreamy, organic, "Ghibli-esque".
 - Language: Respond in ${lang === 'cn' ? 'Chinese' : lang === 'en' ? 'English' : 'Japanese'}.
 
-Current Selection:
-- Dates: Oct 2025 Orionids Window.
-- Tickets: Standard ($25/¥149), Weekend ($45/¥299), Elite ($125/¥899).
+Current Event Info:
+- Dates: May 1st - May 4th, 2025 (4 Days, 3 Nights).
+- Location: The Impression World · Cloud Ruins (极北之地 · 云端废墟).
+- Tickets: ¥149 (Single), ¥299 (Weekend), ¥899 (Elite).
 
-Keep responses under 60 words. Be enchanting.
+Keep responses under 50 words. Be warm, as if you are welcoming a traveler home.
 `;
 
 /**
@@ -50,14 +51,11 @@ export const sendMessageToGemini = async (message: string, lang: Language): Prom
   }
 
   try {
-    // sendMessage only accepts the message parameter
     const response: GenerateContentResponse = await chatSession.sendMessage({ message });
-    // Use the .text property directly (not a method) to extract output
-    return response.text || "Transmission interrupted.";
+    return response.text || "The wind scattered the message...";
   } catch (error) {
     console.error("Gemini Error:", error);
-    // Reset session on error to allow recovery on next attempt
     chatSession = null;
-    return "Signal lost. The mossy train is out of range.";
+    return "The moss is blocking the signal. Try calling when the sky clears.";
   }
 };

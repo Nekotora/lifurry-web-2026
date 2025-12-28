@@ -1,49 +1,52 @@
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
 */
 
-
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
-const StarField = () => {
-  // Reduced star count for performance
-  const stars = useMemo(() => {
-    return Array.from({ length: 15 }).map((_, i) => ({
+const NatureParticles = () => {
+  const particles = useMemo(() => {
+    return Array.from({ length: 30 }).map((_, i) => ({
       id: i,
-      size: Math.random() * 2 + 1,
+      size: Math.random() * 5 + 3,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      duration: Math.random() * 3 + 2,
-      delay: Math.random() * 2,
-      opacity: Math.random() * 0.7 + 0.3
+      duration: Math.random() * 15 + 10,
+      delay: Math.random() * 10,
+      color: i % 5 === 0 ? '#fb923c' : '#34d399', // 橘黄色微粒 vs 浅绿色落叶
+      rotation: Math.random() * 360,
     }));
   }, []);
 
   return (
-    <div className="absolute inset-0 z-0 pointer-events-none">
-      {stars.map((star) => (
+    <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      {particles.map((p) => (
         <motion.div
-          key={star.id}
-          className="absolute rounded-full bg-white will-change-[opacity,transform]"
+          key={p.id}
+          className="absolute"
           style={{
-            left: `${star.x}%`,
-            top: `${star.y}%`,
-            width: star.size,
-            height: star.size,
-            transform: 'translateZ(0)'
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.size,
+            height: p.size * 0.7,
+            backgroundColor: p.color,
+            borderRadius: '50% 0 50% 0', // 叶片/花蕊形状
+            opacity: 0.25,
           }}
-          initial={{ opacity: star.opacity, scale: 1 }}
           animate={{
-            opacity: [star.opacity, 1, star.opacity],
-            scale: [1, 1.5, 1],
+            x: [0, 300, 600],
+            y: [0, -120, 40, -120],
+            rotate: [p.rotation, p.rotation + 360],
+            opacity: [0, 0.4, 0],
           }}
           transition={{
-            duration: star.duration * 2, // Slower animation
+            duration: p.duration,
             repeat: Infinity,
-            ease: "easeInOut",
-            delay: star.delay,
+            ease: "linear",
+            delay: p.delay,
           }}
         />
       ))}
@@ -53,60 +56,38 @@ const StarField = () => {
 
 const FluidBackground: React.FC = () => {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#31326f] via-[#28295c] to-[#1f2048]">
-      
-      <StarField />
+    <div className="fixed inset-0 -z-10 overflow-hidden bg-[#fdfdf9]">
+      <NatureParticles />
 
-      {/* Blob 1: Mint - Optimized Blur (60px -> 40px) and Animation Speed */}
+      {/* 模拟林间漏光 (Komorebi) */}
       <motion.div
-        className="absolute top-[-10%] left-[-10%] w-[90vw] h-[90vw] bg-[#a8fbd3] rounded-full mix-blend-screen filter blur-[40px] opacity-30 will-change-transform"
+        className="absolute top-[-20%] right-[-10%] w-[120vw] h-[80vh] bg-orange-50/20 rounded-full blur-[120px]"
         animate={{
-          x: [0, 50, -25, 0],
-          y: [0, -25, 25, 0],
+          x: [-30, 30, -30],
+          opacity: [0.1, 0.3, 0.1]
         }}
-        transition={{
-          duration: 25,
-          repeat: Infinity,
-          ease: "linear"
-        }}
-        style={{ transform: 'translateZ(0)' }}
+        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Blob 2: Teal */}
+      {/* 苔藓绿主体晕染 */}
       <motion.div
-        className="absolute top-[20%] right-[-20%] w-[100vw] h-[80vw] bg-[#4fb7b3] rounded-full mix-blend-screen filter blur-[40px] opacity-20 will-change-transform"
+        className="absolute bottom-[-10%] left-[-10%] w-[100vw] h-[100vw] bg-emerald-50/40 rounded-full blur-[100px]"
         animate={{
-          x: [0, -50, 25, 0],
-          y: [0, 50, -25, 0],
+          scale: [1, 1.05, 1],
+          x: [-15, 15, -15]
         }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-        style={{ transform: 'translateZ(0)' }}
+        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Blob 3: Periwinkle */}
+      {/* 橘黄色暖光晕染 */}
       <motion.div
-        className="absolute bottom-[-20%] left-[20%] w-[80vw] h-[80vw] bg-[#637ab9] rounded-full mix-blend-screen filter blur-[40px] opacity-20 will-change-transform"
-        animate={{
-          x: [0, 75, -75, 0],
-          y: [0, -50, 50, 0],
-        }}
-        transition={{
-          duration: 35,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-        style={{ transform: 'translateZ(0)' }}
+        className="absolute top-[30%] left-[-10%] w-[50vw] h-[50vw] bg-orange-100/10 rounded-full blur-[100px]"
+        animate={{ opacity: [0.05, 0.2, 0.05] }}
+        transition={{ duration: 18, repeat: Infinity }}
       />
 
-      {/* Static Grain Overlay */}
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-overlay pointer-events-none"></div>
-      
-      {/* Vignette */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-black/10 to-black/60 pointer-events-none" />
+      {/* 纸质颗粒纹理 */}
+      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] pointer-events-none" />
     </div>
   );
 };

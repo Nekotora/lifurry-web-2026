@@ -18,9 +18,9 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
   const [isOpen, setIsOpen] = useState(false);
   
   const placeholders = {
-    cn: '你好！我是狸想城指南。想了解关于城里的居民或购票吗？',
-    en: 'Hello! I am the Liffury Guide. Ask me anything about residents or entry!',
-    jp: 'こんにちは！リフューリーガイドです。住民や入街について何でも聞いてください。'
+    cn: '你好！我是云狸。想了解关于城里的居民或购票吗？',
+    en: 'Hello! I am Yun Li. Ask me anything about residents or entry!',
+    jp: 'こんにちは！雲狸です。住民や入街について何でも聞いてください。'
   };
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -55,47 +55,66 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end pointer-events-auto">
+    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-[150] flex flex-col items-end pointer-events-auto">
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="mb-4 w-[90vw] md:w-96 bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            className="mb-4 w-[90vw] md:w-96 bg-white/95 backdrop-blur-xl border border-yellow-200 rounded-[2rem] overflow-hidden shadow-2xl shadow-yellow-900/10 flex flex-col"
           >
-            <div className="bg-gradient-to-r from-[#1a1b3b] to-[#4fb7b3]/30 p-4 flex justify-between items-center border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#fcd34d] animate-pulse" />
-                <h3 className="font-heading font-bold text-white tracking-wider">LIFFURY GUIDE</h3>
+            {/* Header */}
+            <div className="bg-yellow-500 p-5 flex justify-between items-center text-white relative overflow-hidden">
+              <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
+              <div className="flex items-center gap-4 relative z-10">
+                <div className="w-12 h-12 rounded-full border-[3px] border-white/50 overflow-hidden shadow-sm bg-yellow-200">
+                   {/* Yun Li Avatar Placeholder */}
+                   <img src="https://images.unsplash.com/photo-1542353436-312f0e1f67ff?w=800&q=80" alt="Yun Li" className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg leading-tight">云狸</h3>
+                  <p className="text-[10px] uppercase tracking-wider opacity-90 font-bold bg-white/20 px-2 py-0.5 rounded-full inline-block mt-1">狸想城客服平台</p>
+                </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="text-white/50 hover:text-white" data-hover="true">
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsOpen(false)} className="text-white/70 hover:text-white transition-colors relative z-10" data-hover="true">
+                <X className="w-6 h-6" />
               </button>
             </div>
 
-            <div ref={chatContainerRef} className="h-64 md:h-80 overflow-y-auto p-4 space-y-3">
+            {/* Chat Area */}
+            <div ref={chatContainerRef} className="h-64 md:h-80 overflow-y-auto p-5 space-y-4 bg-[#fffdf9]">
               {messages.map((msg, idx) => (
                 <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] p-3 rounded-lg text-sm ${msg.role === 'user' ? 'bg-[#4fb7b3] text-black' : 'bg-white/10 text-gray-200 border border-white/5'}`}>
+                  <div className={`max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-yellow-500 text-white shadow-md rounded-br-none' : 'bg-white text-emerald-950 border border-yellow-100 shadow-sm rounded-bl-none'}`}>
                     {msg.text}
                   </div>
                 </div>
               ))}
-              {isLoading && <div className="animate-pulse text-xs text-white/50">Processing...</div>}
+              {isLoading && (
+                <div className="flex items-center gap-2 text-xs text-yellow-600/50 font-bold pl-2">
+                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce" />
+                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce delay-75" />
+                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce delay-150" />
+                </div>
+              )}
             </div>
 
-            <div className="p-3 border-t border-white/10 bg-black/40">
-              <div className="flex gap-2">
+            {/* Input Area */}
+            <div className="p-4 border-t border-yellow-100 bg-white relative z-10">
+              <div className="flex gap-2 bg-yellow-50 rounded-full px-5 py-1 border border-yellow-100 focus-within:border-yellow-300 transition-colors">
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                  placeholder={lang === 'cn' ? '咨询关于狸想城...' : 'Ask about Liffury...'}
-                  className="flex-1 bg-transparent text-white placeholder-white/30 text-sm focus:outline-none"
+                  placeholder={lang === 'cn' ? '输入您的问题...' : 'Type a message...'}
+                  className="flex-1 bg-transparent text-emerald-950 placeholder-yellow-900/30 text-sm focus:outline-none py-3 font-medium"
                 />
-                <button onClick={handleSend} disabled={isLoading || !input.trim()} className="p-2 text-[#4fb7b3]"><Send className="w-4 h-4" /></button>
+                <button onClick={handleSend} disabled={isLoading || !input.trim()} className="text-yellow-500 hover:text-yellow-600 transition-colors"><Send className="w-5 h-5" /></button>
+              </div>
+              <div className="text-center mt-3">
+                <p className="text-[9px] font-black text-yellow-900/20 uppercase tracking-[0.2em]">POWERED BY 次元箱</p>
               </div>
             </div>
           </motion.div>
@@ -106,10 +125,10 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-tr from-[#1a1b3b] to-[#4fb7b3] flex items-center justify-center shadow-lg border border-white/20 z-50"
+        className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-yellow-500 flex items-center justify-center shadow-xl border-4 border-white z-[151] shadow-yellow-600/20 text-white"
         data-hover="true"
       >
-        {isOpen ? <X className="text-white" /> : <MessageCircle className="text-white" />}
+        {isOpen ? <X /> : <MessageCircle />}
       </motion.button>
     </div>
   );

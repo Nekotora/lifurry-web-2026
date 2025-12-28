@@ -15,15 +15,15 @@ const LanguageToggle: React.FC<LanguageToggleProps> = ({ current, onChange }) =>
   ];
 
   return (
-    <div className="flex gap-2 bg-white/10 backdrop-blur-md p-1 rounded-full border border-white/10">
+    <div className="flex gap-2 bg-emerald-900/5 backdrop-blur-md p-1 rounded-full border border-emerald-900/10">
       {langs.map((l) => (
         <button
           key={l.id}
           onClick={() => onChange(l.id)}
           className={`px-3 py-1 text-xs font-bold rounded-full transition-all duration-300 ${
             current === l.id 
-              ? 'bg-white text-black' 
-              : 'text-white/50 hover:text-white'
+              ? 'bg-emerald-900 text-white shadow-md' 
+              : 'text-emerald-900/50 hover:text-emerald-900 hover:bg-emerald-900/5'
           }`}
           data-hover="true"
         >
