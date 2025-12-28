@@ -21,7 +21,7 @@ const GUESTS: Resident[] = [
     name: { cn: '演武大虎', en: 'Yanwu Tiger', jp: 'エンムタイガー' },
     role: { cn: '力量之源', en: 'Power Source', jp: '力の源' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-yanwu.jpg', // 映射图1: 裁判服大虎
+    image: '/resource/images/lifurry-yanwu.jpg', // 映射图1: 裁判服大虎
     description: {
       cn: '2013年进入Furry文化圈，通过华丽的摄影技术、极具高级感的摄影镜头，吸引到数以万计的圈内粉丝，全网粉丝超20万的兽装博主。',
       en: 'Entered the Furry circle in 2013, attracting tens of thousands of fans through gorgeous photography and high-end lenses.',
@@ -34,7 +34,7 @@ const GUESTS: Resident[] = [
     name: { cn: '银碳Gintan', en: 'Gintan', jp: 'ギンタン' },
     role: { cn: '节拍掌控者', en: 'Beat Master', jp: 'ビートマスター' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-yintan.jpg', // 映射图5: 夹克老虎 (镜面/特写)
+    image: '/resource/images/lifurry-yintan.jpg', // 映射图5: 夹克老虎 (镜面/特写)
     description: {
       cn: '以充满张力的舞蹈席卷全网，将街舞与兽装完美结合的顶级舞者。通过极具感染力的舞台表现，连接了无数热爱福瑞的心。',
       en: 'A top dancer who combines street dance with fursuiting, sweeping the web with high-tension performances.',
@@ -47,7 +47,7 @@ const GUESTS: Resident[] = [
     name: { cn: '一块电鹿板', en: 'Circuit Deer', jp: '回路ジカ' },
     role: { cn: '愿力转化', en: 'Energy Sync', jp: 'エネルギー同期' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-dianlu.jpg', // 映射图2: 棕色鹿跪姿
+    image: '/resource/images/lifurry-dianlu.jpg', // 映射图2: 棕色鹿跪姿
     description: {
       cn: '其设计灵感源于科技与自然的碰撞。在狸想城中，他负责将散落的幻想转化为城市运转的愿力能量。',
       en: 'Inspired by the collision of technology and nature. Converts scattered fantasies into city energy.',
@@ -60,7 +60,7 @@ const GUESTS: Resident[] = [
     name: { cn: '魔法少年电池er', en: 'Battery-er', jp: '魔法少年バッテリー' },
     role: { cn: '星火守护', en: 'Star Guard', jp: '星の守護者' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-dianchi.jpg', // 映射图4: 白青色角色坐姿
+    image: '/resource/images/lifurry-dianchi.jpg', // 映射图4: 白青色角色坐姿
     description: {
       cn: '怀揣星光与梦想的少年，每一次按下快门都是对愿望力量的精准捕捉。全网粉丝超20万的资深创作者。',
       en: 'A young man with starlight and dreams. Every shutter press is a precise capture of the power of wishes.',
@@ -73,7 +73,7 @@ const GUESTS: Resident[] = [
     name: { cn: '果糖含量', en: 'Fructose', jp: 'フルクトース' },
     role: { cn: '甜蜜氛围', en: 'Sweet Vibe', jp: 'スイートバイブ' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-guotang.jpg', // 映射图6: 橘色女仆装狐狸
+    image: '/resource/images/lifurry-guotang.jpg', // 映射图6: 橘色女仆装狐狸
     description: {
       cn: '狸想城中最甜蜜的存在，用元气满满的笑容和精致的装扮，治愈着每一位迷失在印象世界中的人类。',
       en: 'The sweetest presence in Liffury, healing humans lost in the impression world with a vibrant smile.',
@@ -86,7 +86,7 @@ const GUESTS: Resident[] = [
     name: { cn: '茭白柒', en: 'White Bamboo', jp: 'マコモナナ' },
     role: { cn: '雾中仙灵', en: 'Mist Spirit', jp: '霧の精霊' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-jiaobai.jpg', // 映射图3: 蓝色角/披风倚门
+    image: '/resource/images/lifurry-jiaobai.jpg', // 映射图3: 蓝色角/披风倚门
     description: {
       cn: '常年游走于狸想城的边缘。他通过独特的摄影视角，向世人展示了印象城市不为人知的静谧一面。',
       en: 'Roams the edges of Liffury, showing the world the unknown quiet side of the city through a unique lens.',
@@ -99,7 +99,7 @@ const GUESTS: Resident[] = [
     name: { cn: '牵比绒kibi', en: 'Kibi', jp: 'キビ' },
     role: { cn: '绒毛使者', en: 'Fluffy Envoy', jp: 'もふもふ使者' },
     category: { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    image: 'resource/lifurry-qianbirong.jpeg', // 映射图7: 化妆镜前反光
+    image: '/resource/images/lifurry-qianbirong.jpg', // 映射图7: 化妆镜前反光
     description: {
       cn: '温暖与触感的代名词。作为全网极具人气的兽装博主，他将福瑞文化的治愈力传递给每一个渴求温暖的灵魂。',
       en: 'Synonymous with warmth and touch. A popular blogger who passes on the healing power of Furry culture.',
