@@ -104,32 +104,46 @@ const HomeView: React.FC<{ t: any; lang: Language; setView: (v: ViewState) => vo
     <div className="flex flex-col gap-0 pb-32">
       {/* Hero Section */}
       <section className="relative h-[100svh] min-h-[600px] flex flex-col items-center justify-center text-center px-6 overflow-hidden">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="flex items-center gap-6 text-sm md:text-lg font-mono text-emerald-900 tracking-[0.4em] uppercase mb-12 bg-white/60 px-10 py-5 rounded-full backdrop-blur-xl border border-white/50 shadow-sm"
-        >
-          <span className="flex items-center gap-2 font-black"><MapPin className="w-4 h-4 text-orange-400" />{t.hero.location}</span>
-          <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-ping"/>
-          <span className="flex items-center gap-2 font-black"><Calendar className="w-4 h-4 text-orange-400" />{t.hero.date}</span>
-        </motion.div>
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0">
+          <img src="resource/lifurry-main.jpg" alt="Background" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-white/20"></div>
+        </div>
 
-        <h1 className="text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] font-black tracking-tighter text-emerald-950 italic drop-shadow-lg select-none mb-12">
-          {t.title}
-        </h1>
-        
-        <p className="text-xl md:text-3xl font-light text-emerald-900/80 leading-relaxed font-zh tracking-widest mb-16">
-          {t.subtitle}
-        </p>
+        <div className="relative z-10 flex flex-col items-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+            className="flex items-center gap-6 text-sm md:text-lg font-mono text-emerald-900 tracking-[0.4em] uppercase mb-12 bg-white/60 px-10 py-5 rounded-full backdrop-blur-xl border border-white/50 shadow-sm"
+          >
+            <span className="flex items-center gap-2 font-black"><MapPin className="w-4 h-4 text-orange-400" />{t.hero.location}</span>
+            <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-ping"/>
+            <span className="flex items-center gap-2 font-black"><Calendar className="w-4 h-4 text-orange-400" />{t.hero.date}</span>
+          </motion.div>
 
-        <button 
-          onClick={() => setView('tickets')}
-          className="group flex items-center gap-4 bg-emerald-900 text-white px-10 py-5 rounded-full font-heading font-black tracking-[0.2em] uppercase transition-all duration-300 hover:bg-orange-500 shadow-xl hover:scale-105"
-        >
-          <span>{t.home.buyNow}</span>
-          <Sparkles className="w-5 h-5 text-orange-400 group-hover:rotate-45 transition-transform" />
-        </button>
+          <h1 
+            className="text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] font-black tracking-tighter text-emerald-950 italic drop-shadow-lg select-none mb-12"
+            style={{ WebkitTextStroke: '2px #ffffff' }}
+          >
+            {t.title}
+          </h1>
+          
+          <p 
+            className="text-xl md:text-3xl font-bold text-emerald-950 leading-relaxed font-zh tracking-widest mb-16"
+            style={{ WebkitTextStroke: '1px #ffffff', textShadow: '0 0 10px rgba(255,255,255,0.5)' }}
+          >
+            {t.subtitle}
+          </p>
+
+          <button 
+            onClick={() => setView('tickets')}
+            className="group flex items-center gap-4 bg-emerald-900 text-white px-10 py-5 rounded-full font-heading font-black tracking-[0.2em] uppercase transition-all duration-300 hover:bg-orange-500 shadow-xl hover:scale-105"
+          >
+            <span>{t.home.buyNow}</span>
+            <Sparkles className="w-5 h-5 text-orange-400 group-hover:rotate-45 transition-transform" />
+          </button>
+        </div>
       </section>
 
       {/* Story Preview Section (Integrated Style) */}
