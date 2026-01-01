@@ -1,8 +1,8 @@
 
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
-*/
+
+
+
+
 
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Sparkles } from 'lucide-react';
@@ -64,13 +64,15 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             className="mb-4 w-[90vw] md:w-96 bg-white/95 backdrop-blur-xl border border-yellow-200 rounded-[2rem] overflow-hidden shadow-2xl shadow-yellow-900/10 flex flex-col"
           >
-            {/* Header */}
             <div className="bg-yellow-500 p-5 flex justify-between items-center text-white relative overflow-hidden">
               <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
               <div className="flex items-center gap-4 relative z-10">
                 <div className="w-12 h-12 rounded-full border-[3px] border-white/50 overflow-hidden shadow-sm bg-yellow-200">
-                   {/* Yun Li Avatar Placeholder */}
-                   <img src="https://images.unsplash.com/photo-1542353436-312f0e1f67ff?w=800&q=80" alt="Yun Li" className="w-full h-full object-cover" />
+                  <img
+                    src="/resource/lifurry-main.jpg"
+                    alt="AI"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg leading-tight">云狸</h3>
@@ -82,7 +84,6 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
               </button>
             </div>
 
-            {/* Chat Area */}
             <div ref={chatContainerRef} className="h-64 md:h-80 overflow-y-auto p-5 space-y-4 bg-[#fffdf9]">
               {messages.map((msg, idx) => (
                 <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -100,7 +101,6 @@ const AIChat: React.FC<AIChatProps> = ({ lang }) => {
               )}
             </div>
 
-            {/* Input Area */}
             <div className="p-4 border-t border-yellow-100 bg-white relative z-10">
               <div className="flex gap-2 bg-yellow-50 rounded-full px-5 py-1 border border-yellow-100 focus-within:border-yellow-300 transition-colors">
                 <input

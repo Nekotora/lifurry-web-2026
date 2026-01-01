@@ -1,0 +1,563 @@
+
+
+
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+
+async function request<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${API_BASE}${endpoint}`;
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...options.headers as Record<string, string>,
+  };
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    credentials: 'include', 
+  });
+
+  
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    
+    if (!response.ok) {
+      throw new Error(`请求失败: ${response.status} ${response.statusText}`);
+    }
+    return {} as T;
+  }
+
+  if (!response.ok) {
+    
+    if (response.status === 401 && !endpoint.includes('/auth/refresh')) {
+      const refreshed = await refreshToken();
+      if (refreshed) {
+        
+        return request(endpoint, options);
+      }
+    }
+    throw new Error(data.error || '请求失败');
+  }
+
+  return data;
+}
+
+
+
+
+async function refreshToken(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+
+    if (response.ok) {
+      const data = await response.json().catch(() => null) as any;
+      return !!data?.success;
+    }
+    
+    
+    return false;
+  } catch (error) {
+    
+    return false;
+  }
+}
+
+
+
+export interface User {
+  id: string;
+  phone?: string;
+  email?: string;
+  name: string;
+  role: 'RESIDENT' | 'ADMIN' | 'SUPER_ADMIN';
+  avatar?: string;
+  bio?: string;
+  race?: string;
+  status: 'ACTIVE' | 'INACTIVE' | 'BANNED' | 'DELETED';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  data?: {
+    user: User;
+  };
+  error?: string;
+}
+
+export const authApi = {
+  
+
+
+  register: async (data: {
+    phone: string;
+    password: string;
+    name: string;
+    email?: string;
+  }): Promise<AuthResponse> => {
+    const response = await request<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return response;
+  },
+
+  
+
+
+  login: async (identifier: string, password: string): Promise<AuthResponse> => {
+    const response = await request<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+    return response;
+  },
+
+  
+
+
+  logout: async (): Promise<void> => {
+    await request('/auth/logout', { method: 'POST' });
+  },
+
+  
+
+
+  getCurrentUser: async (): Promise<{ success: boolean; data?: User }> => {
+    try {
+      return await request('/users/profile');
+    } catch (error) {
+      
+      if (error instanceof Error && error.message.includes('401')) {
+        return { success: false };
+      }
+      throw error;
+    }
+  },
+};
+
+
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export const userApi = {
+  
+
+
+  getUsers: async (params?: {
+    page?: number;
+    limit?: number;
+    role?: string;
+    status?: string;
+    search?: string;
+  }): Promise<{ success: boolean; data: PaginatedResponse<User> }> => {
+    const query = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined) {
+          query.set(key, String(value));
+        }
+      });
+    }
+    return request(`/users?${query.toString()}`);
+  },
+
+  
+
+
+  updateRole: async (userId: string, role: string): Promise<{ success: boolean; data?: User }> => {
+    return request(`/users/${userId}/role`, {
+      method: 'PUT',
+      body: JSON.stringify({ role }),
+    });
+  },
+
+  
+
+
+  banUser: async (userId: string): Promise<{ success: boolean }> => {
+    return request(`/users/${userId}/ban`, { method: 'POST' });
+  },
+
+  
+
+
+  unbanUser: async (userId: string): Promise<{ success: boolean }> => {
+    return request(`/users/${userId}/unban`, { method: 'POST' });
+  },
+
+  
+
+
+  getStats: async (): Promise<{ success: boolean; data: {
+    total: number;
+    residents: number;
+    admins: number;
+    superAdmins: number;
+    active: number;
+    banned: number;
+  }}> => {
+    return request('/users/stats');
+  },
+
+  
+
+
+  updateProfile: async (data: {
+    name?: string;
+    avatar?: string;
+    bio?: string;
+    race?: string;
+    phone?: string;
+  }): Promise<{ success: boolean; data?: User }> => {
+    return request('/users/profile', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  
+
+
+  changePassword: async (currentPassword: string, newPassword: string): Promise<{ success: boolean }> => {
+    return request('/users/password', {
+      method: 'PUT',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+};
+
+
+
+export interface Content {
+  id: string;
+  type: 'PAGE' | 'NEWS' | 'RESIDENT' | 'TICKET' | 'BANNER' | 'CONFIG';
+  slug: string;
+  titleCn: string;
+  titleEn?: string;
+  titleJp?: string;
+  contentCn?: string;
+  contentEn?: string;
+  contentJp?: string;
+  metadata?: string;
+  image?: string;
+  images?: string;
+  sortOrder: number;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  authorId: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+}
+
+export const contentApi = {
+  
+
+
+  getContents: async (params?: {
+    page?: number;
+    limit?: number;
+    type?: string;
+    status?: string;
+    search?: string;
+  }): Promise<{ success: boolean; data: PaginatedResponse<Content> }> => {
+    const query = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined) {
+          query.set(key, String(value));
+        }
+      });
+    }
+    return request(`/contents?${query.toString()}`);
+  },
+
+  
+
+
+  getContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
+    return request(`/contents/${id}`);
+  },
+
+  
+
+
+  createContent: async (data: Partial<Content>): Promise<{ success: boolean; data?: Content }> => {
+    return request('/contents', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  
+
+
+  updateContent: async (id: string, data: Partial<Content>): Promise<{ success: boolean; data?: Content }> => {
+    return request(`/contents/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  
+
+
+  publishContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
+    return request(`/contents/${id}/publish`, { method: 'POST' });
+  },
+
+  
+
+
+  unpublishContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
+    return request(`/contents/${id}/unpublish`, { method: 'POST' });
+  },
+
+  
+
+
+  deleteContent: async (id: string): Promise<{ success: boolean }> => {
+    return request(`/contents/${id}`, { method: 'DELETE' });
+  },
+
+  
+
+
+  getStats: async (): Promise<{ success: boolean; data: {
+    total: number;
+    published: number;
+    draft: number;
+    byType: Record<string, number>;
+  }}> => {
+    return request('/contents/stats');
+  },
+};
+
+
+
+export const configApi = {
+  
+
+
+  getAllConfigs: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
+    return request('/config');
+  },
+
+  
+
+
+  getConfig: async (key: string): Promise<{ success: boolean; data: { key: string; value: unknown } }> => {
+    return request(`/config/${key}`);
+  },
+
+  
+
+
+  setConfig: async (key: string, value: unknown, description?: string): Promise<{ success: boolean }> => {
+    return request(`/config/${key}`, {
+      method: 'PUT',
+      body: JSON.stringify({ value, description }),
+    });
+  },
+
+  
+
+
+  bulkUpdate: async (configs: Record<string, unknown>): Promise<{ success: boolean }> => {
+    return request('/config/bulk', {
+      method: 'PUT',
+      body: JSON.stringify({ configs }),
+    });
+  },
+
+  
+
+
+  getPublicConfig: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
+    return request('/public/config');
+  },
+};
+
+
+
+function getApiOrigin(): string {
+  
+  
+  return API_BASE.replace(/\/api\/?$/, '');
+}
+
+const PUBLIC_API_BASE = `${getApiOrigin()}/api/public`;
+
+export const publicApi = {
+  
+
+
+  getConfig: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
+    try {
+      const response = await fetch(`${PUBLIC_API_BASE}/config`, {
+        
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        return { success: false, data: {} };
+      }
+      return response.json();
+    } catch (error) {
+      console.error('获取配置失败:', error);
+      return { success: false, data: {} };
+    }
+  },
+
+  
+
+
+  getContents: async (type: string, limit?: number): Promise<{ success: boolean; data: Content[] }> => {
+    try {
+      const query = new URLSearchParams({ type });
+      if (limit) query.set('limit', String(limit));
+      const response = await fetch(`${PUBLIC_API_BASE}/contents?${query.toString()}`, {
+        
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        return { success: false, data: [] };
+      }
+      return response.json();
+    } catch (error) {
+      console.error('获取内容列表失败:', error);
+      return { success: false, data: [] };
+    }
+  },
+
+  
+
+
+  getContentBySlug: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
+    try {
+      const response = await fetch(`${PUBLIC_API_BASE}/contents/${encodeURIComponent(slug)}`, {
+        
+        cache: 'no-store',
+      });
+      if (response.status === 404) {
+        return { success: false };
+      }
+      if (!response.ok) {
+        console.error(`获取内容失败: ${response.status} ${response.statusText}`);
+        return { success: false };
+      }
+      const result = await response.json();
+      return result;
+    } catch (error) {
+      console.error('获取内容失败:', error);
+      return { success: false };
+    }
+  },
+
+  
+
+
+  getNews: async (limit = 10): Promise<{ success: boolean; data: Content[] }> => {
+    return publicApi.getContents('NEWS', limit);
+  },
+
+  
+
+
+  getGuests: async (limit = 20): Promise<{ success: boolean; data: Content[] }> => {
+    return publicApi.getContents('RESIDENT', limit);
+  },
+
+  
+
+
+  getTickets: async (): Promise<{ success: boolean; data: Content[] }> => {
+    return publicApi.getContents('TICKET', 10);
+  },
+
+  
+
+
+  getPageConfig: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
+    return publicApi.getContentBySlug(slug);
+  },
+};
+
+
+
+export interface Upload {
+  id: string;
+  filename: string;
+  storedName: string;
+  mimeType: string;
+  size: number;
+  path: string;
+  url: string;
+  alt?: string;
+  category?: string;
+  uploaderId: string;
+  createdAt: string;
+}
+
+export const uploadApi = {
+  
+
+
+  uploadFile: async (file: File, alt?: string, category?: string): Promise<{ success: boolean; data?: Upload }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (alt) formData.append('alt', alt);
+    if (category) formData.append('category', category);
+
+    const response = await fetch(`${API_BASE}/uploads`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include',
+    });
+
+    return response.json();
+  },
+
+  
+
+
+  getUploads: async (params?: {
+    page?: number;
+    limit?: number;
+    category?: string;
+    search?: string;
+  }): Promise<{ success: boolean; data: PaginatedResponse<Upload> }> => {
+    const query = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined) {
+          query.set(key, String(value));
+        }
+      });
+    }
+    return request(`/uploads?${query.toString()}`);
+  },
+
+  
+
+
+  deleteUpload: async (id: string): Promise<{ success: boolean }> => {
+    return request(`/uploads/${id}`, { method: 'DELETE' });
+  },
+};
+

@@ -1,7 +1,7 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
-*/
+
+
+
+
 
 
 import React from 'react';
@@ -25,7 +25,6 @@ const ArtistCard: React.FC<ArtistCardProps> = ({ artist, onClick }) => {
       data-hover="true"
       onClick={onClick}
     >
-      {/* Image Background with Zoom */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.img 
           src={artist.image} 
@@ -40,7 +39,6 @@ const ArtistCard: React.FC<ArtistCardProps> = ({ artist, onClick }) => {
         <div className="absolute inset-0 bg-black/30 group-hover:bg-[#637ab9]/20 transition-colors duration-500" />
       </div>
 
-      {/* Overlay Info */}
       <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-between pointer-events-none">
         <div className="flex justify-between items-start">
            <span className="text-xs font-mono border border-white/30 px-2 py-1 rounded-full backdrop-blur-md">

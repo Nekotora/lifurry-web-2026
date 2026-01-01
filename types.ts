@@ -1,8 +1,8 @@
 
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
-*/
+
+
+
+
 
 export type Language = 'cn' | 'en' | 'jp';
 
@@ -15,7 +15,9 @@ export interface Resident {
   image: string;
   category: { [key in Language]: string };
   description: { [key in Language]: string };
-  bilibili: string;
+  bilibili?: string;
+  weibo?: string;
+  twitter?: string;
 }
 
 export interface NewsItem {
