@@ -1,8 +1,4 @@
-
-
-
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request<T>(
   endpoint: string,
@@ -18,15 +14,15 @@ async function request<T>(
   const response = await fetch(url, {
     ...options,
     headers,
-    credentials: 'include', 
+    credentials: 'include',
   });
 
-  
+
   let data;
   try {
     data = await response.json();
   } catch {
-    
+
     if (!response.ok) {
       throw new Error(`请求失败: ${response.status} ${response.statusText}`);
     }
@@ -34,11 +30,11 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    
+
     if (response.status === 401 && !endpoint.includes('/auth/refresh')) {
       const refreshed = await refreshToken();
       if (refreshed) {
-        
+
         return request(endpoint, options);
       }
     }
@@ -62,11 +58,11 @@ async function refreshToken(): Promise<boolean> {
       const data = await response.json().catch(() => null) as any;
       return !!data?.success;
     }
-    
-    
+
+
     return false;
   } catch (error) {
-    
+
     return false;
   }
 }
@@ -96,7 +92,7 @@ export interface AuthResponse {
 }
 
 export const authApi = {
-  
+
 
 
   register: async (data: {
@@ -112,7 +108,7 @@ export const authApi = {
     return response;
   },
 
-  
+
 
 
   login: async (identifier: string, password: string): Promise<AuthResponse> => {
@@ -123,21 +119,21 @@ export const authApi = {
     return response;
   },
 
-  
+
 
 
   logout: async (): Promise<void> => {
     await request('/auth/logout', { method: 'POST' });
   },
 
-  
+
 
 
   getCurrentUser: async (): Promise<{ success: boolean; data?: User }> => {
     try {
       return await request('/users/profile');
     } catch (error) {
-      
+
       if (error instanceof Error && error.message.includes('401')) {
         return { success: false };
       }
@@ -157,7 +153,7 @@ export interface PaginatedResponse<T> {
 }
 
 export const userApi = {
-  
+
 
 
   getUsers: async (params?: {
@@ -178,7 +174,7 @@ export const userApi = {
     return request(`/users?${query.toString()}`);
   },
 
-  
+
 
 
   updateRole: async (userId: string, role: string): Promise<{ success: boolean; data?: User }> => {
@@ -188,35 +184,37 @@ export const userApi = {
     });
   },
 
-  
+
 
 
   banUser: async (userId: string): Promise<{ success: boolean }> => {
     return request(`/users/${userId}/ban`, { method: 'POST' });
   },
 
-  
+
 
 
   unbanUser: async (userId: string): Promise<{ success: boolean }> => {
     return request(`/users/${userId}/unban`, { method: 'POST' });
   },
 
-  
 
 
-  getStats: async (): Promise<{ success: boolean; data: {
-    total: number;
-    residents: number;
-    admins: number;
-    superAdmins: number;
-    active: number;
-    banned: number;
-  }}> => {
+
+  getStats: async (): Promise<{
+    success: boolean; data: {
+      total: number;
+      residents: number;
+      admins: number;
+      superAdmins: number;
+      active: number;
+      banned: number;
+    }
+  }> => {
     return request('/users/stats');
   },
 
-  
+
 
 
   updateProfile: async (data: {
@@ -232,7 +230,7 @@ export const userApi = {
     });
   },
 
-  
+
 
 
   changePassword: async (currentPassword: string, newPassword: string): Promise<{ success: boolean }> => {
@@ -267,7 +265,7 @@ export interface Content {
 }
 
 export const contentApi = {
-  
+
 
 
   getContents: async (params?: {
@@ -288,14 +286,14 @@ export const contentApi = {
     return request(`/contents?${query.toString()}`);
   },
 
-  
+
 
 
   getContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
     return request(`/contents/${id}`);
   },
 
-  
+
 
 
   createContent: async (data: Partial<Content>): Promise<{ success: boolean; data?: Content }> => {
@@ -305,7 +303,7 @@ export const contentApi = {
     });
   },
 
-  
+
 
 
   updateContent: async (id: string, data: Partial<Content>): Promise<{ success: boolean; data?: Content }> => {
@@ -315,36 +313,38 @@ export const contentApi = {
     });
   },
 
-  
+
 
 
   publishContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
     return request(`/contents/${id}/publish`, { method: 'POST' });
   },
 
-  
+
 
 
   unpublishContent: async (id: string): Promise<{ success: boolean; data?: Content }> => {
     return request(`/contents/${id}/unpublish`, { method: 'POST' });
   },
 
-  
+
 
 
   deleteContent: async (id: string): Promise<{ success: boolean }> => {
     return request(`/contents/${id}`, { method: 'DELETE' });
   },
 
-  
 
 
-  getStats: async (): Promise<{ success: boolean; data: {
-    total: number;
-    published: number;
-    draft: number;
-    byType: Record<string, number>;
-  }}> => {
+
+  getStats: async (): Promise<{
+    success: boolean; data: {
+      total: number;
+      published: number;
+      draft: number;
+      byType: Record<string, number>;
+    }
+  }> => {
     return request('/contents/stats');
   },
 };
@@ -352,21 +352,21 @@ export const contentApi = {
 
 
 export const configApi = {
-  
+
 
 
   getAllConfigs: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
     return request('/config');
   },
 
-  
+
 
 
   getConfig: async (key: string): Promise<{ success: boolean; data: { key: string; value: unknown } }> => {
     return request(`/config/${key}`);
   },
 
-  
+
 
 
   setConfig: async (key: string, value: unknown, description?: string): Promise<{ success: boolean }> => {
@@ -376,7 +376,7 @@ export const configApi = {
     });
   },
 
-  
+
 
 
   bulkUpdate: async (configs: Record<string, unknown>): Promise<{ success: boolean }> => {
@@ -386,7 +386,7 @@ export const configApi = {
     });
   },
 
-  
+
 
 
   getPublicConfig: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
@@ -397,21 +397,21 @@ export const configApi = {
 
 
 function getApiOrigin(): string {
-  
-  
+
+
   return API_BASE.replace(/\/api\/?$/, '');
 }
 
 const PUBLIC_API_BASE = `${getApiOrigin()}/api/public`;
 
 export const publicApi = {
-  
+
 
 
   getConfig: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
     try {
       const response = await fetch(`${PUBLIC_API_BASE}/config`, {
-        
+
         cache: 'no-store',
       });
       if (!response.ok) {
@@ -424,7 +424,7 @@ export const publicApi = {
     }
   },
 
-  
+
 
 
   getContents: async (type: string, limit?: number): Promise<{ success: boolean; data: Content[] }> => {
@@ -432,7 +432,7 @@ export const publicApi = {
       const query = new URLSearchParams({ type });
       if (limit) query.set('limit', String(limit));
       const response = await fetch(`${PUBLIC_API_BASE}/contents?${query.toString()}`, {
-        
+
         cache: 'no-store',
       });
       if (!response.ok) {
@@ -445,13 +445,13 @@ export const publicApi = {
     }
   },
 
-  
+
 
 
   getContentBySlug: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
     try {
       const response = await fetch(`${PUBLIC_API_BASE}/contents/${encodeURIComponent(slug)}`, {
-        
+
         cache: 'no-store',
       });
       if (response.status === 404) {
@@ -469,28 +469,28 @@ export const publicApi = {
     }
   },
 
-  
+
 
 
   getNews: async (limit = 10): Promise<{ success: boolean; data: Content[] }> => {
     return publicApi.getContents('NEWS', limit);
   },
 
-  
+
 
 
   getGuests: async (limit = 20): Promise<{ success: boolean; data: Content[] }> => {
     return publicApi.getContents('RESIDENT', limit);
   },
 
-  
+
 
 
   getTickets: async (): Promise<{ success: boolean; data: Content[] }> => {
     return publicApi.getContents('TICKET', 10);
   },
 
-  
+
 
 
   getPageConfig: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
@@ -515,7 +515,7 @@ export interface Upload {
 }
 
 export const uploadApi = {
-  
+
 
 
   uploadFile: async (file: File, alt?: string, category?: string): Promise<{ success: boolean; data?: Upload }> => {
@@ -533,7 +533,7 @@ export const uploadApi = {
     return response.json();
   },
 
-  
+
 
 
   getUploads: async (params?: {
@@ -553,7 +553,7 @@ export const uploadApi = {
     return request(`/uploads?${query.toString()}`);
   },
 
-  
+
 
 
   deleteUpload: async (id: string): Promise<{ success: boolean }> => {

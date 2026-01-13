@@ -1,18 +1,10 @@
-
-
-
-
-
-
-
-
 export function decodeHtmlEntities(input: string): string {
   return input
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    
+
     .replace(/&#x2F;/g, '/')
     .replace(/&\/#x2F;/g, '/');
 }
@@ -28,10 +20,10 @@ function tryJsonParse(input: string): unknown {
 function looseJsonFix(input: string): string {
   let s = input;
 
-  
+
   s = s.replace(/,\s*([}\]])/g, '$1');
 
-  
+
   s = s.replace(/([{,]\s*)'([^']+)'\s*:/g, '$1"$2":');
 
   s = s.replace(/:\s*'([^']*)'\s*([,}])/g, ':"$1"$2');
@@ -44,21 +36,21 @@ export function safeParseJson(input?: string): unknown {
   const raw = String(input).trim();
   if (!raw) return undefined;
 
-  
+
   let parsed = tryJsonParse(raw);
 
-  
+
   if (parsed === undefined && /&quot;|&amp;|&lt;|&gt;/.test(raw)) {
     parsed = tryJsonParse(decodeHtmlEntities(raw));
   }
 
-  
+
   if (parsed === undefined) {
     const fixed = looseJsonFix(raw);
     if (fixed !== raw) parsed = tryJsonParse(fixed);
   }
 
-  
+
   if (typeof parsed === 'string') {
     const s = parsed.trim();
     let parsed2 = tryJsonParse(s);

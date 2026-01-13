@@ -1,1 +1,50 @@
-/* Tailwind is loaded via https://cdn.tailwindcss.com (runtime) */
+@import "tailwindcss";
+
+@theme {
+  --color-lifurry-orange: #DF6D0A;
+  --color-lifurry-dark: #5C5E48;
+  --color-lifurry-gold: #AC9B75;
+  --color-lifurry-black: #2C2C2C;
+  --color-lifurry-bg-gray: #F2F2F2;
+  --font-heading: "Noto Sans SC", sans-serif;
+}
+
+@layer utilities {
+  .text-shadow-sm {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-shadow-md {
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 15px 30px rgba(0, 0, 0, 0.11), 0 5px 15px rgba(0, 0, 0, 0.08);
+  }
+
+  .text-shadow-none {
+    text-shadow: none;
+  }
+
+  /* Snap scroll utilities */
+  .snap-y-mandatory {
+    scroll-snap-type: y mandatory;
+  }
+
+  .snap-start {
+    scroll-snap-align: start;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

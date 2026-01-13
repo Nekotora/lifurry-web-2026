@@ -20,6 +20,7 @@ const App: React.FC = () => {
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const t = translations[lang];
 
@@ -78,41 +79,7 @@ const App: React.FC = () => {
     }
   };
 
-  const renderView = () => {
-    switch(view) {
-      case 'home':
-        return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} />;
-      case 'story':
-        return <StoryView t={t} lang={lang} />;
-      case 'news':
-        return <NewsView t={t} />;
-      case 'profile':
-        return isLoggedIn && user
-          ? <ProfileView 
-              t={t} 
-              user={{ name: user.name, race: user.race || 'Human', bio: user.bio || '' }} 
-              setUser={(u) => setUser(prev => prev ? {...prev, ...u} : null)} 
-              setView={setView} 
-            />
-          : (
-            <div className="h-screen flex items-center justify-center flex-col gap-6">
-              <p className="text-emerald-900/50 font-zh">
-                {lang === 'cn' ? '请先登录查看居民档案' : lang === 'jp' ? 'ログインして住民ファイルを確認してください' : 'Please login to view resident files'}
-              </p>
-              <button 
-                onClick={() => setShowAuth(true)} 
-                className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
-              >
-                {t.nav.login}
-              </button>
-            </div>
-          );
-      case 'tickets':
-        return <TicketView t={t} onBuy={handlePurchase} />;
-      default:
-        return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} />;
-    }
-  };
+
 
   if (isLoading) {
     return (
@@ -128,7 +95,7 @@ const App: React.FC = () => {
   return (
     <div className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden">
       <FluidBackground />
-      
+
       <Navbar
         t={t}
         lang={lang}
@@ -143,6 +110,7 @@ const App: React.FC = () => {
         onAdminClick={() => window.open(adminUrl, '_blank', 'noopener,noreferrer')}
         onLogout={handleLogout}
         userName={user?.name}
+        isHome={view === 'home'}
       />
 
       <MobileMenu
@@ -154,23 +122,62 @@ const App: React.FC = () => {
       />
 
       <main className="pt-[80px] min-h-screen transition-all duration-500">
-         <AnimatePresence mode="wait">
-           <motion.div
-             key={view}
-             initial={{ opacity: 0, y: 10 }}
-             animate={{ opacity: 1, y: 0 }}
-             exit={{ opacity: 0, y: -10 }}
-             transition={{ duration: 0.3 }}
-           >
-             {renderView()}
-           </motion.div>
-         </AnimatePresence>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={view}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+          >
+            {(() => {
+              switch (view) {
+                case 'home':
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={setShowAuth} onOpenChat={() => setChatOpen(true)} />;
+                case 'story':
+                  return <StoryView t={t} lang={lang} />;
+                case 'news':
+                  return <NewsView t={t} />;
+                case 'profile':
+                  return isLoggedIn && user
+                    ? <ProfileView
+                      t={t}
+                      user={{ name: user.name, race: user.race || 'Human', bio: user.bio || '' }}
+                      setUser={(u) => setUser(prev => prev ? { ...prev, ...u } : null)}
+                      setView={setView}
+                    />
+                    : (
+                      <div className="h-screen flex items-center justify-center flex-col gap-6">
+                        <p className="text-emerald-900/50 font-zh">
+                          {lang === 'cn' ? '请先登录查看居民档案' : lang === 'jp' ? 'ログインして住民ファイルを確認してください' : 'Please login to view resident files'}
+                        </p>
+                        <button
+                          onClick={() => setShowAuth(true)}
+                          className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
+                        >
+                          {t.nav.login}
+                        </button>
+                      </div>
+                    );
+                case 'tickets':
+                  return <TicketView t={t} onBuy={handlePurchase} />;
+                default:
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={setShowAuth} onOpenChat={() => setChatOpen(true)} />;
+              }
+            })()}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      <Footer t={t} lang={lang} />
+      {view !== 'home' && <Footer t={t} lang={lang} />}
 
-      <AIChat lang={lang} />
-      
+      <AIChat
+        lang={lang}
+        isOpen={chatOpen}
+        onToggle={setChatOpen}
+        hideTrigger={view === 'home'}
+      />
+
       <AuthModal
         isOpen={showAuth}
         onClose={() => setShowAuth(false)}

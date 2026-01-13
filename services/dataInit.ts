@@ -1,8 +1,3 @@
-
-
-
-
-
 import { contentApi, Content } from './api';
 import { MOCK_NEWS } from '../data/mockData';
 
@@ -56,10 +51,10 @@ const DEFAULT_EVENT_INFO = {
 
 export async function initNewsData(): Promise<{ success: boolean; count: number; error?: string }> {
   try {
-    
+
     const existing = await contentApi.getContents({ type: 'NEWS', limit: 1 });
     if (existing.success && existing.data.items.length > 0) {
-      return { success: true, count: 0 }; 
+      return { success: true, count: 0 };
     }
 
     let count = 0;
@@ -94,15 +89,15 @@ export async function initTicketData(): Promise<{ success: boolean; count: numbe
     let created = 0;
     let updated = 0;
 
-    
-    const allExisting = await contentApi.getContents({ 
-      type: 'TICKET', 
-      limit: 100 
+
+    const allExisting = await contentApi.getContents({
+      type: 'TICKET',
+      limit: 100
     });
 
     for (let i = 0; i < DEFAULT_TICKETS.length; i++) {
       const ticket = DEFAULT_TICKETS[i];
-      
+
       let slug = `ticket-${i === 0 ? 'pu' : i === 1 ? 'zanzhu' : 'dingzan'}`;
 
       const ticketData = {
@@ -116,37 +111,37 @@ export async function initTicketData(): Promise<{ success: boolean; count: numbe
           price: ticket.price,
           originalPrice: ticket.originalPrice,
           priceLabel: ticket.priceLabel,
-          benefits: ticket.benefits.map((b: string) => ({ text: b, type: 'basic' })), 
+          benefits: ticket.benefits.map((b: string) => ({ text: b, type: 'basic' })),
         }),
       };
 
-      
-      const existingItem = allExisting.success 
-        ? allExisting.data.items.find(item => 
-            item.titleCn === ticket.name || 
-            item.slug === slug
-          )
+
+      const existingItem = allExisting.success
+        ? allExisting.data.items.find(item =>
+          item.titleCn === ticket.name ||
+          item.slug === slug
+        )
         : null;
 
       if (existingItem) {
-        
+
         await contentApi.updateContent(existingItem.id, ticketData);
         updated++;
       } else {
-        
+
         try {
           await contentApi.createContent(ticketData);
           created++;
         } catch (error: unknown) {
           console.error(`创建票务档位失败 ${ticket.name}:`, error);
-          
+
         }
       }
       count++;
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       count,
       error: count > 0 ? undefined : '没有票务数据导入'
     };
@@ -160,9 +155,9 @@ export async function initTicketData(): Promise<{ success: boolean; count: numbe
 
 export async function initEventInfoData(): Promise<{ success: boolean; error?: string }> {
   try {
-    
+
     const existing = await contentApi.getContents({ type: 'CONFIG', search: 'event-info', limit: 1 });
-    
+
     const data = {
       type: 'CONFIG' as const,
       slug: 'event-info',
@@ -195,9 +190,9 @@ export async function initFooterConfigData(): Promise<{ success: boolean; error?
       thanksList: [],
     };
 
-    
+
     const existing = await contentApi.getContents({ type: 'CONFIG', search: 'footer-config', limit: 1 });
-    
+
     const data = {
       type: 'CONFIG' as const,
       slug: 'footer-config',
