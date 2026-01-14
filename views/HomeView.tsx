@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { Language, Resident, ViewState, NewsItem } from '../types';
 import { Translations } from '../i18n';
@@ -7,6 +7,8 @@ import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 import { fetchPageConfig } from '../services/pageConfig';
 import CarouselInner from './CarouselInner';
+
+const SECTION_COUNT = 5;
 
 interface HomeViewProps {
   t: Translations;
@@ -114,6 +116,41 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hoveredPass, setHoveredPass] = useState<number | null>(null);
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
+  const [activeSection, setActiveSection] = useState(0);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const scrollTop = container.scrollTop;
+    const sectionHeight = container.clientHeight;
+    const newActiveSection = Math.round(scrollTop / sectionHeight);
+
+    if (newActiveSection !== activeSection && newActiveSection >= 0 && newActiveSection < SECTION_COUNT) {
+      setActiveSection(newActiveSection);
+    }
+  }, [activeSection]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
+  const scrollToSection = useCallback((index: number) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const sectionHeight = container.clientHeight;
+    container.scrollTo({
+      top: index * sectionHeight,
+      behavior: 'smooth'
+    });
+  }, []);
 
   useEffect(() => {
     const loadData = async () => {
@@ -193,7 +230,63 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
   }, []);
 
   return (
-    <div className="h-screen overflow-y-scroll snap-y-mandatory hide-scrollbar bg-white font-sans text-lifurry-black">
+    <div
+      ref={scrollContainerRef}
+      className="h-screen overflow-y-scroll snap-y-mandatory hide-scrollbar bg-white font-sans text-lifurry-black"
+    >
+      {/* Left Navigation Indicator - Fixed Position */}
+      <div className="fixed left-8 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-6">
+        {Array.from({ length: SECTION_COUNT }).map((_, index) => {
+          const isActive = index === activeSection;
+          return (
+            <button
+              key={index}
+              className="relative w-10 h-10 flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
+              onClick={() => scrollToSection(index)}
+              aria-label={`Go to section ${index + 1}`}
+            >
+              {/* Animated Circle - Only visible on active */}
+              <AnimatePresence>
+                {isActive && (
+                  <motion.div
+                    className="absolute inset-0 flex items-center justify-center"
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{
+                      scale: [1, 1.1, 1],
+                      opacity: 1,
+                      rotate: [0, 360]
+                    }}
+                    exit={{ scale: 0.5, opacity: 0 }}
+                    transition={{
+                      scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+                      rotate: { duration: 8, repeat: Infinity, ease: "linear" },
+                      opacity: { duration: 0.3 }
+                    }}
+                  >
+                    <img
+                      src="/images/被选中十字圈.png"
+                      alt=""
+                      className="w-16 h-16 object-contain"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Cross Icon */}
+              <motion.img
+                src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
+                alt={isActive ? "Current section" : "Go to section"}
+                className="w-5 h-5 object-contain relative z-10"
+                animate={{
+                  scale: isActive ? 1.1 : 1,
+                }}
+                transition={{ duration: 0.3 }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
       {/* Hero Section - Full Screen */}
       <section className="relative w-full h-screen snap-start overflow-hidden">
         {/* Background Layer */}
