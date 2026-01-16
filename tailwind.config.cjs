@@ -5,6 +5,12 @@ module.exports = {
         "./**/*.{js,ts,jsx,tsx}",
     ],
     theme: {
+        screens: {
+            'sm': '640px',
+            'md': '1350px',
+            'lg': '1440px',
+            'xl': '1536px',
+        },
         extend: {
             colors: {
                 'lifurry-orange': '#DF6D0A',

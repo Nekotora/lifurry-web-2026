@@ -9,6 +9,14 @@ interface CarouselInnerProps {
 const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
     // Infinite index to prevent flyback
     const [activeIndex, setActiveIndex] = useState(0);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 1350);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     useEffect(() => {
         if (guests.length === 0) return;
@@ -42,8 +50,8 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                 {getVisibleItems().map((item) => {
                     let style: any = {};
                     let zIndex = 0;
-                    let width = '250px';
-                    let height = '480px'; // Larger Default Height
+                    let width = isMobile ? '160px' : '250px';
+                    let height = isMobile ? '300px' : '480px';
 
                     // Logic:
                     // Pos -1: Left Edge (0%)
@@ -51,28 +59,52 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                     // Pos 1:  Right (68%)
                     // Pos 2:  Right Edge (100%)
 
-                    if (item.pos === -2) {
-                        style = { left: '-25%', opacity: 0 };
-                        zIndex = 0;
-                    } else if (item.pos === -1) {
-                        style = { left: '0%', opacity: 1 };
-                        zIndex = 10;
-                    } else if (item.pos === 0) {
-                        // Max card: Wider AND Taller
-                        style = { left: '33%', opacity: 1 };
-                        width = '400px';
-                        height = '580px';
-                        zIndex = 30;
-                    } else if (item.pos === 1) {
-                        // Moved to 66% to avoid overlap with 400px center card
-                        style = { left: '66%', opacity: 1 };
-                        zIndex = 20;
-                    } else if (item.pos === 2) {
-                        style = { left: '95%', opacity: 1 };
-                        zIndex = 10;
-                    } else if (item.pos === 3) {
-                        style = { left: '125%', opacity: 0 };
-                        zIndex = 0;
+                    if (isMobile) {
+                        // Mobile Logic: Show 2 cards (Pos 0 and Pos 1)
+                        if (item.pos === -1) {
+                            style = { left: '-50%', opacity: 0 };
+                        } else if (item.pos === 0) {
+                            // Left visible card - Moved closer to center (was 15%)
+                            style = { left: '25%', opacity: 1 };
+                            width = '200px';
+                            height = '330px';
+                            zIndex = 20;
+                        } else if (item.pos === 1) {
+                            // Right visible card - Moved closer to center (was 85%)
+                            style = { left: '75%', opacity: 1 };
+                            width = '200px'; // Same size as 0 for "2 cards view"
+                            height = '330px';
+                            zIndex = 20;
+                        } else if (item.pos === 2) {
+                            style = { left: '150%', opacity: 0 };
+                        } else {
+                            style = { left: '200%', opacity: 0 };
+                        }
+                    } else {
+                        // Desktop Logic
+                        if (item.pos === -2) {
+                            style = { left: '-25%', opacity: 0 };
+                            zIndex = 0;
+                        } else if (item.pos === -1) {
+                            style = { left: '0%', opacity: 1 };
+                            zIndex = 10;
+                        } else if (item.pos === 0) {
+                            // Max card: Wider AND Taller
+                            style = { left: '33%', opacity: 1 };
+                            width = '400px';
+                            height = '580px';
+                            zIndex = 30;
+                        } else if (item.pos === 1) {
+                            // Moved to 66% to avoid overlap with 400px center card
+                            style = { left: '66%', opacity: 1 };
+                            zIndex = 20;
+                        } else if (item.pos === 2) {
+                            style = { left: '95%', opacity: 1 };
+                            zIndex = 10;
+                        } else if (item.pos === 3) {
+                            style = { left: '125%', opacity: 0 };
+                            zIndex = 0;
+                        }
                     }
 
                     return (
@@ -99,29 +131,29 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                         >
                             {/* Card Content - Clean, No Orange Line */}
                             <div className="relative w-full h-full bg-white shadow-xl overflow-hidden flex flex-col z-10 transition-all duration-500">
-                                {/* Image Area - 75% */}
-                                <div className="h-[75%] w-full relative">
+                                {/* Image Area - Responsive Ratio */}
+                                <div className={`w-full relative ${isMobile ? 'h-[65%]' : 'h-[75%]'}`}>
                                     <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
                                 </div>
 
-                                {/* Text Area - 25% */}
-                                <div className="h-[25%] p-6 flex flex-col justify-between bg-white relative z-10">
-                                    <div className="flex flex-col items-start gap-2">
+                                {/* Text Area - Responsive Ratio */}
+                                <div className={`${isMobile ? 'h-[35%] p-3' : 'h-[25%] p-6'} flex flex-col justify-between bg-white relative z-10`}>
+                                    <div className="flex flex-col items-start gap-1 md:gap-2">
                                         {/* Orange Tag */}
                                         {/* Tag Row: Orange 'Special Guest' + Plain 'Title' */}
                                         <div className="flex items-center gap-2">
-                                            <div className="flex items-center gap-2 bg-lifurry-orange px-2 py-1">
-                                                <div className="w-2 h-2 bg-lifurry-black"></div>
-                                                <span className="text-white text-[10px] font-bold tracking-widest leading-none">特邀嘉宾</span>
+                                            <div className="flex items-center gap-1 md:gap-2 bg-lifurry-orange px-1.5 py-0.5 md:px-2 md:py-1">
+                                                <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-lifurry-black"></div>
+                                                <span className="text-white text-[8px] md:text-[10px] font-bold tracking-widest leading-none">特邀嘉宾</span>
                                             </div>
-                                            <span className="text-lifurry-black/60 text-[10px] tracking-widest leading-none">头衔</span>
+                                            <span className="text-lifurry-black/60 text-[8px] md:text-[10px] tracking-widest leading-none">头衔</span>
                                         </div>
 
-                                        <h3 className="text-3xl font-heading font-black text-lifurry-black tracking-tighter mt-1">{item.name}</h3>
+                                        <h3 className={`${isMobile ? 'text-lg' : 'text-3xl'} font-heading font-black text-lifurry-black tracking-tighter mt-0.5 md:mt-1`}>{item.name}</h3>
                                     </div>
 
                                     {/* Plus Decoration - Bottom Right */}
-                                    <div className="absolute bottom-4 right-4 text-lifurry-orange font-black text-2xl leading-none">+</div>
+                                    <div className={`absolute bottom-2 right-2 md:bottom-4 md:right-4 text-lifurry-orange font-black ${isMobile ? 'text-lg' : 'text-2xl'} leading-none`}>+</div>
                                 </div>
                             </div>
                         </motion.div>

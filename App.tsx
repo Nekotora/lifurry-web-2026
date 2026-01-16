@@ -121,7 +121,7 @@ const App: React.FC = () => {
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <main className="pt-[80px] min-h-screen transition-all duration-500">
+      <main className={`min-h-screen transition-all duration-500 ${view === 'home' ? '' : 'pt-[80px]'}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={view}

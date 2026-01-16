@@ -230,12 +230,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
   }, []);
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="h-screen overflow-y-scroll snap-y-mandatory hide-scrollbar bg-white font-sans text-lifurry-black"
-    >
-      {/* Left Navigation Indicator - Fixed Position */}
-      <div className="fixed left-8 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-6">
+    <>
+      {/* Left Navigation Indicator - Fixed Position (Hidden on mobile) */}
+      <div className="hidden md:flex fixed left-8 top-1/2 -translate-y-1/2 z-50 flex-col items-center gap-6">
         {Array.from({ length: SECTION_COUNT }).map((_, index) => {
           const isActive = index === activeSection;
           return (
@@ -246,11 +243,11 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               aria-label={`Go to section ${index + 1}`}
             >
               {/* Animated Circle - Only visible on active */}
-              <AnimatePresence>
+              <AnimatePresence initial={false}>
                 {isActive && (
                   <motion.div
                     className="absolute inset-0 flex items-center justify-center"
-                    initial={{ scale: 0.5, opacity: 0 }}
+                    initial={false}
                     animate={{
                       scale: [1, 1.1, 1],
                       opacity: 1,
@@ -277,6 +274,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
                 alt={isActive ? "Current section" : "Go to section"}
                 className="w-5 h-5 object-contain relative z-10"
+                initial={false}
                 animate={{
                   scale: isActive ? 1.1 : 1,
                 }}
@@ -287,265 +285,393 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         })}
       </div>
 
-      {/* Hero Section - Full Screen */}
-      <section className="relative w-full h-screen snap-start overflow-hidden">
-        {/* Background Layer */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={heroConfig?.backgroundImage || "/images/banner背景.png"}
-            alt="Hero Background"
-            className="w-full h-full object-cover object-bottom"
-          />
-        </div>
+      <div
+        ref={scrollContainerRef}
+        className="h-dvh w-full overflow-y-scroll overflow-x-hidden snap-y-mandatory hide-scrollbar bg-white font-sans text-lifurry-black layout-stable"
+      >
 
-        {/* Content Layer */}
-        <div className="relative z-10 w-full h-full max-w-[1920px] mx-auto px-6 md:px-12 pt-[100px] flex flex-col justify-between pb-12">
+        {/* Hero Section - Full Screen */}
+        <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden flex-shrink-0">
+          {/* Background Layer */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src={heroConfig?.backgroundImage || "/images/banner背景.png"}
+              alt="Hero Background"
+              className="w-full h-full object-cover object-[70%_100%] md:object-bottom"
+            />
+          </div>
 
-          {/* Main Visual - Right Aligned */}
-          <div className="flex flex-col items-end pr-10 md:pr-20 mt-10 md:mt-20">
-            <div className="flex flex-col items-end gap-6">
-              <motion.img
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8 }}
-                src="/images/hero_title.png"
-                alt="2026 Contact Season"
-                className="w-auto h-[140px] md:h-[220px] object-contain"
-              />
+          {/* Content Layer */}
+          <div className="relative z-10 w-full h-full max-w-[1920px] mx-auto px-6 md:px-12 pt-[18vh] md:pt-[110px] flex flex-col justify-start md:justify-between pb-12 pointer-events-none">
 
-              <div className="flex flex-col items-end gap-4">
-                <motion.button
-                  initial={{ opacity: 0, x: 30 }}
+            {/* Main Visual - Right Aligned (Mobile: Top center/right) */}
+            <div className="flex flex-col items-center md:items-end w-full md:pr-20 mt-4 md:mt-8 pointer-events-auto">
+              <div className="flex flex-col items-center md:items-end gap-6 md:gap-6">
+                <motion.img
+                  initial={false}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setView('tickets')}
-                >
-                  <img src="/images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
-                </motion.button>
-
-                <motion.button
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.3 }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setShowAuth?.(true)}
-                >
-                  <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
-                </motion.button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Elements - Absolute Positioning */}
-        {/* Left: Social Icons & Ticker */}
-        <div className="absolute bottom-10 left-10 md:left-16 flex flex-col gap-6 items-start z-20">
-          {/* Layer 1: Social Icons */}
-          <div className="flex items-center gap-8 pl-1">
-            {[
-              { name: 'Weibo', src: '/images/social_weibo.png' },
-              { name: 'Douyin', src: '/images/social_douyin.png' },
-              { name: 'Bilibili', src: '/images/social_bilibili.png' },
-              { name: 'QQ', src: '/images/social_qq.png' }
-            ].map((social) => (
-              <button
-                key={social.name}
-                className="hover:scale-110 transition-transform hover:opacity-80"
-              >
-                <img src={social.src} alt={social.name} className="h-10 w-auto object-contain" />
-              </button>
-            ))}
-          </div>
-
-          {/* Layer 2: Branding Logo */}
-          <div className="w-64 md:w-80 -ml-3">
-            <img src="/images/hero_lifurry_text.png" alt="Lifurry" className="w-full h-auto object-contain" />
-          </div>
-
-          {/* Layer 3: Ticker - Figma: 378x39 */}
-          <div className="relative mt-3 group cursor-default" style={{ width: '378px', height: '39px' }}>
-            {/* Ticker Decoration/Head - acts as the background */}
-            <div className="absolute inset-0 z-10">
-              <img src="/images/ticker_deco.png" alt="Notification" className="w-full h-full object-fill" />
-            </div>
-
-            {/* Scrolling Text Container - positioned on top of the decoration */}
-            <div className="absolute top-1/2 left-[70px] -translate-y-1/2 h-6 flex items-center overflow-hidden z-20" style={{ width: 'calc(100% - 90px)' }}>
-              <div className="w-full h-full overflow-hidden relative flex items-center">
-                <motion.div
-                  animate={{ x: [0, -600] }}
-                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                  className="flex gap-8 whitespace-nowrap absolute left-0"
-                >
-                  {[1, 2, 3, 4].map((i) => (
-                    <span key={i} className="text-white text-[11px] font-mono font-bold tracking-[0.15em] uppercase opacity-95 inline-block">
-                      SPECIAL COMMUNICATION \\\
-                    </span>
-                  ))}
-                </motion.div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Floating Button with Dot Pattern */}
-        <div className="absolute bottom-12 right-6 md:right-12 z-20 flex items-center justify-center w-32 h-32" style={{ top: '697px' }}>
-          {/* Dot Pattern Background */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-80 pointer-events-none">
-            <img src="/images/bg_dots.png" alt="" className="w-full h-full object-contain scale-150 transform translate-y-4 translate-x-4" />
-          </div>
-
-          {/* Floating Button */}
-          <button
-            className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
-            onClick={() => onOpenChat?.()}
-          >
-            <img src="/images/btn_float.png" alt="Chat" className="w-[88px] h-auto object-contain drop-shadow-xl" />
-          </button>
-        </div>
-
-        {/* Center Bottom Arrow & Text */}
-        <div className="absolute left-1/2 bottom-8 -translate-x-1/2 z-20 flex flex-col items-center gap-3">
-          <motion.img
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 1 }}
-            src="/images/arrow_text.png"
-            alt="Discover"
-            className="h-6 w-auto object-contain brightness-0 invert opacity-90"
-          />
-          <div className="animate-bounce">
-            <img src="/images/arrow_down.png" alt="Scroll Down" className="w-10 h-auto object-contain" />
-          </div>
-        </div>
-      </section>
-
-      {/* About Lixiangcheng Section - Full Screen Page 2 */}
-      <section className="relative w-full h-screen snap-start overflow-hidden bg-white">
-        <div className="w-full h-full max-w-[1400px] mx-auto px-8 md:px-16 py-8 flex items-start pt-24 translate-y-[5%]">
-          <div className="flex flex-col md:flex-row gap-12 items-start w-full">
-            {/* Left Content - moved up with items-start and pt-24 */}
-            <div className="w-full md:w-1/2 flex flex-col gap-5 relative">
-              {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
-              <div className="flex items-start gap-4 flex-nowrap">
-                <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ width: '365px', height: '68px' }} />
-                <img src="/images/关于狸想城2.png" alt="Decoration" className="h-16 object-contain mt-2 opacity-70 flex-shrink-0" style={{ width: '64px', height: '64px' }} />
-                <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-6 object-contain mt-2 flex-shrink-0" style={{ width: '380px', height: '61px' }} />
-              </div>
-
-              {/* WELCOME badge */}
-              <img src="/images/welcome.png" alt="WELCOME!" className="h-7 w-fit object-contain" />
-
-              {/* Description text */}
-              <p className="text-lifurry-black/60 text-base md:text-lg leading-relaxed max-w-md" style={{ height: '120px' }}>
-                星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。
-              </p>
-
-              {/* Button - using image */}
-              <button
-                onClick={() => setView('story')}
-                className="mt-2 hover:scale-105 transition-transform"
-              >
-                <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 w-auto object-contain" style={{ width: '238px', height: '84px' }} />
-              </button>
-            </div>
-
-            {/* Right Content - Character Illustration */}
-            <div className="w-full md:w-1/2 relative flex justify-center items-start">
-              {/* Container for the illustration composition */}
-              <div className="relative" style={{ width: '598px', height: '552px' }}>
-
-                {/* Orange background shape - Layer 1 - this is the reference point */}
-                <img
-                  src="/images/主页2主体.png"
-                  alt="Background"
-                  className="absolute top-0 left-0 w-[460px] h-auto object-contain z-[1]"
-                  style={{ maxHeight: '437px', left: '0px', top: '220px' }}
+                  transition={{ duration: 0.8 }}
+                  src="/images/hero_title.png"
+                  alt="2026 Contact Season"
+                  className="w-[80%] max-w-[300px] md:w-auto h-auto md:h-[220px] object-contain"
                 />
 
-                {/* Green decorative block - Layer 0 (behind orange, aligned with orange bottom) */}
-                {/* The green shape TOP aligns with orange BOTTOM, extends right past orange */}
-                <img
-                  src="/images/主页2主体右下.png"
-                  alt=""
-                  className="absolute w-[253px] h-auto object-contain z-0"
-                  style={{ inset: '511px -35px 115px 320px' }}
-                />
+                <div className="flex flex-col items-center md:items-end gap-6 md:gap-4 mt-6 md:mt-0">
+                  <motion.button
+                    initial={false}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.2 }}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setView('tickets')}
+                  >
+                    <img src="/images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
+                  </motion.button>
 
-                {/* Character overlay - Layer 2 (on top of orange) */}
-                <img
-                  src="/images/云狸 1.png"
-                  alt="云狸"
-                  className="absolute w-[391px] h-auto object-contain z-[2]"
-                  style={{ top: '181px', left: '44px', width: '437px' }}
-                />
-
-                {/* Star decoration with dashed line - top left of right panel */}
-                <img
-                  src="/images/star_decoration.png"
-                  alt=""
-                  className="absolute z-20 w-[167px] h-[159px] object-contain"
-                  style={{ top: '514px', left: '-148px' }}
-                />
-
-                {/* Star decoration with dashed line - bottom right of right panel */}
-                <img
-                  src="/images/star_decoration.png"
-                  alt=""
-                  className="absolute z-20 w-[138px] h-auto object-contain"
-                  style={{ inset: '230px -35px 23px 457px', width: '158px' }}
-                />
-
-                {/* Bottom left info area - Layer 3 */}
-                <div className="absolute flex flex-col gap-1.5 z-20" style={{ bottom: '69px', left: '37px', top: '665px' }}>
-                  {/* INFO label and orange blocks row */}
-                  <div className="flex items-center gap-1.5">
-                    <img src="/images/Frame 78.png" alt="" className="h-5 object-contain" />
-                    <img src="/images/INFO.png" alt="INFO" className="h-3.5 object-contain" />
-                    <img src="/images/Frame 83.png" alt="" className="h-4 object-contain" />
-                  </div>
-
-                  {/* System.World text */}
-                  <img src="/images/SYSTEM.World (search).png" alt="SYSTEM.World" className="h-3 object-contain opacity-70" />
+                  <motion.button
+                    initial={false}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.3 }}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setShowAuth?.(true)}
+                  >
+                    <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
+                  </motion.button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Guest Committee Section - Full Screen Page 3 - Scrolling Cards */}
-      <section
-        key="guest-committee-section"
-        className="relative w-full h-screen snap-start bg-white overflow-hidden"
-        data-cursor-section="guest-committee"
-      >
-        {/* Scaled Container to match "90% zoom" look at 100% 
-            Math: 100% / 0.9 = 111.111%. 
-            By making container larger and scaling down, we simulate a viewport zoom.
-        */}
-        <div className="relative origin-top-left" style={{ width: '111.111%', height: '111.111%', transform: 'scale(0.9) translateY(10%)' }}>
+          {/* Bottom Elements */}
+          {/* Left: Social Icons & Ticker (Mobile: Bottom Left/Adjusted) */}
+          <div className="absolute bottom-20 md:bottom-10 left-6 md:left-16 flex flex-col gap-4 md:gap-6 items-start z-20 pointer-events-auto scale-90 md:scale-100 origin-bottom-left">
+            {/* Layer 1: Social Icons */}
+            <div className="flex items-center gap-6 md:gap-8 pl-1">
+              {[
+                { name: 'Weibo', src: '/images/social_weibo.png' },
+                { name: 'Douyin', src: '/images/social_douyin.png' },
+                { name: 'Bilibili', src: '/images/social_bilibili.png' },
+                { name: 'QQ', src: '/images/social_qq.png' }
+              ].map((social) => (
+                <button
+                  key={social.name}
+                  className="hover:scale-110 transition-transform hover:opacity-80"
+                >
+                  <img src={social.src} alt={social.name} className="h-8 md:h-10 w-auto object-contain" />
+                </button>
+              ))}
+            </div>
 
-          <img
-            src="/images/sucai3/右侧栏.png"
-            alt=""
-            className="absolute right-[15%] top-0 h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply"
-            style={{
-              paddingLeft: '88px',
-              paddingRight: '88px',
-              height: '686px',
-              width: '178px',
-              marginTop: '70px',
-              marginBottom: '70px',
-              marginLeft: '-2px',
-              marginRight: '-2px'
-            }}
-          />
+            {/* Layer 2: Branding Logo */}
+            <div className="w-48 md:w-80 -ml-2 md:-ml-3">
+              <img src="/images/hero_lifurry_text.png" alt="Lifurry" className="w-full h-auto object-contain" />
+            </div>
 
-          {/* Grid Background - Adjusted height to 1/3, squashed not cropped, darker & saturated */}
+            {/* Layer 3: Ticker */}
+            <div className="relative mt-2 md:mt-3 group cursor-default" style={{ width: '300px', maxWidth: '100%', height: '39px' }}>
+              <div className="absolute inset-0 z-10">
+                <img src="/images/ticker_deco.png" alt="Notification" className="w-full h-full object-fill" />
+              </div>
+              <div className="absolute top-1/2 left-[60px] md:left-[70px] -translate-y-1/2 h-6 flex items-center overflow-hidden z-20" style={{ width: 'calc(100% - 80px)' }}>
+                <div className="w-full h-full overflow-hidden relative flex items-center">
+                  <motion.div
+                    animate={{ x: [0, -600] }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                    className="flex gap-8 whitespace-nowrap absolute left-0"
+                  >
+                    {[1, 2, 3, 4].map((i) => (
+                      <span key={i} className="text-white text-[11px] font-mono font-bold tracking-[0.15em] uppercase opacity-95 inline-block">
+                        SPECIAL COMMUNICATION \\\ WITH
+                      </span>
+                    ))}
+                  </motion.div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Floating Button (Mobile: Bottom Right, smaller) */}
+          <div className="absolute bottom-20 md:bottom-24 right-4 md:right-12 z-20 flex items-center justify-center w-24 h-24 md:w-32 md:h-32 pointer-events-auto">
+            <div className="absolute inset-0 flex items-center justify-center opacity-80 pointer-events-none">
+              <img src="/images/bg_dots.png" alt="" className="w-full h-full object-contain scale-150 transform translate-y-3 translate-x-3 md:translate-y-4 md:translate-x-4" />
+            </div>
+            <button
+              className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
+              onClick={() => onOpenChat?.()}
+            >
+              <img src="/images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
+            </button>
+          </div>
+
+          {/* Center Bottom Arrow (Mobile: Smaller, slightly higher) */}
+          <div className="absolute left-1/2 bottom-4 md:bottom-8 -translate-x-1/2 z-20 flex flex-col items-center gap-2 md:gap-3 pointer-events-none">
+            <motion.img
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1, duration: 1 }}
+              src="/images/arrow_text.png"
+              alt="Discover"
+              className="h-4 md:h-6 w-auto object-contain brightness-0 invert opacity-90"
+            />
+            <div className="animate-bounce">
+              <img src="/images/arrow_down.png" alt="Scroll Down" className="w-8 md:w-10 h-auto object-contain" />
+            </div>
+          </div>
+        </section>
+
+        {/* About Lixiangcheng Section - Full Screen Page 2 */}
+        <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden bg-white flex-shrink-0">
+          <div className="w-full h-full max-w-[1400px] mx-auto px-6 md:px-16 flex items-center justify-center">
+            <div className="flex flex-col md:flex-row gap-2 md:gap-8 items-center md:items-start w-full h-full md:h-auto overflow-hidden md:overflow-visible pt-[15vh] md:pt-0 pb-[10vh] md:pb-0 justify-between md:justify-start">
+              {/* Left Content */}
+              <div className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0">
+                {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
+                <div className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
+                  <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
+                  <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
+                  <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
+                </div>
+
+                {/* WELCOME badge */}
+                <div className="w-full flex justify-center md:justify-start">
+                  <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
+                </div>
+
+                {/* Description text */}
+                {/* Description text */}
+                <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
+                  星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。
+                </p>
+
+                {/* Button - using image */}
+                <button
+                  onClick={() => setView('story')}
+                  className="mt-2 md:mt-2 hover:scale-105 transition-transform"
+                >
+                  <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
+                </button>
+              </div>
+
+              {/* Right Content - Character Illustration */}
+              <div className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
+                {/* Container for the illustration composition - Responsive Scaling */}
+                <div className="relative w-[300px] h-[280px] md:w-[520px] md:h-[480px] scale-75 md:scale-100 origin-center md:origin-top">
+
+                  {/* Orange background shape - Layer 1 */}
+                  <img
+                    src="/images/主页2主体.png"
+                    alt="Background"
+                    className="absolute z-[1] object-contain"
+                    style={{
+                      width: '77%', // 400/520
+                      left: '0%',
+                      top: '29%' // 140/480
+                    }}
+                  />
+
+                  {/* Green decorative block - Layer 0 */}
+                  <img
+                    src="/images/主页2主体右下.png"
+                    alt=""
+                    className="absolute z-0 object-contain"
+                    style={{
+                      width: '42%',
+                      top: '83%',
+                      left: '54%'
+                    }}
+                  />
+
+                  {/* Character overlay - Layer 2 */}
+                  <img
+                    src="/images/云狸 1.png"
+                    alt="云狸"
+                    className="absolute z-[2] object-contain"
+                    style={{
+                      width: '73%',
+                      top: '22%',
+                      left: '6%'
+                    }}
+                  />
+
+                  {/* Star decoration - bottom left */}
+                  <img
+                    src="/images/star_decoration.png"
+                    alt=""
+                    className="absolute z-20 w-[27%] object-contain"
+                    style={{
+                      top: '86%',
+                      left: '-23%'
+                    }}
+                  />
+
+                  {/* Star decoration - top right */}
+                  <img
+                    src="/images/star_decoration.png"
+                    alt=""
+                    className="absolute z-20 w-[25%] object-contain"
+                    style={{
+                      top: '31%',
+                      left: '77%'
+                    }}
+                  />
+
+                  {/* Bottom left info area */}
+                  <div className="absolute flex flex-col gap-1 z-20" style={{ bottom: '-3%', left: '5%' }}>
+                    {/* INFO label and orange blocks row */}
+                    <div className="flex items-center gap-1.5 transform scale-75 md:scale-100 origin-left">
+                      <img src="/images/Frame 78.png" alt="" className="h-5 object-contain" />
+                      <img src="/images/INFO.png" alt="INFO" className="h-3.5 object-contain" />
+                      <img src="/images/Frame 83.png" alt="" className="h-4 object-contain" />
+                    </div>
+
+                    {/* System.World text */}
+                    <img src="/images/SYSTEM.World (search).png" alt="SYSTEM.World" className="h-3 object-contain opacity-70 scale-75 md:scale-100 origin-left" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Guest Committee Section - Full Screen Page 3 - Scrolling Cards */}
+        <section
+          key="guest-committee-section"
+          className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex-shrink-0"
+          data-cursor-section="guest-committee"
+        >
+          {/* Scaled Container - Responsive Scaling */}
+          <div className="relative w-full h-full md:origin-top-left md:w-[111.111%] md:scale-90">
+
+            <img
+              src="/images/sucai3/右侧栏.png"
+              alt=""
+              className="absolute right-[-20%] md:right-[15%] top-0 h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply scale-50 md:scale-100 origin-top-right md:origin-top-right"
+              style={{
+                paddingLeft: '88px',
+                paddingRight: '88px',
+                height: '686px',
+                width: '178px',
+                marginTop: '70px',
+                marginBottom: '70px',
+                marginLeft: '-2px',
+                marginRight: '-2px'
+              }}
+            />
+
+            {/* Grid Background - Adjusted height */}
+            <div className="absolute bottom-0 left-0 right-0 h-[25%] md:h-[33%] pointer-events-none z-0">
+              <img
+                src="/images/sucai3/透视网格背景.png"
+                alt=""
+                className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
+              />
+            </div>
+
+            {/* Top Right: Guest Committee Composite (Mobile: Centered and Lower) */}
+            <div
+              key="guest-committee-container"
+              className="absolute left-1/2 -translate-x-1/2 top-[14%] md:left-auto md:translate-x-0 md:right-[5%] md:top-[28%] flex flex-col items-center md:items-start gap-1 z-20 pointer-events-none scale-100 md:scale-100 origin-top"
+            >
+              {/* Top: Large Title "嘉宾委员会" (Restored) */}
+              <img
+                src="/images/sucai3/嘉宾委员会.png"
+                alt="Guest Committee"
+                className="h-24 md:h-20 object-contain w-auto min-w-[240px] md:min-w-0 md:w-[220px]"
+              />
+
+              <div className="hidden md:flex items-start gap-1.5 mt-1 pl-1">
+                <div className="flex flex-col gap-1.5">
+                  {/* Square (Guest Committee 2) - Larger */}
+                  <img
+                    src="/images/sucai3/嘉宾委员会2.png"
+                    alt=""
+                    className="w-16 h-16 object-contain"
+                  />
+
+                  {/* Text (Guest Committee 4) - Below Square */}
+                  <img
+                    src="/images/sucai3/嘉宾委员会4.png"
+                    alt="ALL PAWS ON DECK"
+                    className="w-16 h-auto object-contain opacity-60"
+                  />
+                </div>
+
+                {/* Shapes (Guest Committee 3) - Right of 2, Same Height */}
+                <img
+                  src="/images/sucai3/嘉宾委员会3.png"
+                  alt=""
+                  className="h-16 w-auto object-contain"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Right Decoration (Decoration.png) */}
+            <div
+              className="absolute right-4 bottom-24 md:right-[12%] md:bottom-[15%] z-20"
+              data-cursor-element-id="cursor-bottom-right-decoration"
+            >
+              <img
+                src="/images/sucai3/装饰.png"
+                className="h-3 md:h-4 object-contain"
+                alt="Decoration"
+                data-cursor-element-id="cursor-decoration-img"
+                style={{ width: '93px', height: '40px' }}
+              />
+            </div>
+
+            {/* Bottom Left Decoration (Access Code) */}
+            <div
+              className="absolute left-6 bottom-24 md:left-[18%] md:bottom-[15%] z-20"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-lifurry-orange text-xs font-bold">&gt;</span>
+                <img
+                  src="/images/sucai3/_ ACCESS CODE_ [RESIDENTS] ACCEPTED.png"
+                  alt="ACCESS CODE"
+                  className="h-2.5 md:h-3 object-contain opacity-70"
+                />
+              </div>
+            </div>
+
+            {/* Carousel Container - Constrained Width (Asymmetric Layout) */}
+            <div className="absolute top-[55%] md:top-[calc(50%+40px)] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full md:w-[55%] px-0 md:px-0 max-w-[1250px] h-[400px] md:h-[580px] flex items-center justify-center pointer-events-none scale-100 md:scale-100">
+              {/* Left Blocking Bar - Adjusted to overlap leftmost card */}
+              <img
+                src="/images/sucai3/左侧阻挡条.png"
+                alt=""
+                className="hidden md:block absolute -left-12 top-1/2 -translate-y-1/2 h-[540px] w-auto object-contain z-20 pointer-events-none"
+                style={{ maxWidth: 'none' }}
+              />
+
+              {/* Carousel Track - Overflow Hidden Clips the 'Half Visible' cards */}
+              <div className="relative w-full h-full z-10 flex items-center overflow-hidden pointer-events-auto">
+                <div className="absolute w-full h-full flex items-center">
+                  {/*
+                    Carousel Guests list
+                 */}
+                  {(() => {
+                    const guestsList = [
+                      { img: '/resource/lifurry-main.jpg', name: '一个名字' },
+                      { img: '/resource/lifurry-guotang.jpg', name: '一个名字' },
+                      { img: '/resource/lifurry-yanwu.jpg', name: '一个名字' },
+                      { img: '/resource/lifurry-yintan.jpg', name: '一个名字' },
+                      { img: '/resource/lifurry-main.jpg', name: '一个名字' },
+                      { img: '/resource/lifurry-guotang.jpg', name: '一个名字' },
+                    ];
+
+                    // Component to handle the rotation state
+                    return <CarouselInner guests={guestsList} />;
+                  })()}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Entry Pass Section - Full Screen Page 4 */}
+        <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex-shrink-0">
+          {/* Grid Background - Same as Page 3 */}
           <div className="absolute bottom-0 left-0 right-0 h-[33%] pointer-events-none z-0">
             <img
               src="/images/sucai3/透视网格背景.png"
@@ -554,408 +680,310 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             />
           </div>
 
-          {/* Top Right: Guest Committee Composite */}
-          <div
-            key="guest-committee-container"
-            className="absolute right-[5%] top-[15%] flex flex-col items-start gap-1 z-20 pointer-events-none"
-          >
-            {/* Top: Large Title "嘉宾委员会" (Restored) */}
-            <img
-              src="/images/sucai3/嘉宾委员会.png"
-              alt="Guest Committee"
-              className="h-16 md:h-20 object-contain"
-              style={{ width: '220px' }}
-            />
+          {/* Content Container - Shifted up 10% REMOVED to effectively move DOWN 10% */}
+          <div className="relative w-full h-full max-w-[1920px] mx-auto">
 
-            <div className="flex items-start gap-1.5 mt-1 pl-1">
-              <div className="flex flex-col gap-1.5">
-                {/* Square (Guest Committee 2) - Larger */}
+            {/* Header Area - Centered Flex Column for Mobile */}
+            <div className="absolute top-[10%] left-1/2 -translate-x-1/2 w-full flex flex-col items-center gap-4 z-20 md:top-[20%] md:left-[18%] md:translate-x-0 md:flex-row md:w-auto">
+
+              {/* Title Group */}
+              <div className="flex items-center gap-2 md:gap-4">
+                {/* Title */}
                 <img
-                  src="/images/sucai3/嘉宾委员会2.png"
-                  alt=""
-                  className="w-16 h-16 object-contain"
+                  src="/images/sucai4/入城通行证.png"
+                  alt="Entry Pass Banner"
+                  className="h-10 md:h-18 object-contain"
                 />
-
-                {/* Text (Guest Committee 4) - Below Square */}
+                {/* Title Right Decoration - HIDDEN on Mobile */}
                 <img
-                  src="/images/sucai3/嘉宾委员会4.png"
-                  alt="ALL PAWS ON DECK"
-                  className="w-16 h-auto object-contain opacity-60"
+                  src="/images/sucai4/入城通行证2.png"
+                  alt="Decoration"
+                  className="hidden md:block h-10 md:h-14 object-contain"
                 />
               </div>
 
-              {/* Shapes (Guest Committee 3) - Right of 2, Same Height */}
-              <img
-                src="/images/sucai3/嘉宾委员会3.png"
-                alt=""
-                className="h-16 w-auto object-contain"
-              />
-            </div>
-          </div>
-
-          {/* Bottom Right Decoration (Decoration.png) - Positioned at bottom right of sidebar image */}
-          <div
-            className="absolute right-[12%] z-20"
-            data-cursor-element-id="cursor-bottom-right-decoration"
-            style={{ top: '716px' }}
-          >
-            <img
-              src="/images/sucai3/装饰.png"
-              className="h-4 object-contain"
-              alt="Decoration"
-              data-cursor-element-id="cursor-decoration-img"
-              style={{ width: '93px', height: '40px' }}
-            />
-          </div>
-
-          {/* Bottom Left Decoration (Access Code) */}
-          <div
-            className="absolute left-[18%] bottom-[15%] z-20"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-lifurry-orange text-xs font-bold">&gt;</span>
-              <img
-                src="/images/sucai3/_ ACCESS CODE_ [RESIDENTS] ACCEPTED.png"
-                alt="ACCESS CODE"
-                className="h-3 object-contain opacity-70"
-              />
-            </div>
-          </div>
-
-          {/* Carousel Container - Constrained Width (Asymmetric Layout) */}
-          <div className="absolute top-32 left-1/2 -translate-x-1/2 w-[55%] max-w-[1250px] h-[650px] flex items-center justify-center pointer-events-none">
-            {/* Left Blocking Bar - Adjusted to overlap leftmost card */}
-            <img
-              src="/images/sucai3/左侧阻挡条.png"
-              alt=""
-              className="absolute -left-12 top-1/2 -translate-y-1/2 h-[540px] w-auto object-contain z-20 pointer-events-none"
-              style={{ maxWidth: 'none' }}
-            />
-
-            {/* Carousel Track - Overflow Hidden Clips the 'Half Visible' cards */}
-            <div className="relative w-full h-full z-10 flex items-center overflow-hidden pointer-events-auto">
-              <div className="absolute w-full h-full flex items-center">
-                {/*
-                    Carousel Guests list
-                 */}
-                {(() => {
-                  const guestsList = [
-                    { img: '/resource/lifurry-main.jpg', name: '一个名字' },
-                    { img: '/resource/lifurry-guotang.jpg', name: '一个名字' },
-                    { img: '/resource/lifurry-yanwu.jpg', name: '一个名字' },
-                    { img: '/resource/lifurry-yintan.jpg', name: '一个名字' },
-                    { img: '/resource/lifurry-main.jpg', name: '一个名字' },
-                    { img: '/resource/lifurry-guotang.jpg', name: '一个名字' },
-                  ];
-
-                  // Component to handle the rotation state
-                  return <CarouselInner guests={guestsList} />;
-                })()}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Entry Pass Section - Full Screen Page 4 */}
-      <section className="relative w-full h-screen snap-start bg-white overflow-hidden">
-        {/* Grid Background - Same as Page 3 */}
-        <div className="absolute bottom-0 left-0 right-0 h-[33%] pointer-events-none z-0">
-          <img
-            src="/images/sucai3/透视网格背景.png"
-            alt=""
-            className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
-          />
-        </div>
-
-        {/* Content Container - Shifted up 10% REMOVED to effectively move DOWN 10% */}
-        <div className="relative w-full h-full max-w-[1920px] mx-auto">
-
-          {/* Header Area */}
-          <div className="absolute top-[20%] left-[18%] flex items-center gap-4 z-20">
-            {/* Title */}
-            <img
-              src="/images/sucai4/入城通行证.png"
-              alt="Entry Pass Banner"
-              className="h-14 md:h-18 object-contain"
-            />
-            {/* Title Right Decoration */}
-            <img
-              src="/images/sucai4/入城通行证2.png"
-              alt="Decoration"
-              className="h-12 md:h-14 object-contain"
-            />
-          </div>
-
-          {/* Ticket Center Button */}
-          <div className="absolute top-[20%] right-[18%] z-20">
-            <button
-              className="hover:scale-105 transition-transform"
-              onClick={() => setView('tickets')}
-            >
-              <img
-                src="/images/sucai4/前往票务中心按钮.png"
-                alt="Ticket Center"
-                className="h-12 md:h-14 object-contain"
-              />
-            </button>
-          </div>
-
-          {/* Center Cards */}
-          <div className="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-[55%] flex items-center justify-center gap-8 md:gap-16 z-30">
-            {[
-              { title: "普票", price: "298", desc: "基础入场与全套周边物料包" },
-              { title: "赞助", price: "688", desc: "包含普票所有权益及进阶专属装备" },
-              { title: "顶赞", price: "998", desc: "包含普票所有权益及进阶专属装备" }
-            ].map((item, index) => {
-              const isSelected = hoveredPass === index;
-              return (
-                <div
-                  key={index}
-                  className="relative flex flex-col items-center gap-6 cursor-pointer flex-shrink-0 group"
-                  onMouseEnter={() => setHoveredPass(index)}
-                  onMouseLeave={() => setHoveredPass(null)}
+              {/* Ticket Center Button - Stacked below on Mobile */}
+              <div className="md:ml-auto hidden md:block">
+                <button
+                  className="hover:scale-105 transition-transform"
                   onClick={() => setView('tickets')}
                 >
-                  {/* Card Visual Container */}
+                  <img
+                    src="/images/sucai4/前往票务中心按钮.png"
+                    alt="Ticket Center"
+                    className="h-12 md:h-14 object-contain"
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Center Cards - Triangle Layout on Mobile (2 top, 1 bottom) */}
+            <div className="absolute top-[18%] md:top-[50%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full md:w-full px-0 scale-[0.75] md:scale-100 origin-top md:origin-center h-auto pt-0 md:pt-0">
+              {[
+                { title: "普票", price: "298", desc: "基础入场与全套周边物料包" },
+                { title: "赞助", price: "688", desc: "包含普票所有权益及进阶专属装备" },
+                { title: "顶赞", price: "998", desc: "包含普票所有权益及进阶专属装备" }
+              ].map((item, index) => {
+                const isSelected = hoveredPass === index;
+                return (
                   <div
-                    className={`
-                      relative transition-all duration-300
-                      w-[300px] md:w-[350px]
-                      ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
-                    `}
+                    key={index}
+                    className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center"
+                    onMouseEnter={() => setHoveredPass(index)}
+                    onMouseLeave={() => setHoveredPass(null)}
+                    onClick={() => setView('tickets')}
+                    style={{ width: 'auto' }}
                   >
-                    {/* Layer 0: Background Card Image */}
-                    <img
-                      src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
-                      alt="Card Background"
-                      className="w-full h-auto object-contain drop-shadow-2xl"
-                    />
+                    {/* Card Visual Container */}
+                    <div
+                      className={`
+                        relative transition-all duration-300
+                        w-[260px] md:w-[350px]
+                        ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
+                      `}
+                    >
+                      {/* Layer 0: Background Card Image */}
+                      <img
+                        src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
+                        alt="Card Background"
+                        className="w-full h-auto object-contain drop-shadow-2xl"
+                      />
 
-                    {/* Layer 1: Dynamic Content Overlay */}
-                    <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
-                      {/* Image Container - Masked */}
-                      <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[40px] md:rounded-tl-[50px]">
-                        <img
-                          src="/images/sucai4/卡片内图片1.png"
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                      {/* Layer 1: Dynamic Content Overlay */}
+                      <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
+                        {/* Image Container - Masked */}
+                        <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
+                          <img
+                            src="/images/sucai4/卡片内图片1.png"
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
 
-                      {/* Content Section */}
-                      <div className="mt-4 flex flex-col gap-1 px-2">
-                        <h3 className="text-2xl font-black text-lifurry-black">{item.title}</h3>
-                        <p className="text-xs text-gray-400 font-medium leading-relaxed truncate">{item.desc}</p>
+                        {/* Content Section */}
+                        <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
+                          <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
+                            <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.title}</h3>
 
-                        <div className="mt-2 flex items-baseline gap-1">
-                          <span className={`text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                          <span className={`text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
-                            {item.price}
-                          </span>
+                            {/* Mobile Price: Inline */}
+                            <div className="flex md:hidden items-baseline gap-1">
+                              <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                              <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                                {item.price}
+                              </span>
+                            </div>
+                          </div>
+
+                          <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
+
+                          {/* Desktop Price: Below */}
+                          <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
+                            <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                            <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                              {item.price}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Footer Dot - Centered below the card */}
-                  <img
-                    src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
-                    alt="status"
-                    className={`
-                       object-contain transition-all duration-300
-                       ${isSelected ? 'h-5 md:h-6' : 'h-3 md:h-4'}
-                    `}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Decorations */}
-
-          {/* Material 2 (Decoration 02) - Centered and smaller */}
-          <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ width: '1919px' }}>
-            <img
-              src="/images/sucai4/装饰块02.png"
-              alt="Decoration 02"
-              className="h-[40px] md:h-[60px] w-auto object-contain"
-            />
-          </div>
-
-          {/* Material 1 (Decoration 01) - Centered and shifted up above Material 2 */}
-          <div className="absolute bottom-[16%] left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ height: '50px', marginLeft: '-597px', marginRight: '-597px', marginTop: '-50px', marginBottom: '-50px' }}>
-            <img
-              src="/images/sucai4/装饰块01.png"
-              alt="Decoration 01"
-              className="w-[120px] h-auto object-contain opacity-90"
-            />
-          </div>
-
-          {/* Access Code - Bottom Right */}
-          <div className="absolute bottom-[5%] right-[5%] z-20">
-            <img
-              src="/images/sucai4/access_code_new.png"
-              alt="Access Code"
-              className="h-3 object-contain opacity-70"
-            />
-          </div>
-
-
-
-        </div>
-      </section>
-
-      {/* Recent News Section - Full Screen Page 5 - Below Entry Pass */}
-      <section className="relative w-full h-screen snap-start bg-white overflow-hidden flex flex-col justify-center">
-        <div className="relative w-full h-full max-w-[1600px] mx-auto px-12 pt-20 pb-12 flex flex-col">
-          {/* Header Row */}
-          <div className="flex items-center gap-6 mb-8 relative z-20">
-            {/* Title Group 123 from left to right */}
-            <div className="flex items-center gap-4 h-16">
-              <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-full w-auto object-contain" />
-              <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="h-full w-auto object-contain p-2" />
-              <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="h-[58px] w-auto object-contain self-center" />
-            </div>
-
-            {/* Read All Button - Top Right */}
-            <div className="ml-auto">
-              <button className="hover:scale-105 transition-transform">
-                <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-12 w-auto object-contain" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex gap-16 flex-grow relative z-20">
-            {/* Left Column - Featured Content (60%) */}
-            <div className="w-[60%] relative h-[660px] flex items-center pl-[29px] pr-[29px] -ml-4 -mr-4 mt-[-26px] mb-[-26px]">
-
-              {/* Layer 1: The L-Shape Border Image */}
-              <div className="relative h-[85%] z-0">
-                <img
-                  src="/images/sucai5/左侧边框.png"
-                  alt="Border"
-                  className="h-[489px] w-[266px] object-contain p-0 mx-[4px] my-[-7px]"
-                />
-                {/* Left Bottom Decor */}
-                <div className="absolute -left-8 bottom-0">
-                  <img
-                    src="/images/sucai5/左下角小装饰.png"
-                    alt=""
-                    className="w-[224px] h-[43px] object-contain opacity-100 mx-[37px] my-[-23px]"
-                  />
-                </div>
-              </div>
-
-              {/* Layer 2: The Content (Embedded/Overlapping) */}
-              <div className="absolute left-[32%] top-1/2 -translate-y-[45%] z-10 flex flex-col w-[601px] h-[641px] -mt-[34px] -mb-[34px] -ml-[93px] -mr-[93px] px-0">
-
-                {/* Date Header */}
-                <div className="text-lifurry-orange font-bold text-lg mb-2 mr-2 h-8">
-                  &gt; {news[activeNewsIndex]?.date || '2026/01/12'}
-                </div>
-
-                {/* Photo */}
-                <div className="w-[562px] h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-[-11px]">
-                  <img
-                    src="/images/sucai5/暂用图.png"
-                    alt="News Featured"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-[3px] my-0"
-                    style={{ width: '560px', height: '341px' }}
-                  />
-                </div>
-
-                {/* Controls & Title Area - "Embedded" */}
-                {/* Positioned to overlap the bottom horizontal part of the L-shape if needed */}
-                <div className="flex bg-white/0 rounded-xl p-2 ml-[12px] mr-[12px] my-[10px]">
-                  <div className="flex flex-col gap-4 w-full">
-
-                    <div className="flex items-start gap-4">
-                      {/* Toggle Button */}
-                      <div className="flex-shrink-0 relative w-[182px] h-[49px] hover:scale-105 transition-transform cursor-pointer mt-[-20px] mb-[-20px]">
-                        <img
-                          src="/images/sucai5/左右条目切换按钮.png"
-                          alt="Toggle"
-                          className="w-[154px] h-full object-contain object-left px-[5px] mt-[6px] mb-[6px] ml-[-13px] mr-[-13px]"
-                        />
-                        <div
-                          className="absolute left-0 top-0 w-1/2 h-full"
-                          onClick={() => setActiveNewsIndex((prev) => (prev - 1 + Math.max(1, news.length)) % Math.max(1, news.length))}
-                          title="Previous"
-                        ></div>
-                        <div
-                          className="absolute right-0 top-0 w-1/2 h-full"
-                          onClick={() => setActiveNewsIndex((prev) => (prev + 1) % Math.max(1, news.length))}
-                          title="Next"
-                        ></div>
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        {/* Title */}
-                        <h3 className="text-3xl font-black text-lifurry-orange leading-none w-[439px] h-[45px] ml-[-55px] mr-[-55px]">
-                          {news[activeNewsIndex]?.title || '特别礼遇标题标题你好'}
-                        </h3>
-
-                        {/* Description */}
-                        <p className="text-gray-500 text-xs leading-relaxed line-clamp-2 mt-2 ml-[-58px] mr-[-16px]">
-                          {news[activeNewsIndex]?.excerpt || '一些描述...'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column - News List (40%) */}
-            <div className="w-[40%] flex flex-col gap-5 pt-8 relative z-20">
-              {(news.length > 0 ? news.slice(0, 4) : [1, 2, 3, 4]).map((item, idx) => {
-                // Mock data if news is empty (for visualization)
-                const newsItem = typeof item === 'number' ? {
-                  title: '标题标题标题标题标题标题',
-                  excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...'
-                } : item;
-
-                return (
-                  <div
-                    key={idx}
-                    className="relative w-full h-[100px] group cursor-pointer"
-                    onClick={() => typeof item !== 'number' && setActiveNewsIndex(idx)}
-                  >
+                    {/* Footer Dot - Centered below the card */}
                     <img
-                      src="/images/sucai5/快报条条背景.png"
-                      alt="Background"
-                      className="absolute inset-0 w-full h-full object-contain md:object-fill drop-shadow-sm"
+                      src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
+                      alt="status"
+                      className={`
+                       object-contain transition-all duration-300 hidden md:block
+                       ${isSelected ? 'h-4 md:h-6' : 'h-2 md:h-3 md:h-4'}
+                    `}
                     />
-                    <div className="relative z-10 px-8 py-5 flex flex-col justify-center h-full">
-                      <h4 className="font-bold text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-[90%]">
-                        {newsItem.title}
-                      </h4>
-                      <p className="text-xs text-gray-400 mt-1 truncate w-[85%]">
-                        {newsItem.excerpt}
-                      </p>
-                    </div>
-                    {/* Orange Bar Helper (Active State Visualization) - Optional depending on design */}
-                    {typeof item !== 'number' && idx === activeNewsIndex && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
-                    )}
                   </div>
                 );
               })}
             </div>
+
+            {/* Decorations */}
+
+            {/* Decorations - Hidden on Mobile to ensure card visibility */}
+            {/* Material 2 (Decoration 02) */}
+            <div className="hidden md:block absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ width: '1919px' }}>
+              <img
+                src="/images/sucai4/装饰块02.png"
+                alt="Decoration 02"
+                className="h-[60px] w-auto object-contain"
+              />
+            </div>
+
+            {/* Material 1 (Decoration 01) */}
+            <div className="hidden md:block absolute bottom-[16%] left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ height: '50px', marginLeft: '-597px', marginRight: '-597px', marginTop: '-50px', marginBottom: '-50px' }}>
+              <img
+                src="/images/sucai4/装饰块01.png"
+                alt="Decoration 01"
+                className="w-[120px] h-auto object-contain opacity-90"
+              />
+            </div>
+
+            {/* Access Code - Bottom Right */}
+            <div className="hidden md:block absolute bottom-[5%] right-[5%] z-20">
+              <img
+                src="/images/sucai4/access_code_new.png"
+                alt="Access Code"
+                className="h-3 object-contain opacity-70"
+              />
+            </div>
+
+
+
           </div>
+        </section>
 
-          {/* Bottom Right Decor */}
-          <div className="absolute bottom-8 right-12 z-20 flex flex-col items-end gap-1">
-            <img src="/images/sucai5/右下角小装饰.png" alt="Decoration" className="h-10 object-contain" />
+        {/* Recent News Section - Full Screen Page 5 - Below Entry Pass */}
+        <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex flex-col justify-center flex-shrink-0">
+          <div className="relative w-full h-full max-w-[1600px] mx-auto px-6 md:px-12 pt-24 md:pt-20 pb-4 md:pb-12 flex flex-col">
+            {/* Header Row - Responsive - Centered on Mobile */}
+            <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
+              {/* Title Group - Centered, hide extras on mobile */}
+              <div className="flex items-center justify-center gap-2 md:gap-4 h-12 md:h-16">
+                <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-full w-auto object-contain" />
+                <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-2" />
+                <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[58px] w-auto object-contain self-center" />
+              </div>
+
+              {/* Read All Button - Below Title on Mobile */}
+              <div className="md:ml-auto static mt-2 md:mt-0">
+                <button className="hover:scale-105 transition-transform">
+                  <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-4 md:gap-16 flex-grow relative z-20 overflow-y-auto md:overflow-visible">
+              {/* Left Column - Featured Content (Responsive Width) */}
+              <div className="w-full md:w-[60%] relative h-[400px] md:h-[660px] flex items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-90 md:scale-100 origin-top">
+
+                {/* Layer 1: The L-Shape Border Image (Hidden on small mobile if needed, or scaled) */}
+                <div className="relative h-[85%] z-0 hidden md:block">
+                  <img
+                    src="/images/sucai5/左侧边框.png"
+                    alt="Border"
+                    className="h-[489px] w-[266px] object-contain p-0 mx-[4px] my-[-7px]"
+                  />
+                  {/* Left Bottom Decor */}
+                  <div className="absolute -left-8 bottom-0">
+                    <img
+                      src="/images/sucai5/左下角小装饰.png"
+                      alt=""
+                      className="w-[224px] h-[43px] object-contain opacity-100 mx-[37px] my-[-23px]"
+                    />
+                  </div>
+                </div>
+
+                {/* Layer 2: The Content (Embedded/Overlapping - Responsive) */}
+                <div className="relative md:absolute md:left-[32%] top-0 md:top-1/2 md:-translate-y-[45%] z-10 flex flex-col w-full md:w-[601px] h-auto md:h-[641px] md:-mt-[34px] md:-mb-[34px] md:-ml-[93px] md:-mr-[93px] px-0 items-center md:items-start">
+
+                  {/* Date Header - Hidden on Mobile */}
+                  <div className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0">
+                    &gt; {news[activeNewsIndex]?.date || '2026/01/12'}
+                  </div>
+
+                  {/* Photo - Responsive sizing */}
+                  <div className="w-full md:w-[562px] aspect-video md:h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-4 md:mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-0 md:ml-[-11px]">
+                    <img
+                      src="/images/sucai5/暂用图.png"
+                      alt="News Featured"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
+                    />
+                  </div>
+
+                  {/* Controls & Title Area - "Embedded" - HIDDEN ON MOBILE */}
+                  <div className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full">
+                    <div className="flex flex-col gap-2 md:gap-4 w-full">
+
+                      <div className="flex flex-col md:flex-row items-start gap-4">
+                        {/* Toggle Button */}
+                        <div className="flex-shrink-0 relative w-[182px] h-[49px] hover:scale-105 transition-transform cursor-pointer mt-0 md:mt-[-20px] mb-0 md:mb-[-20px] self-start">
+                          <img
+                            src="/images/sucai5/左右条目切换按钮.png"
+                            alt="Toggle"
+                            className="w-[154px] h-full object-contain object-left px-[5px] mt-[6px] mb-[6px] ml-[-13px] mr-[-13px]"
+                          />
+                          <div
+                            className="absolute left-0 top-0 w-1/2 h-full"
+                            onClick={() => setActiveNewsIndex((prev) => (prev - 1 + Math.max(1, news.length)) % Math.max(1, news.length))}
+                            title="Previous"
+                          ></div>
+                          <div
+                            className="absolute right-0 top-0 w-1/2 h-full"
+                            onClick={() => setActiveNewsIndex((prev) => (prev + 1) % Math.max(1, news.length))}
+                            title="Next"
+                          ></div>
+                        </div>
+
+                        <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
+                          {/* Title - Responsive width/height removal */}
+                          <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
+                            {news[activeNewsIndex]?.title || '特别礼遇标题标题你好'}
+                          </h3>
+
+                          {/* Description */}
+                          <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
+                            {news[activeNewsIndex]?.excerpt || '一些描述...'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column - News List (Responsive Width) */}
+              <div className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
+                {(news.length > 0 ? news.slice(0, 4) : [1, 2, 3, 4]).map((item, idx) => {
+                  // Mock data if news is empty (for visualization)
+                  const newsItem = typeof item === 'number' ? {
+                    title: '标题标题标题标题标题标题',
+                    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...'
+                  } : item;
+
+                  return (
+                    <div
+                      key={idx}
+                      className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
+                      onClick={() => typeof item !== 'number' && setActiveNewsIndex(idx)}
+                    >
+                      <img
+                        src="/images/sucai5/快报条条背景.png"
+                        alt="Background"
+                        className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
+                      />
+                      <div className="relative z-10 px-8 py-4 md:py-5 flex flex-col justify-center h-full">
+                        <h4 className="font-bold text-base md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-[90%]">
+                          {newsItem.title}
+                        </h4>
+                        <p className="text-xs text-gray-400 mt-1 truncate w-[85%]">
+                          {newsItem.excerpt}
+                        </p>
+                      </div>
+                      {/* Orange Bar Helper (Active State Visualization) - Optional depending on design */}
+                      {typeof item !== 'number' && idx === activeNewsIndex && (
+                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Right Decor - Hidden on Mobile */}
+            <div className="hidden md:flex absolute bottom-8 right-12 z-20 flex-col items-end gap-1">
+              <img src="/images/sucai5/右下角小装饰.png" alt="Decoration" className="h-10 object-contain" />
+            </div>
 
           </div>
-
-        </div>
-      </section>
+        </section>
 
 
-    </div>
+      </div>
+    </>
   );
 };
 
