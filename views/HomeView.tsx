@@ -6,6 +6,8 @@ import { Translations } from '../i18n';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 import { fetchPageConfig } from '../services/pageConfig';
+import { ScrollReveal, StaggerContainer, StaggerItem, ParallaxBackground, FloatingElement } from '../components/ScrollAnimations';
+import { EnhancedCard, MagneticElement } from '../components/EnhancedInteractions';
 import CarouselInner from './CarouselInner';
 
 const SECTION_COUNT = 5;
@@ -425,50 +427,63 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
           <div className="w-full h-full max-w-[1400px] mx-auto px-6 md:px-16 flex items-center justify-center">
             <div className="flex flex-col md:flex-row gap-2 md:gap-8 items-center md:items-start w-full h-full md:h-auto overflow-hidden md:overflow-visible pt-[15vh] md:pt-0 pb-[10vh] md:pb-0 justify-between md:justify-start">
               {/* Left Content */}
-              <div className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0">
+              <ScrollReveal direction="left" delay={0.2} className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0">
                 {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
-                <div className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
-                  <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
-                  <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
-                  <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
-                </div>
+                <StaggerContainer staggerDelay={0.2} className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
+                  <StaggerItem>
+                    <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
+                  </StaggerItem>
+                  <StaggerItem>
+                    <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
+                  </StaggerItem>
+                  <StaggerItem>
+                    <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
+                  </StaggerItem>
+                </StaggerContainer>
 
                 {/* WELCOME badge */}
-                <div className="w-full flex justify-center md:justify-start">
+                <ScrollReveal direction="fade" delay={0.4} className="w-full flex justify-center md:justify-start">
                   <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
-                </div>
+                </ScrollReveal>
 
                 {/* Description text */}
-                {/* Description text */}
-                <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
-                  星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。
-                </p>
+                <ScrollReveal direction="up" delay={0.6}>
+                  <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
+                    星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。
+                  </p>
+                </ScrollReveal>
 
                 {/* Button - using image */}
-                <button
-                  onClick={() => setView('story')}
-                  className="mt-2 md:mt-2 hover:scale-105 transition-transform"
-                >
-                  <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
-                </button>
-              </div>
+                <ScrollReveal direction="scale" delay={0.8}>
+                  <MagneticElement strength={0.2}>
+                    <button
+                      onClick={() => setView('story')}
+                      className="mt-2 md:mt-2 hover:scale-105 transition-transform"
+                    >
+                      <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
+                    </button>
+                  </MagneticElement>
+                </ScrollReveal>
+              </ScrollReveal>
 
               {/* Right Content - Character Illustration */}
-              <div className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
+              <ScrollReveal direction="right" delay={0.3} className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
                 {/* Container for the illustration composition - Responsive Scaling */}
                 <div className="relative w-[300px] h-[280px] md:w-[520px] md:h-[480px] scale-75 md:scale-100 origin-center md:origin-top">
 
                   {/* Orange background shape - Layer 1 */}
-                  <img
-                    src="/images/主页2主体.png"
-                    alt="Background"
-                    className="absolute z-[1] object-contain"
-                    style={{
-                      width: '77%', // 400/520
-                      left: '0%',
-                      top: '29%' // 140/480
-                    }}
-                  />
+                  <ParallaxBackground speed={0.2}>
+                    <img
+                      src="/images/主页2主体.png"
+                      alt="Background"
+                      className="absolute z-[1] object-contain"
+                      style={{
+                        width: '77%', // 400/520
+                        left: '0%',
+                        top: '29%' // 140/480
+                      }}
+                    />
+                  </ParallaxBackground>
 
                   {/* Green decorative block - Layer 0 */}
                   <img
@@ -483,16 +498,18 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                   />
 
                   {/* Character overlay - Layer 2 */}
-                  <img
-                    src="/images/云狸 1.png"
-                    alt="云狸"
-                    className="absolute z-[2] object-contain"
-                    style={{
-                      width: '73%',
-                      top: '22%',
-                      left: '6%'
-                    }}
-                  />
+                  <FloatingElement intensity="light" duration={4}>
+                    <img
+                      src="/images/云狸 1.png"
+                      alt="云狸"
+                      className="absolute z-[2] object-contain"
+                      style={{
+                        width: '73%',
+                        top: '22%',
+                        left: '6%'
+                      }}
+                    />
+                  </FloatingElement>
 
                   {/* Star decoration - bottom left */}
                   <img
@@ -529,7 +546,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     <img src="/images/SYSTEM.World (search).png" alt="SYSTEM.World" className="h-3 object-contain opacity-70 scale-75 md:scale-100 origin-left" />
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
@@ -719,86 +736,93 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
             {/* Center Cards - Triangle Layout on Mobile (2 top, 1 bottom) */}
             <div className="absolute top-[18%] md:top-[50%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full md:w-full px-0 scale-[0.75] md:scale-100 origin-top md:origin-center h-auto pt-0 md:pt-0">
-              {[
-                { title: "普票", price: "298", desc: "基础入场与全套周边物料包" },
-                { title: "赞助", price: "688", desc: "包含普票所有权益及进阶专属装备" },
-                { title: "顶赞", price: "998", desc: "包含普票所有权益及进阶专属装备" }
-              ].map((item, index) => {
-                const isSelected = hoveredPass === index;
-                return (
-                  <div
-                    key={index}
-                    className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center"
-                    onMouseEnter={() => setHoveredPass(index)}
-                    onMouseLeave={() => setHoveredPass(null)}
-                    onClick={() => setView('tickets')}
-                    style={{ width: 'auto' }}
-                  >
-                    {/* Card Visual Container */}
-                    <div
-                      className={`
-                        relative transition-all duration-300
-                        w-[260px] md:w-[350px]
-                        ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
-                      `}
-                    >
-                      {/* Layer 0: Background Card Image */}
-                      <img
-                        src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
-                        alt="Card Background"
-                        className="w-full h-auto object-contain drop-shadow-2xl"
-                      />
-
-                      {/* Layer 1: Dynamic Content Overlay */}
-                      <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
-                        {/* Image Container - Masked */}
-                        <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
+              <StaggerContainer staggerDelay={0.15}>
+                {[
+                  { title: "普票", price: "298", desc: "基础入场与全套周边物料包" },
+                  { title: "赞助", price: "688", desc: "包含普票所有权益及进阶专属装备" },
+                  { title: "顶赞", price: "998", desc: "包含普票所有权益及进阶专属装备" }
+                ].map((item, index) => {
+                  const isSelected = hoveredPass === index;
+                  return (
+                    <StaggerItem key={index}>
+                      <EnhancedCard
+                        hoverable={true}
+                        className={`
+                          relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center
+                          ${isSelected ? 'z-10' : 'z-0'}
+                        `}
+                        onMouseEnter={() => setHoveredPass(index)}
+                        onMouseLeave={() => setHoveredPass(null)}
+                        onClick={() => setView('tickets')}
+                        style={{ width: 'auto' }}
+                      >
+                        {/* Card Visual Container */}
+                        <div
+                          className={`
+                            relative transition-all duration-300
+                            w-[260px] md:w-[350px]
+                            ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
+                          `}
+                        >
+                          {/* Layer 0: Background Card Image */}
                           <img
-                            src="/images/sucai4/卡片内图片1.png"
-                            alt={item.title}
-                            className="w-full h-full object-cover"
+                            src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
+                            alt="Card Background"
+                            className="w-full h-auto object-contain drop-shadow-2xl"
                           />
-                        </div>
 
-                        {/* Content Section */}
-                        <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
-                          <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
-                            <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.title}</h3>
+                          {/* Layer 1: Dynamic Content Overlay */}
+                          <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
+                            {/* Image Container - Masked */}
+                            <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
+                              <img
+                                src="/images/sucai4/卡片内图片1.png"
+                                alt={item.title}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
 
-                            {/* Mobile Price: Inline */}
-                            <div className="flex md:hidden items-baseline gap-1">
-                              <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                              <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
-                                {item.price}
-                              </span>
+                            {/* Content Section */}
+                            <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
+                              <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
+                                <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.title}</h3>
+
+                                {/* Mobile Price: Inline */}
+                                <div className="flex md:hidden items-baseline gap-1">
+                                  <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                                  <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                                    {item.price}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
+
+                              {/* Desktop Price: Below */}
+                              <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
+                                <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                                <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                                  {item.price}
+                                </span>
+                              </div>
                             </div>
                           </div>
-
-                          <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
-
-                          {/* Desktop Price: Below */}
-                          <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
-                            <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                            <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
-                              {item.price}
-                            </span>
-                          </div>
                         </div>
-                      </div>
-                    </div>
 
-                    {/* Footer Dot - Centered below the card */}
-                    <img
-                      src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
-                      alt="status"
-                      className={`
-                       object-contain transition-all duration-300 hidden md:block
-                       ${isSelected ? 'h-4 md:h-6' : 'h-2 md:h-3 md:h-4'}
-                    `}
-                    />
-                  </div>
-                );
-              })}
+                        {/* Footer Dot - Centered below the card */}
+                        <img
+                          src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
+                          alt="status"
+                          className={`
+                           object-contain transition-all duration-300 hidden md:block
+                           ${isSelected ? 'h-4 md:h-6' : 'h-2 md:h-3 md:h-4'}
+                        `}
+                        />
+                      </EnhancedCard>
+                    </StaggerItem>
+                  );
+                })}
+              </StaggerContainer>
             </div>
 
             {/* Decorations */}
@@ -936,41 +960,49 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               </div>
 
               {/* Right Column - News List (Responsive Width) */}
-              <div className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
-                {(news.length > 0 ? news.slice(0, 4) : [1, 2, 3, 4]).map((item, idx) => {
-                  // Mock data if news is empty (for visualization)
-                  const newsItem = typeof item === 'number' ? {
-                    title: '标题标题标题标题标题标题',
-                    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...'
-                  } : item;
+              <ScrollReveal direction="right" delay={0.4} className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
+                <StaggerContainer staggerDelay={0.1}>
+                  {(news.length > 0 ? news.slice(0, 4) : [1, 2, 3, 4]).map((item, idx) => {
+                    // Mock data if news is empty (for visualization)
+                    const newsItem = typeof item === 'number' ? {
+                      title: '标题标题标题标题标题标题',
+                      excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...'
+                    } : item;
 
-                  return (
-                    <div
-                      key={idx}
-                      className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
-                      onClick={() => typeof item !== 'number' && setActiveNewsIndex(idx)}
-                    >
-                      <img
-                        src="/images/sucai5/快报条条背景.png"
-                        alt="Background"
-                        className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
-                      />
-                      <div className="relative z-10 px-8 py-4 md:py-5 flex flex-col justify-center h-full">
-                        <h4 className="font-bold text-base md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-[90%]">
-                          {newsItem.title}
-                        </h4>
-                        <p className="text-xs text-gray-400 mt-1 truncate w-[85%]">
-                          {newsItem.excerpt}
-                        </p>
-                      </div>
-                      {/* Orange Bar Helper (Active State Visualization) - Optional depending on design */}
-                      {typeof item !== 'number' && idx === activeNewsIndex && (
-                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                    return (
+                      <StaggerItem key={idx} className={`${idx > 1 ? 'hidden md:block' : ''}`}>
+                        <EnhancedCard
+                          hoverable={true}
+                          className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0`}
+                          onClick={() => typeof item !== 'number' && setActiveNewsIndex(idx)}
+                        >
+                          <img
+                            src="/images/sucai5/快报条条背景.png"
+                            alt="Background"
+                            className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
+                          />
+                          <div className="relative z-10 px-8 py-4 md:py-5 flex flex-col justify-center h-full">
+                            <h4 className="font-bold text-base md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-[90%]">
+                              {newsItem.title}
+                            </h4>
+                            <p className="text-xs text-gray-400 mt-1 truncate w-[85%]">
+                              {newsItem.excerpt}
+                            </p>
+                          </div>
+                          {/* Orange Bar Helper (Active State Visualization) - Optional depending on design */}
+                          {typeof item !== 'number' && idx === activeNewsIndex && (
+                            <motion.div
+                              className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20"
+                              layoutId="activeIndicator"
+                              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+                            />
+                          )}
+                        </EnhancedCard>
+                      </StaggerItem>
+                    );
+                  })}
+                </StaggerContainer>
+              </ScrollReveal>
             </div>
 
             {/* Bottom Right Decor - Hidden on Mobile */}

@@ -7,6 +7,9 @@ import MobileMenu from './components/MobileMenu';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import ResidentModal from './components/ResidentModal';
+import { SmoothScrollWrapper } from './components/SmoothScrollWrapper';
+import { EnhancedLoadingScreen } from './components/LoadingAndTransitions';
+import { DecorationLayer } from './components/AdvancedDecorations';
 import { HomeView, StoryView, NewsView, TicketView, ProfileView } from './views';
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
@@ -82,19 +85,18 @@ const App: React.FC = () => {
 
 
   if (isLoading) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-[#fdfdf9]">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-emerald-900/50 font-zh">正在加载...</p>
-        </div>
-      </div>
-    );
+    return <EnhancedLoadingScreen isLoading={isLoading} message="正在加载魔法世界..." />;
   }
 
   return (
-    <div className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden">
-      <FluidBackground />
+    <SmoothScrollWrapper>
+      <DecorationLayer
+        effects={['particles', 'orbs']}
+        theme="mixed"
+        intensity="light"
+        className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden"
+      >
+        <FluidBackground />
 
       <Navbar
         t={t}
@@ -125,10 +127,31 @@ const App: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={view}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: {
+                duration: 0.6,
+                ease: [0.25, 0.46, 0.45, 0.94], // Custom cubic-bezier for smooth motion
+                opacity: { duration: 0.4 },
+                y: { duration: 0.5 },
+                scale: { duration: 0.6, delay: 0.1 }
+              }
+            }}
+            exit={{
+              opacity: 0,
+              y: -15,
+              scale: 1.02,
+              transition: {
+                duration: 0.4,
+                ease: [0.55, 0.055, 0.675, 0.19], // Smooth exit
+                opacity: { duration: 0.3 },
+                y: { duration: 0.4 },
+                scale: { duration: 0.3 }
+              }
+            }}
           >
             {(() => {
               switch (view) {
@@ -192,7 +215,8 @@ const App: React.FC = () => {
         lang={lang}
         onClose={() => setSelectedResident(null)}
       />
-    </div>
+      </DecorationLayer>
+    </SmoothScrollWrapper>
   );
 };
 
