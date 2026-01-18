@@ -15,13 +15,7 @@ export interface HeroConfig {
 }
 
 export interface StoryIntroConfig {
-  titleCn: string;
-  titleEn: string;
-  titleJp: string;
   contentCn: string;
-  contentEn: string;
-  contentJp: string;
-  image: string;
 }
 
 export interface FooterConfig {
