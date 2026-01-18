@@ -7,6 +7,7 @@ import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 import { fetchPageConfig } from '../services/pageConfig';
 import CarouselInner from './CarouselInner';
+import { PageFlipContainer } from '../components/PageFlipContainer';
 
 const SECTION_COUNT = 5;
 
@@ -228,38 +229,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const handleScroll = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const scrollTop = container.scrollTop;
-    const sectionHeight = container.clientHeight;
-    const newActiveSection = Math.round(scrollTop / sectionHeight);
-
-    if (newActiveSection !== activeSection && newActiveSection >= 0 && newActiveSection < SECTION_COUNT) {
-      setActiveSection(newActiveSection);
-    }
-  }, [activeSection]);
-
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-
+  /* Scroll logic replaced by PageFlipContainer */
   const scrollToSection = useCallback((index: number) => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const sectionHeight = container.clientHeight;
-    container.scrollTo({
-      top: index * sectionHeight,
-      behavior: 'smooth'
-    });
+    setActiveSection(index);
   }, []);
 
   useEffect(() => {
@@ -410,9 +382,10 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         })}
       </div>
 
-      <div
-        ref={scrollContainerRef}
-        className="h-dvh w-full overflow-y-scroll overflow-x-hidden snap-y-mandatory hide-scrollbar bg-white font-sans text-lifurry-black layout-stable"
+      <PageFlipContainer
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        sectionCount={SECTION_COUNT}
       >
 
         {/* Hero Section - Full Screen */}
@@ -1083,7 +1056,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         </section>
 
 
-      </div>
+      </PageFlipContainer>
     </>
   );
 };

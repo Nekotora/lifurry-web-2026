@@ -77,12 +77,22 @@ body {
   /* Snap scroll utilities */
   .snap-y-mandatory {
     scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
   }
 
   .snap-start {
     scroll-snap-align: start;
     scroll-snap-stop: always;
+  }
+
+  /* Ensure each section fills exactly one viewport */
+  .min-h-0 {
+    min-height: 0;
+  }
+
+  .max-h-dvh {
+    max-height: 100dvh;
   }
 
   .hide-scrollbar {

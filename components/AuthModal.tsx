@@ -11,6 +11,7 @@ interface AuthModalProps {
   lang: Language;
   onLogin: (phone: string, password: string) => Promise<boolean>;
   onRegister?: (data: { phone: string; password: string; name: string }) => Promise<boolean>;
+  authMode?: 'internal' | 'external';
 }
 
 
@@ -20,13 +21,14 @@ const countryCodes = [
   { code: '+1', flag: '🇺🇸', name: '美国' },
 ];
 
-const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin, onRegister }) => {
+const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin, onRegister, authMode = 'internal' }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [showCountrySelect, setShowCountrySelect] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState(countryCodes[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const countrySelectRef = useRef<HTMLDivElement>(null);
+  const isExternal = authMode === 'external';
 
   
   const [phone, setPhone] = useState('');
@@ -97,6 +99,19 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
   const handleLogin = async () => {
     setError('');
     
+    if (isExternal) {
+      setLoading(true);
+      try {
+        await onLogin('', '');
+        handleClose();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : '登录失败');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     if (!phone || !password) {
       setError('请填写手机号和密码');
       return;
@@ -121,6 +136,23 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
 
   const handleRegister = async () => {
     setError('');
+
+    if (isExternal) {
+      if (!onRegister) {
+        setError('注册功能暂不可用');
+        return;
+      }
+      setLoading(true);
+      try {
+        await onRegister({ phone: '', password: '', name: '' });
+        handleClose();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : '注册失败');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (!phone || !password || !name) {
       setError('请填写必填项');
@@ -202,14 +234,14 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="w-full max-w-4xl bg-[#FFFDF5] rounded-[3rem] relative overflow-hidden shadow-2xl flex flex-col md:flex-row border-[8px] border-white"
+            className={`w-full max-w-4xl bg-[#FFFDF5] rounded-[3rem] relative overflow-hidden shadow-2xl flex flex-col ${isExternal ? '' : 'md:flex-row'} border-[8px] border-white`}
             onClick={(e) => e.stopPropagation()}
           >
             <button onClick={handleClose} className="absolute top-6 right-6 z-20 text-yellow-900/40 hover:text-orange-500 transition-colors" aria-label="Close">
               <X className="w-6 h-6" />
             </button>
 
-            <div className="w-full md:w-1/2 p-10 md:p-14 flex flex-col relative md:border-r border-yellow-100">
+            <div className={`w-full ${isExternal ? '' : 'md:w-1/2 md:border-r'} p-10 md:p-14 flex flex-col relative border-yellow-100`}>
               <div className="mb-8">
                 <div className="flex gap-4 mb-6">
                   <button
@@ -253,117 +285,142 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
               </AnimatePresence>
 
               <div className="space-y-4 mb-8">
-                {mode === 'register' && (
-                  <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
-                    <div className="pl-5 text-yellow-500">
-                      <User className="w-5 h-5" />
-                    </div>
-                    <input 
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={getText('昵称 *', 'Name *', 'ニックネーム *')}
-                      className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
-                    />
-                  </div>
-                )}
-
-                <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
-                  <div ref={countrySelectRef} className="relative">
-                    <button 
-                      type="button"
-                      onClick={() => setShowCountrySelect(!showCountrySelect)}
-                      className="flex items-center gap-1 pl-5 pr-3 text-yellow-900 font-bold text-sm border-r border-yellow-100 h-14 hover:bg-yellow-50/50 transition-colors rounded-l-2xl"
-                    >
-                      <span>{selectedCountry.flag}</span>
-                      <span>{selectedCountry.code}</span>
-                      <ChevronDown size={14} className={`transition-transform duration-300 ${showCountrySelect ? 'rotate-180' : ''}`} />
-                    </button>
-                    
-                    <AnimatePresence>
-                      {showCountrySelect && (
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 10 }}
-                          className="absolute top-full left-0 mt-2 w-40 bg-white border-2 border-yellow-200 rounded-xl shadow-xl overflow-hidden py-2 z-50"
-                        >
-                          {countryCodes.map((country) => (
-                            <button
-                              key={country.code}
-                              type="button"
-                              onClick={() => handleSelectCountry(country)}
-                              className={`w-full px-4 py-2 hover:bg-yellow-50 text-sm font-bold text-yellow-900 flex items-center gap-2 ${
-                                selectedCountry.code === country.code ? 'bg-yellow-50' : ''
-                              }`}
-                            >
-                              <span>{country.flag}</span>
-                              <span>{country.code}</span>
-                              <span className="text-yellow-600 text-xs">{country.name}</span>
-                            </button>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                  <input 
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder={getText('手机号 *', 'Phone *', '電話番号 *')}
-                    className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
-                  />
-                </div>
-
-                <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
-                  <div className="pl-5 text-yellow-500">
-                    <Lock className="w-5 h-5" />
-                  </div>
-                  <input 
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={getText('密码 *', 'Password *', 'パスワード *')}
-                    className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
-                  />
-                </div>
-
-                {mode === 'register' && (
+                {isExternal ? (
                   <>
+                    <div className="rounded-2xl border border-yellow-200 bg-yellow-50/60 p-4 text-sm text-yellow-900/70 font-zh">
+                      {getText(
+                        '登录/注册将跳转到外部认证页面，完成后会返回当前站点。',
+                        'Login/Register will redirect to an external auth page and return here after success.',
+                        'ログイン/登録は外部認証ページへ移動し、完了後に戻ります。'
+                      )}
+                    </div>
+                    <button
+                      onClick={mode === 'login' ? handleLogin : handleRegister}
+                      disabled={loading}
+                      className="w-full bg-yellow-900 text-white py-5 rounded-full font-black tracking-[0.3em] uppercase hover:bg-orange-600 transition-all shadow-lg mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+                      {mode === 'login'
+                        ? getText('前往登录', 'Continue to Login', 'ログインへ')
+                        : getText('前往注册', 'Continue to Register', '登録へ')
+                      }
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {mode === 'register' && (
+                      <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
+                        <div className="pl-5 text-yellow-500">
+                          <User className="w-5 h-5" />
+                        </div>
+                        <input 
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder={getText('昵称 *', 'Name *', 'ニックネーム *')}
+                          className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
+                        />
+                      </div>
+                    )}
+
+                    <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
+                      <div ref={countrySelectRef} className="relative">
+                        <button 
+                          type="button"
+                          onClick={() => setShowCountrySelect(!showCountrySelect)}
+                          className="flex items-center gap-1 pl-5 pr-3 text-yellow-900 font-bold text-sm border-r border-yellow-100 h-14 hover:bg-yellow-50/50 transition-colors rounded-l-2xl"
+                        >
+                          <span>{selectedCountry.flag}</span>
+                          <span>{selectedCountry.code}</span>
+                          <ChevronDown size={14} className={`transition-transform duration-300 ${showCountrySelect ? 'rotate-180' : ''}`} />
+                        </button>
+                        
+                        <AnimatePresence>
+                          {showCountrySelect && (
+                            <motion.div 
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 10 }}
+                              className="absolute top-full left-0 mt-2 w-40 bg-white border-2 border-yellow-200 rounded-xl shadow-xl overflow-hidden py-2 z-50"
+                            >
+                              {countryCodes.map((country) => (
+                                <button
+                                  key={country.code}
+                                  type="button"
+                                  onClick={() => handleSelectCountry(country)}
+                                  className={`w-full px-4 py-2 hover:bg-yellow-50 text-sm font-bold text-yellow-900 flex items-center gap-2 ${
+                                    selectedCountry.code === country.code ? 'bg-yellow-50' : ''
+                                  }`}
+                                >
+                                  <span>{country.flag}</span>
+                                  <span>{country.code}</span>
+                                  <span className="text-yellow-600 text-xs">{country.name}</span>
+                                </button>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                      <input 
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                        placeholder={getText('手机号 *', 'Phone *', '電話番号 *')}
+                        className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
+                      />
+                    </div>
+
                     <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
                       <div className="pl-5 text-yellow-500">
                         <Lock className="w-5 h-5" />
                       </div>
                       <input 
                         type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder={getText('确认密码 *', 'Confirm Password *', 'パスワード確認 *')}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={getText('密码 *', 'Password *', 'パスワード *')}
                         className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
                       />
                     </div>
 
-                    <p className="text-xs text-yellow-900/40 px-2">
-                      {getText(
-                        '密码要求：至少8位，包含大小写字母和数字',
-                        'Password: min 8 chars, include uppercase, lowercase and number',
-                        'パスワード：8文字以上、大文字・小文字・数字を含む'
-                      )}
-                    </p>
+                    {mode === 'register' && (
+                      <>
+                        <div className="relative flex items-center bg-white border-2 border-yellow-300 rounded-2xl focus-within:border-yellow-500 focus-within:ring-2 focus-within:ring-yellow-200/50 transition-all">
+                          <div className="pl-5 text-yellow-500">
+                            <Lock className="w-5 h-5" />
+                          </div>
+                          <input 
+                            type="password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            placeholder={getText('确认密码 *', 'Confirm Password *', 'パスワード確認 *')}
+                            className="w-full bg-transparent px-4 py-4 outline-none text-yellow-900 font-zh placeholder:text-yellow-900/30 text-lg"
+                          />
+                        </div>
+
+                        <p className="text-xs text-yellow-900/40 px-2">
+                          {getText(
+                            '密码要求：至少8位，包含大小写字母和数字',
+                            'Password: min 8 chars, include uppercase, lowercase and number',
+                            'パスワード：8文字以上、大文字・小文字・数字を含む'
+                          )}
+                        </p>
+                      </>
+                    )}
+                    
+                    <button 
+                      onClick={mode === 'login' ? handleLogin : handleRegister}
+                      disabled={loading}
+                      className="w-full bg-yellow-900 text-white py-5 rounded-full font-black tracking-[0.3em] uppercase hover:bg-orange-600 transition-all shadow-lg mt-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+                      {mode === 'login' 
+                        ? getText('登录', 'Login', 'ログイン')
+                        : getText('注册', 'Register', '登録')
+                      }
+                    </button>
                   </>
                 )}
-                
-                <button 
-                  onClick={mode === 'login' ? handleLogin : handleRegister}
-                  disabled={loading}
-                  className="w-full bg-yellow-900 text-white py-5 rounded-full font-black tracking-[0.3em] uppercase hover:bg-orange-600 transition-all shadow-lg mt-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-                  {mode === 'login' 
-                    ? getText('登录', 'Login', 'ログイン')
-                    : getText('注册', 'Register', '登録')
-                  }
-                </button>
               </div>
 
               <div className="absolute bottom-6 right-8 opacity-40">
@@ -371,6 +428,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
               </div>
             </div>
 
+            {!isExternal && (
             <div className="w-full md:w-1/2 bg-yellow-50/50 p-10 flex flex-col items-center justify-center border-t md:border-t-0 border-yellow-100">
                <div 
                  className="bg-white p-6 rounded-3xl shadow-lg mb-6 border-4 border-yellow-200 cursor-pointer group"
@@ -404,6 +462,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin
                   </p>
                </div>
             </div>
+            )}
             
           </motion.div>
         </motion.div>
