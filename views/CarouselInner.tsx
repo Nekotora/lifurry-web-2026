@@ -10,11 +10,17 @@ interface CarouselInnerProps {
 const CarouselInner: React.FC<CarouselInnerProps> = ({ guests, lang }) => {
     // Infinite index to prevent flyback
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isMobile, setIsMobile] = useState(false);
+    const [isMobile, setIsMobile] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.innerWidth < 1350;
+        }
+        return false;
+    });
 
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 1350);
-        checkMobile();
+
+        // Add listener
         window.addEventListener('resize', checkMobile);
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
@@ -120,11 +126,12 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests, lang }) => {
                             key={item.key}
                             layout
                             initial={{
-                                left: '125%',
+                                left: style.left,
                                 x: '-50%',
-                                width: '250px',
-                                height: '480px',
-                                opacity: 0
+                                width: width,
+                                height: height,
+                                opacity: style.opacity,
+                                zIndex: zIndex
                             }}
                             animate={{
                                 left: style.left,

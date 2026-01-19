@@ -8,7 +8,12 @@ import { fileURLToPath } from 'url';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
-const ALLOW_REMOTE = process.env.ADMIN_ALLOW_REMOTE === 'true' || process.env.VITE_ADMIN_ALLOW_REMOTE === 'true';
+const resolveAllowRemote = () => {
+  const raw = process.env.ADMIN_ALLOW_REMOTE ?? process.env.VITE_ADMIN_ALLOW_REMOTE;
+  if (raw === undefined) return true;
+  return raw === 'true';
+};
+const ALLOW_REMOTE = resolveAllowRemote();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

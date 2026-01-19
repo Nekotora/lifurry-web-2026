@@ -643,7 +643,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             <img
               src="/images/sucai3/右侧栏.png"
               alt=""
-              className="absolute right-[-20%] md:right-[15%] top-0 h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply scale-50 md:scale-100 origin-top-right md:origin-top-right"
+              className="absolute right-[-20%] md:right-[15%] top-0 md:top-[5%] h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply scale-50 md:scale-100 origin-top-right md:origin-top-right"
               style={{
                 paddingLeft: '88px',
                 paddingRight: '88px',
@@ -657,7 +657,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             />
 
             {/* Grid Background - Adjusted height */}
-            <div className="absolute bottom-0 left-0 right-0 h-[25%] md:h-[33%] pointer-events-none z-0">
+            <div className="absolute bottom-0 md:-bottom-[10%] left-0 right-0 h-[25%] md:h-[33%] pointer-events-none z-0">
               <img
                 src="/images/sucai3/透视网格背景.png"
                 alt=""
@@ -668,7 +668,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             {/* Top Right: Guest Committee Composite (Mobile: Centered and Lower) */}
             <div
               key="guest-committee-container"
-              className="absolute left-1/2 -translate-x-1/2 top-[14%] md:left-auto md:translate-x-0 md:right-[5%] md:top-[28%] flex flex-col items-center md:items-start gap-1 z-20 pointer-events-none scale-100 md:scale-100 origin-top"
+              className="absolute left-1/2 -translate-x-1/2 top-[14%] md:left-auto md:translate-x-0 md:right-[5%] md:top-[33%] flex flex-col items-center md:items-start gap-1 z-20 pointer-events-none scale-100 md:scale-100 origin-top"
             >
               {/* Top: Large Title "嘉宾委员会" (Restored) */}
               <img
@@ -705,7 +705,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
             {/* Bottom Right Decoration (Decoration.png) */}
             <div
-              className="absolute right-4 bottom-24 md:right-[12%] md:bottom-[15%] z-20"
+              className="absolute right-4 bottom-24 md:right-[12%] md:bottom-[10%] z-20"
               data-cursor-element-id="cursor-bottom-right-decoration"
             >
               <img
@@ -731,7 +731,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             </div>
 
             {/* Carousel Container - Constrained Width (Asymmetric Layout) */}
-            <div className="absolute top-[50%] md:top-[48%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full md:w-[55%] px-0 md:px-0 max-w-[1250px] h-[400px] md:h-[580px] flex items-center justify-center pointer-events-none scale-100 md:scale-100">
+            <div className="absolute top-[50%] md:top-[53%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full md:w-[55%] px-0 md:px-0 max-w-[1250px] h-[400px] md:h-[580px] flex items-center justify-center pointer-events-none scale-100 md:scale-100">
               {/* Left Blocking Bar - REMOVED per user request */}
 
               {/* Carousel Track */}
@@ -767,23 +767,23 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             <div className="hidden md:flex absolute md:top-[20%] md:left-[18%] md:flex-row md:w-auto gap-4 z-20">
 
               {/* Title Group */}
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 md:gap-4 scale-75 md:scale-100 origin-center md:origin-left">
                 {/* Title */}
                 <img
                   src="/images/sucai4/入城通行证.png"
                   alt="Entry Pass Banner"
-                  className="h-18 object-contain"
+                  className="h-14 md:h-18 object-contain"
                 />
                 {/* Title Right Decoration */}
                 <img
                   src="/images/sucai4/入城通行证2.png"
                   alt="Decoration"
-                  className="h-14 object-contain"
+                  className="h-10 md:h-14 object-contain"
                 />
               </div>
 
               {/* Ticket Center Button */}
-              <div className="ml-auto">
+              <div className="ml-auto pointer-events-auto">
                 <button
                   className="hover:scale-105 transition-transform"
                   onClick={() => setView('tickets')}
@@ -798,7 +798,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             </div>
 
             {/* Center Cards - Vertical column on Mobile, fits screen */}
-            <div className="absolute top-1/2 -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-1 md:gap-16 z-30 w-full px-4 md:px-0 scale-[0.55] md:scale-100 origin-center h-auto">
+            {/* Center Cards - Vertical column on Mobile, fits screen */}
+            <div className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto">
               {displayTickets.map((item, index) => {
                 const isSelected = hoveredPass === index;
                 return (
@@ -814,7 +815,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     <div
                       className={`
                         relative transition-all duration-300
-                        w-[310px] max-w-[85vw] md:w-[350px] md:max-w-none
+                        w-[280px] max-w-[80vw] md:w-[350px] md:max-w-none
                         ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
                       `}
                     >
@@ -918,8 +919,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             {/* Header Row - Responsive - Centered on Mobile */}
             <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
               {/* Title Group - Centered, hide extras on mobile */}
-              <div className="flex items-center justify-center gap-2 md:gap-4 h-12 md:h-16">
-                <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-full w-auto object-contain" />
+              <div className="flex items-center justify-center gap-2 md:gap-4 h-auto md:h-16 shrink-0">
+                <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-12 md:h-full w-auto object-contain" />
                 <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-2" />
                 <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[58px] w-auto object-contain self-center" />
               </div>
@@ -933,8 +934,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             </div>
 
             <div className="flex flex-col md:flex-row gap-4 md:gap-16 flex-grow relative z-20 overflow-y-auto md:overflow-visible">
-              {/* Left Column - Featured Content (Responsive Width) */}
-              <div className="w-full md:w-[60%] relative h-[400px] md:h-[660px] flex items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-90 md:scale-100 origin-top">
+              {/* Left Column - Featured Content (Visible Image on Mobile) */}
+              <div className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0">
 
                 {/* Layer 1: The L-Shape Border Image (Hidden on small mobile if needed, or scaled) */}
                 <div className="relative h-[85%] z-0 hidden md:block">
@@ -970,7 +971,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     />
                   </div>
 
-                  {/* Controls & Title Area - "Embedded" - HIDDEN ON MOBILE */}
+                  {/* Controls & Title Area - "Embedded" - HIDDEN on Mobile per user request */}
                   <div className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full">
                     <div className="flex flex-col gap-2 md:gap-4 w-full">
 

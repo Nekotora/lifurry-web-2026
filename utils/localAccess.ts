@@ -13,7 +13,7 @@ export function isLocalhost(): boolean {
 }
 
 export function canAccessLocalAdmin(): boolean {
-  const allowRemote = getBooleanEnv(env.VITE_ADMIN_ALLOW_REMOTE, false);
+  const allowRemote = getBooleanEnv(env.VITE_ADMIN_ALLOW_REMOTE, true);
   return allowRemote || isLocalhost();
 }
 

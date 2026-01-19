@@ -100,7 +100,7 @@ export const PageFlipContainer: React.FC<PageFlipContainerProps> = ({
         <div className="fixed inset-0 overflow-hidden bg-black z-0">
             <div
                 className="w-full h-full transition-transform duration-[800ms] ease-in-out"
-                style={{ transform: `translateY(-${activeSection * 100}vh)` }}
+                style={{ transform: `translateY(-${activeSection * 100}dvh)` }}
             >
                 {children}
             </div>
