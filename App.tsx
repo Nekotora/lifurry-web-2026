@@ -14,6 +14,7 @@ import { HomeView, StoryView, NewsView, TicketView, ProfileView } from './views'
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
 import { authApi, User } from './services/api';
+import { buildExternalAuthUrl, canAccessLocalAdmin, getAuthMode, isAuthEnabled } from './utils/localAccess';
 
 const App: React.FC = () => {
   const [lang, setLang] = useState<Language>('cn');
@@ -22,12 +23,19 @@ const App: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
+  const authMode = getAuthMode();
+  const authEnabled = isAuthEnabled();
 
   const t = translations[lang];
 
   useEffect(() => {
+    if (!authEnabled) {
+      setIsLoading(false);
+      return;
+    }
     const checkAuth = async () => {
       try {
         const response = await authApi.getCurrentUser();
@@ -42,13 +50,22 @@ const App: React.FC = () => {
       setIsLoading(false);
     };
     checkAuth();
-  }, []);
+  }, [authEnabled, authMode]);
 
-  const isLoggedIn = !!user;
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
+  const isLoggedIn = authEnabled && !!user;
+  const isAdmin = authEnabled && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
+  const canOpenAdmin = canAccessLocalAdmin();
   const adminUrl = (import.meta as any).env?.VITE_ADMIN_URL || 'http://localhost:7001';
 
   const handleLogin = async (identifier: string, password: string) => {
+    if (authMode === 'external') {
+      const url = buildExternalAuthUrl('login');
+      if (!url) {
+        throw new Error('未配置外部登录地址');
+      }
+      window.location.href = url;
+      return true;
+    }
     const response = await authApi.login(identifier, password);
     if (response.success && response.data) {
       setUser(response.data.user);
@@ -58,6 +75,14 @@ const App: React.FC = () => {
   };
 
   const handleRegister = async (data: { phone: string; password: string; name: string }) => {
+    if (authMode === 'external') {
+      const url = buildExternalAuthUrl('register') || buildExternalAuthUrl('login');
+      if (!url) {
+        throw new Error('未配置外部注册地址');
+      }
+      window.location.href = url;
+      return true;
+    }
     const response = await authApi.register(data);
     if (response.success && response.data) {
       setUser(response.data.user);
@@ -75,14 +100,23 @@ const App: React.FC = () => {
   };
 
   const handlePurchase = () => {
-    if (!isLoggedIn) {
+    if (authEnabled && !isLoggedIn) {
       setShowAuth(true);
     } else {
       setView('profile');
     }
   };
+  const profileUser = authEnabled && user
+    ? { name: user.name, race: user.race || 'Human', bio: user.bio || '' }
+    : localProfile;
 
-
+  const handleProfileUpdate = (next: { name: string; race: string; bio: string }) => {
+    if (authEnabled && user) {
+      setUser((prev) => (prev ? { ...prev, ...next } : prev));
+    } else {
+      setLocalProfile(next);
+    }
+  };
 
   if (isLoading) {
     return <EnhancedLoadingScreen isLoading={isLoading} message="正在加载魔法世界..." />;
@@ -109,6 +143,8 @@ const App: React.FC = () => {
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         isAdmin={isAdmin}
+        authEnabled={authEnabled}
+        showAdminEntry={canOpenAdmin}
         onAdminClick={() => window.open(adminUrl, '_blank', 'noopener,noreferrer')}
         onLogout={handleLogout}
         userName={user?.name}
@@ -156,20 +192,14 @@ const App: React.FC = () => {
             {(() => {
               switch (view) {
                 case 'home':
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={setShowAuth} onOpenChat={() => setChatOpen(true)} />;
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
                 case 'story':
                   return <StoryView t={t} lang={lang} />;
                 case 'news':
                   return <NewsView t={t} />;
                 case 'profile':
-                  return isLoggedIn && user
-                    ? <ProfileView
-                      t={t}
-                      user={{ name: user.name, race: user.race || 'Human', bio: user.bio || '' }}
-                      setUser={(u) => setUser(prev => prev ? { ...prev, ...u } : null)}
-                      setView={setView}
-                    />
-                    : (
+                  return authEnabled && !isLoggedIn
+                    ? (
                       <div className="h-screen flex items-center justify-center flex-col gap-6">
                         <p className="text-emerald-900/50 font-zh">
                           {lang === 'cn' ? '请先登录查看居民档案' : lang === 'jp' ? 'ログインして住民ファイルを確認してください' : 'Please login to view resident files'}
@@ -181,11 +211,17 @@ const App: React.FC = () => {
                           {t.nav.login}
                         </button>
                       </div>
-                    );
+                    )
+                    : <ProfileView
+                      t={t}
+                      user={profileUser}
+                      setUser={handleProfileUpdate}
+                      setView={setView}
+                    />;
                 case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
                 default:
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={setShowAuth} onOpenChat={() => setChatOpen(true)} />;
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
               }
             })()}
           </motion.div>
@@ -201,14 +237,17 @@ const App: React.FC = () => {
         hideTrigger={view === 'home'}
       />
 
-      <AuthModal
-        isOpen={showAuth}
-        onClose={() => setShowAuth(false)}
-        t={t}
-        lang={lang}
-        onLogin={handleLogin}
-        onRegister={handleRegister}
-      />
+      {authEnabled && (
+        <AuthModal
+          isOpen={showAuth}
+          onClose={() => setShowAuth(false)}
+          t={t}
+          lang={lang}
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          authMode={authMode === 'external' ? 'external' : 'internal'}
+        />
+      )}
 
       <ResidentModal
         resident={selectedResident}

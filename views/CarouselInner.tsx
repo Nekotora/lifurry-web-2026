@@ -1,19 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Resident } from '../types';
+import { Language, Resident } from '../types';
 
 interface CarouselInnerProps {
     guests: Resident[];
+    lang: Language;
 }
 
-const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
+const CarouselInner: React.FC<CarouselInnerProps> = ({ guests, lang }) => {
     // Infinite index to prevent flyback
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isMobile, setIsMobile] = useState(false);
+    const [isMobile, setIsMobile] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.innerWidth < 1350;
+        }
+        return false;
+    });
 
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 1350);
-        checkMobile();
+
+        // Add listener
         window.addEventListener('resize', checkMobile);
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
@@ -44,10 +51,17 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
         return items;
     };
 
+    const getLangValue = (value: Record<string, string>) => {
+        return value?.[lang] || value?.cn || value?.en || value?.jp || '';
+    };
+
     return (
-        <div className="relative w-full h-[650px] flex items-center overflow-visible"> {/* overflow-visible to handle entering/exiting nicely if container is constrained */}
+        <div className="relative w-full h-[650px] flex items-center overflow-visible"> {/* overflow-visible for smooth card transitions */}
             <AnimatePresence initial={false}>
                 {getVisibleItems().map((item) => {
+                    const nameText = getLangValue(item.name);
+                    const categoryText = getLangValue(item.category);
+                    const roleText = getLangValue(item.role);
                     let style: any = {};
                     let zIndex = 0;
                     let width = isMobile ? '160px' : '250px';
@@ -112,11 +126,12 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                             key={item.key}
                             layout
                             initial={{
-                                left: '125%',
+                                left: style.left,
                                 x: '-50%',
-                                width: '250px',
-                                height: '480px',
-                                opacity: 0
+                                width: width,
+                                height: height,
+                                opacity: style.opacity,
+                                zIndex: zIndex
                             }}
                             animate={{
                                 left: style.left,
@@ -133,7 +148,7 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                             <div className="relative w-full h-full bg-white shadow-xl overflow-hidden flex flex-col z-10 transition-all duration-500">
                                 {/* Image Area - Responsive Ratio */}
                                 <div className={`w-full relative ${isMobile ? 'h-[65%]' : 'h-[75%]'}`}>
-                                    <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
+                                    <img src={item.image} alt={nameText} className="w-full h-full object-cover" />
                                 </div>
 
                                 {/* Text Area - Responsive Ratio */}
@@ -144,12 +159,12 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                                         <div className="flex items-center gap-2">
                                             <div className="flex items-center gap-1 md:gap-2 bg-lifurry-orange px-1.5 py-0.5 md:px-2 md:py-1">
                                                 <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-lifurry-black"></div>
-                                                <span className="text-white text-[8px] md:text-[10px] font-bold tracking-widest leading-none">特邀嘉宾</span>
+                                                <span className="text-white text-[8px] md:text-[10px] font-bold tracking-widest leading-none">{categoryText}</span>
                                             </div>
-                                            <span className="text-lifurry-black/60 text-[8px] md:text-[10px] tracking-widest leading-none">头衔</span>
+                                            <span className="text-lifurry-black/60 text-[8px] md:text-[10px] tracking-widest leading-none">{roleText}</span>
                                         </div>
 
-                                        <h3 className={`${isMobile ? 'text-lg' : 'text-3xl'} font-heading font-black text-lifurry-black tracking-tighter mt-0.5 md:mt-1`}>{item.name}</h3>
+                                        <h3 className={`${isMobile ? 'text-lg' : 'text-3xl'} font-heading font-black text-lifurry-black tracking-tighter mt-0.5 md:mt-1`}>{nameText}</h3>
                                     </div>
 
                                     {/* Plus Decoration - Bottom Right */}

@@ -20,6 +20,8 @@ interface NavbarProps {
   onLogout?: () => void;
   userName?: string;
   isHome?: boolean;
+  authEnabled?: boolean;
+  showAdminEntry?: boolean;
 }
 
 
@@ -37,6 +39,8 @@ const Navbar: React.FC<NavbarProps> = ({
   onAdminClick,
   onLogout,
   userName,
+  authEnabled = true,
+  showAdminEntry = false,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -93,87 +97,108 @@ const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-4 ml-auto md:ml-auto">
           {/* Language Toggle Removed as requested */}
 
-          {isLoggedIn ? (
-            <div className="relative">
-              <button
-                onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2 px-3 py-2 bg-emerald-100 rounded-full text-emerald-800 font-bold border-2 border-emerald-200 hover:border-emerald-300 transition-colors"
-              >
-                <div className="w-7 h-7 bg-emerald-200 rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4" />
-                </div>
-                <span className="hidden sm:block text-xs font-bold max-w-[80px] truncate">
-                  {userName || 'User'}
-                </span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${showUserMenu ? 'rotate-180' : ''}`} />
-              </button>
+          {authEnabled ? (
+            isLoggedIn ? (
+              <div className="relative">
+                <button
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center gap-2 px-3 py-2 bg-emerald-100 rounded-full text-emerald-800 font-bold border-2 border-emerald-200 hover:border-emerald-300 transition-colors"
+                >
+                  <div className="w-7 h-7 bg-emerald-200 rounded-full flex items-center justify-center">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <span className="hidden sm:block text-xs font-bold max-w-[80px] truncate">
+                    {userName || 'User'}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${showUserMenu ? 'rotate-180' : ''}`} />
+                </button>
 
-              <AnimatePresence>
-                {showUserMenu && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setShowUserMenu(false)}
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 z-50 overflow-hidden"
-                    >
-                      <div className="px-4 py-2 border-b border-emerald-50">
-                        <p className="font-bold text-emerald-900 truncate">{userName || 'User'}</p>
-                        <p className="text-xs text-emerald-600">
-                          {isAdmin ? '管理员' : '居民'}
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          setView('profile');
-                          setShowUserMenu(false);
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-50 transition-colors"
+                <AnimatePresence>
+                  {showUserMenu && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setShowUserMenu(false)}
+                      />
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 z-50 overflow-hidden"
                       >
-                        <User className="w-4 h-4" />
-                        个人中心
-                      </button>
+                        <div className="px-4 py-2 border-b border-emerald-50">
+                          <p className="font-bold text-emerald-900 truncate">{userName || 'User'}</p>
+                          <p className="text-xs text-emerald-600">
+                            {isAdmin ? '管理员' : '居民'}
+                          </p>
+                        </div>
 
-                      {isAdmin && (
                         <button
                           onClick={() => {
-                            onAdminClick?.();
+                            setView('profile');
                             setShowUserMenu(false);
                           }}
                           className="w-full flex items-center gap-3 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-50 transition-colors"
                         >
-                          <Settings className="w-4 h-4" />
-                          管理后台
+                          <User className="w-4 h-4" />
+                          个人中心
                         </button>
-                      )}
 
-                      <div className="border-t border-emerald-50 mt-1 pt-1">
-                        <button
-                          onClick={() => {
-                            onLogout?.();
-                            setShowUserMenu(false);
-                          }}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          退出登录
-                        </button>
-                      </div>
-                    </motion.div>
-                  </>
+                        {isAdmin && (
+                          <button
+                            onClick={() => {
+                              onAdminClick?.();
+                              setShowUserMenu(false);
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-50 transition-colors"
+                          >
+                            <Settings className="w-4 h-4" />
+                            管理后台
+                          </button>
+                        )}
+
+                        <div className="border-t border-emerald-50 mt-1 pt-1">
+                          <button
+                            onClick={() => {
+                              onLogout?.();
+                              setShowUserMenu(false);
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            退出登录
+                          </button>
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <>
+                {showAdminEntry && (
+                  <button
+                    onClick={() => onAdminClick?.()}
+                    className="hidden md:block bg-emerald-900 text-white px-6 py-2 rounded-md text-sm font-bold tracking-widest hover:bg-emerald-800 transition-all shadow-sm"
+                  >
+                    管理后台
+                  </button>
                 )}
-              </AnimatePresence>
-            </div>
+                <button onClick={() => setShowAuth(true)} className="bg-[#5C5E48] text-white px-6 py-2 rounded-md text-sm font-bold tracking-widest hover:bg-[#4a4c3a] transition-all shadow-sm">
+                  登入/注册
+                </button>
+              </>
+            )
           ) : (
-            <button onClick={() => setShowAuth(true)} className="bg-[#5C5E48] text-white px-6 py-2 rounded-md text-sm font-bold tracking-widest hover:bg-[#4a4c3a] transition-all shadow-sm">
-              登入/注册
-            </button>
+            showAdminEntry ? (
+              <button
+                onClick={() => onAdminClick?.()}
+                className="bg-emerald-900 text-white px-6 py-2 rounded-md text-sm font-bold tracking-widest hover:bg-emerald-800 transition-all shadow-sm"
+              >
+                管理后台
+              </button>
+            ) : null
           )}
         </div>
       </div>

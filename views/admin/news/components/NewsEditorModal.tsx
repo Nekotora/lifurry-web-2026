@@ -7,11 +7,7 @@ import type { Content } from '../../../../services/api';
 export interface NewsFormData {
   slug: string;
   titleCn: string;
-  titleEn: string;
-  titleJp: string;
   contentCn: string;
-  contentEn: string;
-  contentJp: string;
   image: string;
   category: string;
   date: string;
@@ -115,29 +111,6 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
                   placeholder="新闻标题"
                   className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
                 />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">英文标题</label>
-                  <input
-                    type="text"
-                    value={formData.titleEn}
-                    onChange={(e) => onFormChange({ ...formData, titleEn: e.target.value })}
-                    placeholder="English Title"
-                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">日文标题</label>
-                  <input
-                    type="text"
-                    value={formData.titleJp}
-                    onChange={(e) => onFormChange({ ...formData, titleJp: e.target.value })}
-                    placeholder="日本語タイトル"
-                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                  />
-                </div>
               </div>
 
               <div>

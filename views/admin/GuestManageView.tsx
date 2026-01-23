@@ -28,28 +28,17 @@ const GuestManageView: React.FC = () => {
   const [formData, setFormData] = useState<GuestFormData>({
     slug: '',
     nameCn: '',
-    nameEn: '',
-    nameJp: '',
     roleCn: '',
-    roleEn: '',
-    roleJp: '',
     categoryCn: '特邀嘉宾',
-    categoryEn: 'Special Guest',
-    categoryJp: '特別ゲスト',
     descCn: '',
-    descEn: '',
-    descJp: '',
     image: '',
-    bilibili: '',
-    weibo: '',
-    twitter: '',
     sortOrder: 0,
   });
 
   const categoryOptions: GuestCategoryOption[] = [
-    { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
-    { cn: '常驻嘉宾', en: 'Regular Guest', jp: 'レギュラーゲスト' },
-    { cn: '神秘嘉宾', en: 'Mystery Guest', jp: 'ミステリーゲスト' },
+    { cn: '特邀嘉宾' },
+    { cn: '常驻嘉宾' },
+    { cn: '神秘嘉宾' },
   ];
 
   const fetchGuests = async () => {
@@ -88,21 +77,10 @@ const GuestManageView: React.FC = () => {
     setFormData({
       slug: '',
       nameCn: '',
-      nameEn: '',
-      nameJp: '',
       roleCn: '',
-      roleEn: '',
-      roleJp: '',
       categoryCn: '特邀嘉宾',
-      categoryEn: 'Special Guest',
-      categoryJp: '特別ゲスト',
       descCn: '',
-      descEn: '',
-      descJp: '',
       image: '',
-      bilibili: '',
-      weibo: '',
-      twitter: '',
       sortOrder: guests?.items.length || 0,
     });
     setShowEditor(true);
@@ -114,21 +92,10 @@ const GuestManageView: React.FC = () => {
     setFormData({
       slug: item.slug,
       nameCn: item.titleCn,
-      nameEn: item.titleEn || '',
-      nameJp: item.titleJp || '',
       roleCn: metadata.role?.cn || '',
-      roleEn: metadata.role?.en || '',
-      roleJp: metadata.role?.jp || '',
       categoryCn: metadata.category?.cn || '特邀嘉宾',
-      categoryEn: metadata.category?.en || 'Special Guest',
-      categoryJp: metadata.category?.jp || '特別ゲスト',
       descCn: item.contentCn || '',
-      descEn: item.contentEn || '',
-      descJp: item.contentJp || '',
       image: item.image || '',
-      bilibili: metadata.bilibili || '',
-      weibo: metadata.weibo || '',
-      twitter: metadata.twitter || '',
       sortOrder: item.sortOrder,
     });
     setShowEditor(true);
@@ -147,27 +114,20 @@ const GuestManageView: React.FC = () => {
         type: 'RESIDENT' as const,
         slug: formData.slug || formData.nameCn.toLowerCase().replace(/\s+/g, '-'),
         titleCn: formData.nameCn,
-        titleEn: formData.nameEn || undefined,
-        titleJp: formData.nameJp || undefined,
         contentCn: formData.descCn || undefined,
-        contentEn: formData.descEn || undefined,
-        contentJp: formData.descJp || undefined,
         sortOrder: formData.sortOrder,
         status: 'PUBLISHED' as const, 
         metadata: JSON.stringify({
           role: {
             cn: formData.roleCn,
-            en: formData.roleEn,
-            jp: formData.roleJp,
+            en: formData.roleCn,
+            jp: formData.roleCn,
           },
           category: {
             cn: formData.categoryCn,
-            en: formData.categoryEn,
-            jp: formData.categoryJp,
+            en: formData.categoryCn,
+            jp: formData.categoryCn,
           },
-          bilibili: formData.bilibili,
-          weibo: formData.weibo,
-          twitter: formData.twitter,
         }),
       };
 
