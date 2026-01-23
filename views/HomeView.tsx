@@ -1,15 +1,24 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
-import { Language, Resident, ViewState, NewsItem } from '../types';
-import { Translations } from '../i18n';
-import { publicApi, Content } from '../services/api';
-import { safeParseJsonObject } from '../utils/safeJson';
-import { fetchPageConfig } from '../services/pageConfig';
-import { ScrollReveal, StaggerContainer, StaggerItem, ParallaxBackground, FloatingElement } from '../components/ScrollAnimations';
-import { EnhancedCard, MagneticElement } from '../components/EnhancedInteractions';
-import CarouselInner from './CarouselInner';
-import { PageFlipContainer } from '../components/PageFlipContainer';
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, ArrowRight } from "lucide-react";
+import { Language, Resident, ViewState, NewsItem } from "../types";
+import { Translations } from "../i18n";
+import { publicApi, Content } from "../services/api";
+import { safeParseJsonObject } from "../utils/safeJson";
+import { fetchPageConfig } from "../services/pageConfig";
+import {
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+  ParallaxBackground,
+  FloatingElement,
+} from "../components/ScrollAnimations";
+import {
+  EnhancedCard,
+  MagneticElement,
+} from "../components/EnhancedInteractions";
+import CarouselInner from "./CarouselInner";
+import { PageFlipContainer } from "../components/PageFlipContainer";
 
 const SECTION_COUNT = 5;
 
@@ -31,30 +40,34 @@ function contentToResident(content: Content): Resident {
       en: content.titleEn || content.titleCn,
       jp: content.titleJp || content.titleCn,
     },
-    role: metadata.role || { cn: '', en: '', jp: '' },
-    category: metadata.category || { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
+    role: metadata.role || { cn: "", en: "", jp: "" },
+    category: metadata.category || {
+      cn: "特邀嘉宾",
+      en: "Special Guest",
+      jp: "特別ゲスト",
+    },
     image: (() => {
       if (!content.image) {
-        return 'https://images.unsplash.com/photo-1542353436-312f0e1f67ff?w=800&q=80';
+        return "https://images.unsplash.com/photo-1542353436-312f0e1f67ff?w=800&q=80";
       }
 
       const decoded = content.image
-        .replace(/&\/#x2F;/g, '//')
-        .replace(/&#x2F;/g, '/')
+        .replace(/&\/#x2F;/g, "//")
+        .replace(/&#x2F;/g, "/")
         .replace(/&#x27;/g, "'")
         .replace(/&quot;/g, '"')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&');
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
 
-      return decoded.startsWith('http') || decoded.startsWith('/')
+      return decoded.startsWith("http") || decoded.startsWith("/")
         ? decoded
         : `/${decoded}`;
     })(),
     description: {
-      cn: content.contentCn || '',
-      en: content.contentEn || '',
-      jp: content.contentJp || '',
+      cn: content.contentCn || "",
+      en: content.contentEn || "",
+      jp: content.contentJp || "",
     },
     bilibili: metadata.bilibili,
     weibo: metadata.weibo,
@@ -66,11 +79,17 @@ function contentToNews(content: Content): NewsItem {
   const metadata = safeParseJsonObject(content.metadata);
   return {
     id: content.id,
-    category: metadata.category || '公告',
-    date: metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN').replace(/\//g, '.'),
+    category: metadata.category || "公告",
+    date:
+      metadata.date ||
+      new Date(content.createdAt)
+        .toLocaleDateString("zh-CN")
+        .replace(/\//g, "."),
     title: content.titleCn,
-    excerpt: content.contentCn || '',
-    image: content.image || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
+    excerpt: content.contentCn || "",
+    image:
+      content.image ||
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80",
   };
 }
 
@@ -111,115 +130,122 @@ interface TicketTier {
 
 const DEFAULT_GUESTS: Resident[] = [
   {
-    id: 'guest-placeholder-1',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-main.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-1",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-main.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
   {
-    id: 'guest-placeholder-2',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-guotang.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-2",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-guotang.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
   {
-    id: 'guest-placeholder-3',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-yanwu.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-3",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-yanwu.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
   {
-    id: 'guest-placeholder-4',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-yintan.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-4",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-yintan.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
   {
-    id: 'guest-placeholder-5',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-main.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-5",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-main.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
   {
-    id: 'guest-placeholder-6',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-guotang.jpg',
-    description: { cn: '', en: '', jp: '' },
+    id: "guest-placeholder-6",
+    name: { cn: "一个名字", en: "一个名字", jp: "一个名字" },
+    role: { cn: "头衔", en: "头衔", jp: "头衔" },
+    category: { cn: "特邀嘉宾", en: "特邀嘉宾", jp: "特邀嘉宾" },
+    image: "/resource/lifurry-guotang.jpg",
+    description: { cn: "", en: "", jp: "" },
   },
 ];
 
 const DEFAULT_TICKETS: TicketTier[] = [
   {
-    name: '普票',
-    price: '298',
-    desc: '基础入场与全套周边物料包',
+    name: "普票",
+    price: "298",
+    desc: "基础入场与全套周边物料包",
     benefits: [],
   },
   {
-    name: '赞助',
-    price: '688',
-    desc: '包含普票所有权益及进阶专属装备',
+    name: "赞助",
+    price: "688",
+    desc: "包含普票所有权益及进阶专属装备",
     benefits: [],
   },
   {
-    name: '顶赞',
-    price: '998',
-    desc: '包含普票所有权益及进阶专属装备',
+    name: "顶赞",
+    price: "998",
+    desc: "包含普票所有权益及进阶专属装备",
     benefits: [],
   },
 ];
 
 const DEFAULT_NEWS: NewsItem[] = [
   {
-    id: 'news-placeholder-1',
-    category: '公告',
-    date: '2026/01/12',
-    title: '特别礼遇标题标题你好',
-    excerpt: '一些描述...',
-    image: '/images/sucai5/暂用图.png',
+    id: "news-placeholder-1",
+    category: "公告",
+    date: "2026/01/12",
+    title: "特别礼遇标题标题你好",
+    excerpt: "一些描述...",
+    image: "/images/sucai5/暂用图.png",
   },
   {
-    id: 'news-placeholder-2',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
+    id: "news-placeholder-2",
+    category: "公告",
+    date: "2026/01/12",
+    title: "标题标题标题标题标题标题",
+    excerpt: "正文缩略版正文缩略版正文缩略版正文缩略版...",
+    image: "/images/sucai5/暂用图.png",
   },
   {
-    id: 'news-placeholder-3',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
+    id: "news-placeholder-3",
+    category: "公告",
+    date: "2026/01/12",
+    title: "标题标题标题标题标题标题",
+    excerpt: "正文缩略版正文缩略版正文缩略版正文缩略版...",
+    image: "/images/sucai5/暂用图.png",
   },
   {
-    id: 'news-placeholder-4',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
+    id: "news-placeholder-4",
+    category: "公告",
+    date: "2026/01/12",
+    title: "标题标题标题标题标题标题",
+    excerpt: "正文缩略版正文缩略版正文缩略版正文缩略版...",
+    image: "/images/sucai5/暂用图.png",
   },
 ];
 
 const DEFAULT_STORY_TEXT =
-  '星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。';
+  "星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。";
 
-const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedResident, setShowAuth, onOpenChat }) => {
+const HomeView: React.FC<HomeViewProps> = ({
+  t,
+  lang,
+  setView,
+  setSelectedResident,
+  setShowAuth,
+  onOpenChat,
+}) => {
   const [guests, setGuests] = useState<Resident[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [tickets, setTickets] = useState<TicketTier[]>([]);
@@ -243,7 +269,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
         const guestResponse = await publicApi.getGuests(50);
         if (guestResponse.success) {
-          const loadedGuests = (guestResponse.data || []).map(contentToResident);
+          const loadedGuests = (guestResponse.data || []).map(
+            contentToResident,
+          );
           setGuests(loadedGuests);
         }
 
@@ -261,9 +289,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               if (metadata.benefits) {
                 if (Array.isArray(metadata.benefits)) {
                   benefits = metadata.benefits.map((b: any) => {
-                    if (typeof b === 'string') {
+                    if (typeof b === "string") {
                       return b;
-                    } else if (b && typeof b === 'object' && b.text) {
+                    } else if (b && typeof b === "object" && b.text) {
                       return b.text;
                     }
                     return String(b);
@@ -272,39 +300,39 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               }
               return {
                 name: item.titleCn,
-                price: metadata.price || '¥0',
+                price: metadata.price || "¥0",
                 originalPrice: metadata.originalPrice,
                 priceLabel: metadata.priceLabel,
-                desc: item.contentCn || '',
+                desc: item.contentCn || "",
                 benefits: benefits,
               };
             })
             .sort((a, b) => {
-              const priceA = parseInt(a.price.replace(/[^\d]/g, '')) || 0;
-              const priceB = parseInt(b.price.replace(/[^\d]/g, '')) || 0;
+              const priceA = parseInt(a.price.replace(/[^\d]/g, "")) || 0;
+              const priceB = parseInt(b.price.replace(/[^\d]/g, "")) || 0;
               return priceA - priceB;
             });
           setTickets(loadedTickets);
         }
 
         try {
-          const cfg = await fetchPageConfig<HeroConfig>('hero-config');
+          const cfg = await fetchPageConfig<HeroConfig>("hero-config");
           if (cfg) setHeroConfig(cfg);
         } catch (error) {
           // ignore
         }
 
         try {
-          const cfg = await fetchPageConfig<StoryConfig>('story-intro-config');
+          const cfg = await fetchPageConfig<StoryConfig>("story-intro-config");
           if (cfg) setStoryConfig(cfg);
         } catch (error) {
           // ignore
         }
       } catch (error) {
         if (import.meta.env.DEV) {
-          console.warn('加载数据失败，使用本地数据:', error);
+          console.warn("加载数据失败，使用本地数据:", error);
         }
-        setLoadError(error instanceof Error ? error.message : '加载数据失败');
+        setLoadError(error instanceof Error ? error.message : "加载数据失败");
       } finally {
         setDataLoaded(true);
       }
@@ -318,8 +346,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
   const displayNews = news.length > 0 ? news : DEFAULT_NEWS;
   const getStoryText = () => {
     if (!storyConfig) return DEFAULT_STORY_TEXT;
-    const langKey = lang === 'en' ? 'contentEn' : lang === 'jp' ? 'contentJp' : 'contentCn';
-    return (storyConfig as any)[langKey] || storyConfig.contentCn || DEFAULT_STORY_TEXT;
+    const langKey =
+      lang === "en" ? "contentEn" : lang === "jp" ? "contentJp" : "contentCn";
+    return (
+      (storyConfig as any)[langKey] ||
+      storyConfig.contentCn ||
+      DEFAULT_STORY_TEXT
+    );
   };
 
   useEffect(() => {
@@ -350,13 +383,17 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     animate={{
                       scale: [1, 1.1, 1],
                       opacity: 1,
-                      rotate: [0, 360]
+                      rotate: [0, 360],
                     }}
                     exit={{ scale: 0.5, opacity: 0 }}
                     transition={{
-                      scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+                      scale: {
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      },
                       rotate: { duration: 8, repeat: Infinity, ease: "linear" },
-                      opacity: { duration: 0.3 }
+                      opacity: { duration: 0.3 },
                     }}
                   >
                     <img
@@ -389,7 +426,6 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         onSectionChange={setActiveSection}
         sectionCount={SECTION_COUNT}
       >
-
         {/* Hero Section - Full Screen */}
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden flex-shrink-0">
           {/* Background Layer */}
@@ -403,7 +439,6 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
           {/* Content Layer */}
           <div className="relative z-10 w-full h-full max-w-[1920px] mx-auto px-6 md:px-12 pt-[18vh] md:pt-[110px] flex flex-col justify-start md:justify-between pb-12 pointer-events-none">
-
             {/* Main Visual - Right Aligned (Mobile: Top center/right) */}
             <div className="flex flex-col items-center md:items-end w-full md:pr-20 mt-4 md:mt-8 pointer-events-auto">
               <div className="flex flex-col items-center md:items-end gap-6 md:gap-6">
@@ -422,9 +457,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     transition={{ duration: 0.8, delay: 0.2 }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={() => setView('tickets')}
+                    onClick={() => setView("tickets")}
                   >
-                    <img src="/images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
+                    <img
+                      src="/images/btn_ticket.png"
+                      alt="Buy Tickets"
+                      className="h-14 md:h-16 w-auto object-contain"
+                    />
                   </motion.button>
 
                   {setShowAuth && (
@@ -436,7 +475,11 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                       whileTap={{ scale: 0.95 }}
                       onClick={() => setShowAuth(true)}
                     >
-                      <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
+                      <img
+                        src="/images/btn_login.png"
+                        alt="Resident Login"
+                        className="h-14 md:h-16 w-auto object-contain"
+                      />
                     </motion.button>
                   )}
                 </div>
@@ -450,39 +493,64 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             {/* Layer 1: Social Icons */}
             <div className="flex items-center gap-6 md:gap-8 pl-1">
               {[
-                { name: 'Weibo', src: '/images/social_weibo.png' },
-                { name: 'Douyin', src: '/images/social_douyin.png' },
-                { name: 'Bilibili', src: '/images/social_bilibili.png' },
-                { name: 'QQ', src: '/images/social_qq.png' }
+                { name: "Weibo", src: "/images/social_weibo.png" },
+                { name: "Douyin", src: "/images/social_douyin.png" },
+                { name: "Bilibili", src: "/images/social_bilibili.png" },
+                { name: "QQ", src: "/images/social_qq.png" },
               ].map((social) => (
                 <button
                   key={social.name}
                   className="hover:scale-110 transition-transform hover:opacity-80"
                 >
-                  <img src={social.src} alt={social.name} className="h-8 md:h-10 w-auto object-contain" />
+                  <img
+                    src={social.src}
+                    alt={social.name}
+                    className="h-8 md:h-10 w-auto object-contain"
+                  />
                 </button>
               ))}
             </div>
 
             {/* Layer 2: Branding Logo */}
             <div className="w-60 md:w-[420px] -ml-2 md:-ml-3">
-              <img src="/images/hero_lifurry_text.png" alt="Lifurry" className="w-full h-auto object-contain" />
+              <img
+                src="/images/hero_lifurry_text.png"
+                alt="Lifurry"
+                className="w-full h-auto object-contain"
+              />
             </div>
 
             {/* Layer 3: Ticker */}
-            <div className="relative mt-2 md:mt-3 group cursor-default" style={{ width: '300px', maxWidth: '100%', height: '39px' }}>
+            <div
+              className="relative mt-2 md:mt-3 group cursor-default"
+              style={{ width: "300px", maxWidth: "100%", height: "39px" }}
+            >
               <div className="absolute inset-0 z-10">
-                <img src="/images/ticker_deco.png" alt="Notification" className="w-full h-full object-fill" />
+                <img
+                  src="/images/ticker_deco.png"
+                  alt="Notification"
+                  className="w-full h-full object-fill"
+                />
               </div>
-              <div className="absolute top-1/2 left-[60px] md:left-[70px] -translate-y-1/2 h-6 flex items-center overflow-hidden z-20" style={{ width: 'calc(100% - 80px)' }}>
+              <div
+                className="absolute top-1/2 left-[60px] md:left-[70px] -translate-y-1/2 h-6 flex items-center overflow-hidden z-20"
+                style={{ width: "calc(100% - 80px)" }}
+              >
                 <div className="w-full h-full overflow-hidden relative flex items-center">
                   <motion.div
                     animate={{ x: [0, -600] }}
-                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                    transition={{
+                      duration: 15,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
                     className="flex gap-8 whitespace-nowrap absolute left-0"
                   >
                     {[1, 2, 3, 4].map((i) => (
-                      <span key={i} className="text-white text-[11px] font-mono font-bold tracking-[0.15em] uppercase opacity-95 inline-block">
+                      <span
+                        key={i}
+                        className="text-white text-[11px] font-mono font-bold tracking-[0.15em] uppercase opacity-95 inline-block"
+                      >
                         SPECIAL COMMUNICATION \\\ WITH
                       </span>
                     ))}
@@ -495,13 +563,21 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
           {/* Right: Floating Button (Mobile: Bottom Right, smaller) */}
           <div className="absolute bottom-20 md:bottom-24 right-4 md:right-12 z-20 flex items-center justify-center w-24 h-24 md:w-32 md:h-32 pointer-events-auto">
             <div className="absolute inset-0 flex items-center justify-center opacity-80 pointer-events-none">
-              <img src="/images/bg_dots.png" alt="" className="w-full h-full object-contain scale-150 transform translate-y-3 translate-x-3 md:translate-y-4 md:translate-x-4" />
+              <img
+                src="/images/bg_dots.png"
+                alt=""
+                className="w-full h-full object-contain scale-150 transform translate-y-3 translate-x-3 md:translate-y-4 md:translate-x-4"
+              />
             </div>
             <button
               className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
               onClick={() => onOpenChat?.()}
             >
-              <img src="/images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
+              <img
+                src="/images/btn_float.png"
+                alt="Chat"
+                className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl"
+              />
             </button>
           </div>
 
@@ -516,7 +592,11 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               className="h-4 md:h-6 w-auto object-contain brightness-0 invert opacity-90"
             />
             <div className="animate-bounce">
-              <img src="/images/arrow_down.png" alt="Scroll Down" className="w-8 md:w-10 h-auto object-contain" />
+              <img
+                src="/images/arrow_down.png"
+                alt="Scroll Down"
+                className="w-8 md:w-10 h-auto object-contain"
+              />
             </div>
           </div>
         </section>
@@ -526,23 +606,51 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
           <div className="w-full h-full max-w-[1400px] mx-auto px-6 md:px-16 flex items-center justify-center">
             <div className="flex flex-col md:flex-row gap-2 md:gap-8 items-center md:items-start w-full h-full md:h-auto overflow-hidden md:overflow-visible pt-[15vh] md:pt-0 pb-[10vh] md:pb-0 justify-between md:justify-start">
               {/* Left Content */}
-              <ScrollReveal direction="left" delay={0.2} className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0">
+              <ScrollReveal
+                direction="left"
+                delay={0.2}
+                className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0"
+              >
                 {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
-                <StaggerContainer staggerDelay={0.2} className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
+                <StaggerContainer
+                  staggerDelay={0.2}
+                  className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left"
+                >
                   <StaggerItem>
-                    <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
+                    <img
+                      src="/images/关于狸想城.png"
+                      alt="关于狸想城"
+                      className="h-12 md:h-14 object-contain flex-shrink-0"
+                      style={{ maxWidth: "60vw", height: "auto" }}
+                    />
                   </StaggerItem>
                   <StaggerItem>
-                    <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
+                    <img
+                      src="/images/关于狸想城2.png"
+                      alt="Decoration"
+                      className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0"
+                    />
                   </StaggerItem>
                   <StaggerItem>
-                    <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
+                    <img
+                      src="/images/关于狸想城3.png"
+                      alt="Dots Pattern"
+                      className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block"
+                    />
                   </StaggerItem>
                 </StaggerContainer>
 
                 {/* WELCOME badge */}
-                <ScrollReveal direction="fade" delay={0.4} className="w-full flex justify-center md:justify-start">
-                  <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
+                <ScrollReveal
+                  direction="fade"
+                  delay={0.4}
+                  className="w-full flex justify-center md:justify-start"
+                >
+                  <img
+                    src="/images/welcome.png"
+                    alt="WELCOME!"
+                    className="h-6 md:h-7 w-fit object-contain"
+                  />
                 </ScrollReveal>
 
                 {/* Description text */}
@@ -556,20 +664,28 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 <ScrollReveal direction="scale" delay={0.8}>
                   <MagneticElement strength={0.2}>
                     <button
-                      onClick={() => setView('story')}
+                      onClick={() => setView("story")}
                       className="mt-2 md:mt-2 hover:scale-105 transition-transform"
                     >
-                      <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
+                      <img
+                        src="/images/btn_read_settings.png"
+                        alt="阅读完整设定"
+                        className="h-12 md:h-12 w-auto object-contain"
+                        style={{ maxWidth: "240px" }}
+                      />
                     </button>
                   </MagneticElement>
                 </ScrollReveal>
               </ScrollReveal>
 
               {/* Right Content - Character Illustration */}
-              <ScrollReveal direction="right" delay={0.3} className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
+              <ScrollReveal
+                direction="right"
+                delay={0.3}
+                className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0"
+              >
                 {/* Container for the illustration composition - Responsive Scaling */}
                 <div className="relative w-[300px] h-[280px] md:w-[520px] md:h-[480px] scale-75 md:scale-100 origin-center md:origin-top">
-
                   {/* Orange background shape - Layer 1 */}
                   <ParallaxBackground speed={0.2}>
                     <img
@@ -577,9 +693,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                       alt="Background"
                       className="absolute z-[1] object-contain"
                       style={{
-                        width: '77%', // 400/520
-                        left: '0%',
-                        top: '29%' // 140/480
+                        width: "77%", // 400/520
+                        left: "0%",
+                        top: "29%", // 140/480
                       }}
                     />
                   </ParallaxBackground>
@@ -590,9 +706,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     alt=""
                     className="absolute z-0 object-contain"
                     style={{
-                      width: '42%',
-                      top: '83%',
-                      left: '54%'
+                      width: "42%",
+                      top: "83%",
+                      left: "54%",
                     }}
                   />
 
@@ -603,9 +719,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                       alt="云狸"
                       className="absolute z-[2] object-contain"
                       style={{
-                        width: '73%',
-                        top: '22%',
-                        left: '6%'
+                        width: "73%",
+                        top: "22%",
+                        left: "6%",
                       }}
                     />
                   </FloatingElement>
@@ -616,8 +732,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     alt=""
                     className="absolute z-20 w-[27%] object-contain"
                     style={{
-                      top: '86%',
-                      left: '-23%'
+                      top: "86%",
+                      left: "-23%",
                     }}
                   />
 
@@ -627,8 +743,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     alt=""
                     className="absolute z-20 w-[25%] object-contain"
                     style={{
-                      top: '31%',
-                      left: '77%'
+                      top: "31%",
+                      left: "77%",
                     }}
                   />
 
@@ -636,13 +752,29 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                   <div className="absolute flex flex-col gap-1 z-20 bottom-[-3%] left-[5%] md:bottom-[-20%] md:left-[18%]">
                     {/* INFO label and orange blocks row */}
                     <div className="flex items-center gap-1.5 transform scale-75 md:scale-100 origin-left">
-                      <img src="/images/Frame 78.png" alt="" className="h-5 object-contain" />
-                      <img src="/images/INFO.png" alt="INFO" className="h-3.5 object-contain" />
-                      <img src="/images/Frame 83.png" alt="" className="h-4 object-contain" />
+                      <img
+                        src="/images/Frame 78.png"
+                        alt=""
+                        className="h-5 object-contain"
+                      />
+                      <img
+                        src="/images/INFO.png"
+                        alt="INFO"
+                        className="h-3.5 object-contain"
+                      />
+                      <img
+                        src="/images/Frame 83.png"
+                        alt=""
+                        className="h-4 object-contain"
+                      />
                     </div>
 
                     {/* System.World text */}
-                    <img src="/images/SYSTEM.World (search).png" alt="SYSTEM.World" className="h-3 object-contain opacity-70 scale-75 md:scale-100 origin-left" />
+                    <img
+                      src="/images/SYSTEM.World (search).png"
+                      alt="SYSTEM.World"
+                      className="h-3 object-contain opacity-70 scale-75 md:scale-100 origin-left"
+                    />
                   </div>
                 </div>
               </ScrollReveal>
@@ -658,20 +790,19 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         >
           {/* Scaled Container - Responsive Scaling */}
           <div className="relative w-full h-full md:origin-top-left md:w-[111.111%] md:scale-90">
-
             <img
               src="/images/sucai3/右侧栏.png"
               alt=""
               className="absolute right-[-20%] md:right-[15%] top-0 md:top-[5%] h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply scale-50 md:scale-100 origin-top-right md:origin-top-right"
               style={{
-                paddingLeft: '88px',
-                paddingRight: '88px',
-                height: '686px',
-                width: '178px',
-                marginTop: '70px',
-                marginBottom: '70px',
-                marginLeft: '-2px',
-                marginRight: '-2px'
+                paddingLeft: "88px",
+                paddingRight: "88px",
+                height: "686px",
+                width: "178px",
+                marginTop: "70px",
+                marginBottom: "70px",
+                marginLeft: "-2px",
+                marginRight: "-2px",
               }}
             />
 
@@ -732,14 +863,12 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 className="h-3 md:h-4 object-contain"
                 alt="Decoration"
                 data-cursor-element-id="cursor-decoration-img"
-                style={{ width: '93px', height: '40px' }}
+                style={{ width: "93px", height: "40px" }}
               />
             </div>
 
             {/* Bottom Left Decoration (Access Code) */}
-            <div
-              className="absolute left-6 bottom-24 md:left-[18%] md:bottom-[12%] z-20"
-            >
+            <div className="absolute left-6 bottom-24 md:left-[18%] md:bottom-[12%] z-20">
               <div className="flex items-center gap-2">
                 <img
                   src="/images/sucai3/_ ACCESS CODE_ [RESIDENTS] ACCEPTED.png"
@@ -781,10 +910,8 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
           {/* Content Container - Shifted up 10% REMOVED to effectively move DOWN 10% */}
           <div className="relative w-full h-full max-w-[1920px] mx-auto">
-
             {/* Header Area - HIDDEN on Mobile */}
             <div className="hidden md:flex absolute md:top-[20%] md:left-[18%] md:flex-row md:w-auto gap-4 z-20">
-
               {/* Title Group */}
               <div className="flex items-center gap-2 md:gap-4 scale-75 md:scale-100 origin-center md:origin-left">
                 {/* Title */}
@@ -805,7 +932,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               <div className="ml-auto pointer-events-auto">
                 <button
                   className="hover:scale-105 transition-transform"
-                  onClick={() => setView('tickets')}
+                  onClick={() => setView("tickets")}
                 >
                   <img
                     src="/images/sucai4/前往票务中心按钮.png"
@@ -817,97 +944,125 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             </div>
 
             {/* Center Cards - Vertical column on Mobile, fits screen */}
-            <div className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto">
-              <StaggerContainer staggerDelay={0.15}>
-                {displayTickets.map((item, index) => {
-                  const isSelected = hoveredPass === index;
-                  return (
-                    <StaggerItem key={index}>
-                      <EnhancedCard
-                        hoverable={true}
-                        className={`
+            <StaggerContainer
+              className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto"
+              staggerDelay={0.15}
+            >
+              {displayTickets.map((item, index) => {
+                const isSelected = hoveredPass === index;
+                return (
+                  <StaggerItem key={index}>
+                    <EnhancedCard
+                      hoverable={true}
+                      className={`
                           relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center
-                          ${isSelected ? 'z-10' : 'z-0'}
+                          ${isSelected ? "z-10" : "z-0"}
                         `}
-                        onMouseEnter={() => setHoveredPass(index)}
-                        onMouseLeave={() => setHoveredPass(null)}
-                        onClick={() => setView('tickets')}
-                        style={{ width: 'auto' }}
-                      >
-                        {/* Card Visual Container */}
-                        <div
-                          className={`
+                      onMouseEnter={() => setHoveredPass(index)}
+                      onMouseLeave={() => setHoveredPass(null)}
+                      onClick={() => setView("tickets")}
+                      style={{ width: "auto" }}
+                    >
+                      {/* Card Visual Container */}
+                      <div
+                        className={`
                             relative transition-all duration-300
                             w-[280px] max-w-[80vw] md:w-[350px] md:max-w-none
-                            ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
+                            ${isSelected ? "scale-105 z-10" : "scale-100 opacity-90"}
                           `}
-                        >
-                          {/* Layer 0: Background Card Image */}
-                          <img
-                            src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
-                            alt="Card Background"
-                            className="w-full h-auto object-contain drop-shadow-2xl"
-                          />
+                      >
+                        {/* Layer 0: Background Card Image */}
+                        <img
+                          src={
+                            isSelected
+                              ? "/images/sucai4/选中卡片.png"
+                              : "/images/sucai4/未选中卡片.png"
+                          }
+                          alt="Card Background"
+                          className="w-full h-auto object-contain drop-shadow-2xl"
+                        />
 
-                          {/* Layer 1: Dynamic Content Overlay */}
-                          <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
-                            {/* Image Container - Masked */}
-                            <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
-                              <img
-                                src="/images/sucai4/卡片内图片1.png"
-                                alt={item.name}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
+                        {/* Layer 1: Dynamic Content Overlay */}
+                        <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
+                          {/* Image Container - Masked */}
+                          <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
+                            <img
+                              src="/images/sucai4/卡片内图片1.png"
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
 
-                            {/* Content Section */}
-                            <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
-                              <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
-                                <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.name}</h3>
+                          {/* Content Section */}
+                          <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
+                            <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
+                              <h3 className="text-xl md:text-2xl font-black text-lifurry-black">
+                                {item.name}
+                              </h3>
 
-                                {/* Mobile Price: Inline */}
-                                <div className="flex md:hidden items-baseline gap-1">
-                                  <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                                  <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
-                                    {item.price}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
-
-                              {/* Desktop Price: Below */}
-                              <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
-                                <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                                <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                              {/* Mobile Price: Inline */}
+                              <div className="flex md:hidden items-baseline gap-1">
+                                <span
+                                  className={`text-sm font-bold ${isSelected ? "text-lifurry-orange" : "text-gray-400"}`}
+                                >
+                                  ¥
+                                </span>
+                                <span
+                                  className={`text-xl font-black ${isSelected ? "text-lifurry-orange" : "text-gray-500"}`}
+                                >
                                   {item.price}
                                 </span>
                               </div>
                             </div>
+
+                            <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">
+                              {item.desc}
+                            </p>
+
+                            {/* Desktop Price: Below */}
+                            <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
+                              <span
+                                className={`text-base md:text-lg font-bold ${isSelected ? "text-lifurry-orange" : "text-gray-400"}`}
+                              >
+                                ¥
+                              </span>
+                              <span
+                                className={`text-2xl md:text-3xl font-black ${isSelected ? "text-lifurry-orange" : "text-gray-500"}`}
+                              >
+                                {item.price}
+                              </span>
+                            </div>
                           </div>
                         </div>
+                      </div>
 
-                        {/* Footer Dot - Centered below the card */}
-                        <img
-                          src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
-                          alt="status"
-                          className={`
+                      {/* Footer Dot - Centered below the card */}
+                      <img
+                        src={
+                          isSelected
+                            ? "/images/sucai4/被选中卡片底部效果.png"
+                            : "/images/sucai4/未被选中卡片底部效果.png"
+                        }
+                        alt="status"
+                        className={`
                            object-contain transition-all duration-300 hidden md:block
-                           ${isSelected ? 'h-4 md:h-6' : 'h-2 md:h-3 md:h-4'}
+                           ${isSelected ? "h-4 md:h-6" : "h-2 md:h-3 md:h-4"}
                         `}
-                        />
-                      </EnhancedCard>
-                    </StaggerItem>
-                  );
-                })}
-              </StaggerContainer>
-            </div>
+                      />
+                    </EnhancedCard>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerContainer>
 
             {/* Decorations */}
 
             {/* Decorations - Hidden on Mobile to ensure card visibility */}
             {/* Material 2 (Decoration 02) */}
-            <div className="hidden md:block absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ width: '1919px' }}>
+            <div
+              className="hidden md:block absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none"
+              style={{ width: "1919px" }}
+            >
               <img
                 src="/images/sucai4/装饰块02.png"
                 alt="Decoration 02"
@@ -916,7 +1071,16 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             </div>
 
             {/* Material 1 (Decoration 01) */}
-            <div className="hidden md:block absolute bottom-[16%] left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ height: '50px', marginLeft: '-597px', marginRight: '-597px', marginTop: '-50px', marginBottom: '-50px' }}>
+            <div
+              className="hidden md:block absolute bottom-[16%] left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+              style={{
+                height: "50px",
+                marginLeft: "-597px",
+                marginRight: "-597px",
+                marginTop: "-50px",
+                marginBottom: "-50px",
+              }}
+            >
               <img
                 src="/images/sucai4/装饰块01.png"
                 alt="Decoration 01"
@@ -932,9 +1096,6 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 className="h-3 object-contain opacity-70"
               />
             </div>
-
-
-
           </div>
         </section>
 
@@ -945,15 +1106,31 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
               {/* Title Group - Centered, hide extras on mobile */}
               <div className="flex items-center justify-center gap-2 md:gap-4 h-auto md:h-16 shrink-0">
-                <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-12 md:h-full w-auto object-contain" />
-                <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-2" />
-                <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[58px] w-auto object-contain self-center" />
+                <img
+                  src="/images/sucai5/近期动态.png"
+                  alt="Recent News"
+                  className="h-12 md:h-full w-auto object-contain"
+                />
+                <img
+                  src="/images/sucai5/近期动态2.png"
+                  alt="Decoration"
+                  className="hidden md:block h-full w-auto object-contain p-2"
+                />
+                <img
+                  src="/images/sucai5/近期动态3.png"
+                  alt="Subtitle"
+                  className="hidden md:block h-[58px] w-auto object-contain self-center"
+                />
               </div>
 
               {/* Read All Button - Below Title on Mobile */}
               <div className="md:ml-auto static mt-2 md:mt-0">
                 <button className="hover:scale-105 transition-transform">
-                  <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
+                  <img
+                    src="/images/sucai5/查看全部快报按钮.png"
+                    alt="View All"
+                    className="h-10 md:h-12 w-auto object-contain"
+                  />
                 </button>
               </div>
             </div>
@@ -961,7 +1138,6 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             <div className="flex flex-col md:flex-row gap-4 md:gap-16 flex-grow relative z-20 overflow-y-auto md:overflow-visible">
               {/* Left Column - Featured Content (Visible Image on Mobile) */}
               <div className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0">
-
                 {/* Layer 1: The L-Shape Border Image (Hidden on small mobile if needed, or scaled) */}
                 <div className="relative h-[85%] z-0 hidden md:block">
                   <img
@@ -981,16 +1157,18 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
                 {/* Layer 2: The Content (Embedded/Overlapping - Responsive) */}
                 <div className="relative md:absolute md:left-[32%] top-0 md:top-1/2 md:-translate-y-[45%] z-10 flex flex-col w-full md:w-[601px] h-auto md:h-[641px] md:-mt-[34px] md:-mb-[34px] md:-ml-[93px] md:-mr-[93px] px-0 items-center md:items-start">
-
                   {/* Date Header - Hidden on Mobile */}
                   <div className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0">
-                    &gt; {displayNews[activeNewsIndex]?.date || '2026/01/12'}
+                    &gt; {displayNews[activeNewsIndex]?.date || "2026/01/12"}
                   </div>
 
                   {/* Photo - Responsive sizing */}
                   <div className="w-full md:w-[562px] aspect-video md:h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-4 md:mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-0 md:ml-[-11px]">
                     <img
-                      src={displayNews[activeNewsIndex]?.image || '/images/sucai5/暂用图.png'}
+                      src={
+                        displayNews[activeNewsIndex]?.image ||
+                        "/images/sucai5/暂用图.png"
+                      }
                       alt="News Featured"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
                     />
@@ -999,7 +1177,6 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                   {/* Controls & Title Area - "Embedded" - HIDDEN on Mobile per user request */}
                   <div className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full">
                     <div className="flex flex-col gap-2 md:gap-4 w-full">
-
                       <div className="flex flex-col md:flex-row items-start gap-4">
                         {/* Toggle Button */}
                         <div className="flex-shrink-0 relative w-[182px] h-[49px] hover:scale-105 transition-transform cursor-pointer mt-0 md:mt-[-20px] mb-0 md:mb-[-20px] self-start">
@@ -1011,13 +1188,22 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                           <div
                             className="absolute left-0 top-0 w-1/2 h-full"
                             onClick={() =>
-                              setActiveNewsIndex((prev) => (prev - 1 + Math.max(1, displayNews.length)) % Math.max(1, displayNews.length))
+                              setActiveNewsIndex(
+                                (prev) =>
+                                  (prev - 1 + Math.max(1, displayNews.length)) %
+                                  Math.max(1, displayNews.length),
+                              )
                             }
                             title="Previous"
                           ></div>
                           <div
                             className="absolute right-0 top-0 w-1/2 h-full"
-                            onClick={() => setActiveNewsIndex((prev) => (prev + 1) % Math.max(1, displayNews.length))}
+                            onClick={() =>
+                              setActiveNewsIndex(
+                                (prev) =>
+                                  (prev + 1) % Math.max(1, displayNews.length),
+                              )
+                            }
                             title="Next"
                           ></div>
                         </div>
@@ -1025,12 +1211,14 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                         <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
                           {/* Title - Responsive width/height removal */}
                           <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
-                            {displayNews[activeNewsIndex]?.title || '特别礼遇标题标题你好'}
+                            {displayNews[activeNewsIndex]?.title ||
+                              "特别礼遇标题标题你好"}
                           </h3>
 
                           {/* Description */}
                           <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
-                            {displayNews[activeNewsIndex]?.excerpt || '一些描述...'}
+                            {displayNews[activeNewsIndex]?.excerpt ||
+                              "一些描述..."}
                           </p>
                         </div>
                       </div>
@@ -1040,13 +1228,20 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
               </div>
 
               {/* Right Column - News List (Responsive Width) */}
-              <ScrollReveal direction="right" delay={0.4} className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
+              <ScrollReveal
+                direction="right"
+                delay={0.4}
+                className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0"
+              >
                 <StaggerContainer staggerDelay={0.1}>
                   {displayNews.slice(0, 4).map((item, idx) => {
                     const newsItem = item;
 
                     return (
-                      <StaggerItem key={idx} className={`${idx > 1 ? 'hidden md:block' : ''}`}>
+                      <StaggerItem
+                        key={idx}
+                        className={`${idx > 1 ? "hidden md:block" : ""}`}
+                      >
                         <EnhancedCard
                           hoverable={true}
                           className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0`}
@@ -1070,7 +1265,10 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                             <motion.div
                               className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20"
                               layoutId="activeIndicator"
-                              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+                              transition={{
+                                duration: 0.3,
+                                ease: [0.25, 0.46, 0.45, 0.94],
+                              }}
                             />
                           )}
                         </EnhancedCard>
@@ -1083,13 +1281,14 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
             {/* Bottom Right Decor - Hidden on Mobile */}
             <div className="hidden md:flex absolute bottom-8 right-12 z-20 flex-col items-end gap-1">
-              <img src="/images/sucai5/右下角小装饰.png" alt="Decoration" className="h-10 object-contain" />
+              <img
+                src="/images/sucai5/右下角小装饰.png"
+                alt="Decoration"
+                className="h-10 object-contain"
+              />
             </div>
-
           </div>
         </section>
-
-
       </PageFlipContainer>
     </>
   );

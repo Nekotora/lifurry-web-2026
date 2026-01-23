@@ -35,7 +35,7 @@ export const PageFlipContainer: React.FC<PageFlipContainerProps> = ({
         clearTimeout(scrollTimeout.current);
         scrollTimeout.current = setTimeout(() => {
             setIsScrolling(false);
-        }, 1000); // 1s buffer for animation
+        }, 600); // 0.6s buffer for animation
     }, [activeSection, sectionCount, isScrolling, onSectionChange]);
 
     // Handle Wheel Events
@@ -99,7 +99,7 @@ export const PageFlipContainer: React.FC<PageFlipContainerProps> = ({
     return (
         <div className="fixed inset-0 overflow-hidden bg-black z-0">
             <div
-                className="w-full h-full transition-transform duration-[800ms] ease-in-out"
+                className="w-full h-full transition-transform duration-[500ms] ease-in-out"
                 style={{ transform: `translateY(-${activeSection * 100}dvh)` }}
             >
                 {children}
