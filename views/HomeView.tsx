@@ -35,6 +35,7 @@ interface HomeViewProps {
   setSelectedResident: (r: Resident) => void;
   setShowAuth?: (show: boolean) => void;
   onOpenChat?: () => void;
+  onSectionChange?: (section: number) => void;
 }
 
 function contentToResident(content: Content): Resident {
@@ -251,6 +252,7 @@ const HomeView: React.FC<HomeViewProps> = ({
   setSelectedResident,
   setShowAuth,
   onOpenChat,
+  onSectionChange,
 }) => {
   const [guests, setGuests] = useState<Resident[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -271,7 +273,8 @@ const HomeView: React.FC<HomeViewProps> = ({
 
   useEffect(() => {
     setPrevSection(activeSection);
-  }, [activeSection]);
+    onSectionChange?.(activeSection);
+  }, [activeSection, onSectionChange]);
 
   useEffect(() => {
     const loadData = async () => {

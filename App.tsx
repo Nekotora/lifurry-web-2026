@@ -26,6 +26,7 @@ const App: React.FC = () => {
   const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState(0);
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
 
@@ -149,6 +150,7 @@ const App: React.FC = () => {
         onLogout={handleLogout}
         userName={user?.name}
         isHome={view === 'home'}
+        hideHeader={view === 'home' && currentSection >= 1}
       />
 
       <MobileMenu
@@ -191,13 +193,13 @@ const App: React.FC = () => {
           >
             {(() => {
               switch (view) {
-                case 'home':
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
-                case 'story':
+                 case 'home':
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} onSectionChange={setCurrentSection} />;
+                 case 'story':
                   return <StoryView t={t} lang={lang} />;
-                case 'news':
+                 case 'news':
                   return <NewsView t={t} />;
-                case 'profile':
+                 case 'profile':
                   return authEnabled && !isLoggedIn
                     ? (
                       <div className="h-screen flex items-center justify-center flex-col gap-6">
@@ -205,6 +207,7 @@ const App: React.FC = () => {
                           {lang === 'cn' ? '请先登录查看居民档案' : lang === 'jp' ? 'ログインして住民ファイルを確認してください' : 'Please login to view resident files'}
                         </p>
                         <button
+                          type="button"
                           onClick={() => setShowAuth(true)}
                           className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
                         >
@@ -218,10 +221,10 @@ const App: React.FC = () => {
                       setUser={handleProfileUpdate}
                       setView={setView}
                     />;
-                case 'tickets':
+                 case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
-                default:
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
+                 default:
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} onSectionChange={setCurrentSection} />;
               }
             })()}
           </motion.div>
