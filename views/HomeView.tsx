@@ -1,6 +1,12 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "framer-motion";
+import { CheckCircle2, ArrowRight, Star } from "lucide-react";
 import { Language, Resident, ViewState, NewsItem } from "../types";
 import { Translations } from "../i18n";
 import { publicApi, Content } from "../services/api";
@@ -256,11 +262,16 @@ const HomeView: React.FC<HomeViewProps> = ({
   const [hoveredPass, setHoveredPass] = useState<number | null>(null);
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
+  const [prevSection, setPrevSection] = useState(0);
 
   /* Scroll logic replaced by PageFlipContainer */
   const scrollToSection = useCallback((index: number) => {
     setActiveSection(index);
   }, []);
+
+  useEffect(() => {
+    setPrevSection(activeSection);
+  }, [activeSection]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -370,11 +381,11 @@ const HomeView: React.FC<HomeViewProps> = ({
           return (
             <button
               key={index}
+              type="button"
               className="relative w-10 h-10 flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
               onClick={() => scrollToSection(index)}
               aria-label={`Go to section ${index + 1}`}
             >
-              {/* Animated Circle - Only visible on active */}
               <AnimatePresence initial={false}>
                 {isActive && (
                   <motion.div
@@ -405,7 +416,6 @@ const HomeView: React.FC<HomeViewProps> = ({
                 )}
               </AnimatePresence>
 
-              {/* Cross Icon */}
               <motion.img
                 src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
                 alt={isActive ? "Current section" : "Go to section"}
@@ -419,6 +429,39 @@ const HomeView: React.FC<HomeViewProps> = ({
             </button>
           );
         })}
+
+        <AnimatePresence>
+          {prevSection !== activeSection && (
+            <motion.div
+              key={`star-${activeSection}`}
+              className="absolute pointer-events-none"
+              style={{
+                top: 12,
+                // transform: "translateY(-50%, -50%)",
+              }}
+              initial={{
+                y: prevSection * 64,
+                x: 0,
+                opacity: 1,
+              }}
+              animate={{
+                y: activeSection * 64,
+                x: [0, 50, 0],
+                opacity: 1,
+              }}
+              exit={{
+                opacity: 0,
+              }}
+              transition={{
+                duration: 0.8,
+                ease: "easeInOut",
+                times: [0, 0.5, 1],
+              }}
+            >
+              <Star className="size-3  text-[#DF6D0A] fill-[#DF6D0A] opacity-35" />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <PageFlipContainer
@@ -1231,9 +1274,12 @@ const HomeView: React.FC<HomeViewProps> = ({
               <ScrollReveal
                 direction="right"
                 delay={0.4}
-                className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0"
+                className="w-full md:w-[40%]"
               >
-                <StaggerContainer staggerDelay={0.1}>
+                <StaggerContainer
+                  className="flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0"
+                  staggerDelay={0.1}
+                >
                   {displayNews.slice(0, 4).map((item, idx) => {
                     const newsItem = item;
 

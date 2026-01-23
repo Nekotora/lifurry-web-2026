@@ -1,44 +1,44 @@
-import React from 'react';
-import { motion, HTMLMotionProps } from 'framer-motion';
+import React from "react";
+import { motion, HTMLMotionProps } from "framer-motion";
 
 // 增强按钮组件
-interface EnhancedButtonProps extends HTMLMotionProps<'button'> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'floating';
-  size?: 'sm' | 'md' | 'lg';
+interface EnhancedButtonProps extends HTMLMotionProps<"button"> {
+  variant?: "primary" | "secondary" | "ghost" | "floating";
+  size?: "sm" | "md" | "lg";
   children: React.ReactNode;
 }
 
 export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
-  variant = 'primary',
-  size = 'md',
+  variant = "primary",
+  size = "md",
   children,
-  className = '',
+  className = "",
   ...props
 }) => {
   const buttonVariants = {
     idle: {
       scale: 1,
       rotateX: 0,
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
     },
     hover: {
       scale: 1.05,
       rotateX: -5,
-      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+      boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
       transition: {
         duration: 0.2,
-        ease: [0.34, 1.56, 0.64, 1]
-      }
+        ease: [0.34, 1.56, 0.64, 1],
+      },
     },
     tap: {
       scale: 0.96,
       rotateX: 5,
-      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
       transition: {
         duration: 0.08,
-        ease: 'easeOut'
-      }
-    }
+        ease: "easeOut",
+      },
+    },
   };
 
   const glowVariants = {
@@ -48,9 +48,9 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
       scale: 1.2,
       transition: {
         duration: 0.3,
-        ease: 'easeOut'
-      }
-    }
+        ease: "easeOut",
+      },
+    },
   };
 
   return (
@@ -60,7 +60,7 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
       whileHover="hover"
       whileTap="tap"
       className={`relative overflow-hidden ${className}`}
-      style={{ transformStyle: 'preserve-3d' }}
+      style={{ transformStyle: "preserve-3d" }}
       {...props}
     >
       <motion.div
@@ -70,14 +70,14 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
 
       <motion.div
         className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-        initial={{ x: '-100%', skewX: -25 }}
+        initial={{ x: "-100%", skewX: -25 }}
         whileHover={{
-          x: '100%',
+          x: "100%",
           transition: {
             duration: 0.5,
-            ease: 'easeOut',
-            delay: 0.05
-          }
+            ease: "easeOut",
+            delay: 0.05,
+          },
         }}
       />
 
@@ -87,7 +87,7 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
 };
 
 // 增强卡片组件
-interface EnhancedCardProps extends HTMLMotionProps<'div'> {
+interface EnhancedCardProps extends HTMLMotionProps<"div"> {
   hoverable?: boolean;
   children: React.ReactNode;
 }
@@ -95,7 +95,7 @@ interface EnhancedCardProps extends HTMLMotionProps<'div'> {
 export const EnhancedCard: React.FC<EnhancedCardProps> = ({
   hoverable = true,
   children,
-  className = '',
+  className = "",
   ...props
 }) => {
   const cardVariants = {
@@ -104,19 +104,19 @@ export const EnhancedCard: React.FC<EnhancedCardProps> = ({
       rotateY: 0,
       rotateX: 0,
       scale: 1,
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
     },
-    hover: hoverable ? {
-      y: -8,
-      rotateY: 5,
-      rotateX: 5,
-      scale: 1.02,
-      boxShadow: '0 12px 32px rgba(0, 0, 0, 0.15)',
-      transition: {
-        duration: 0.3,
-        ease: [0.34, 1.56, 0.64, 1]
-      }
-    } : {}
+    hover: hoverable
+      ? {
+          y: -8,
+          rotateY: 5,
+          rotateX: 5,
+          scale: 1.02,
+          transition: {
+            duration: 0.3,
+            ease: [0.34, 1.56, 0.64, 1],
+          },
+        }
+      : {},
   };
 
   return (
@@ -129,12 +129,12 @@ export const EnhancedCard: React.FC<EnhancedCardProps> = ({
         y: 0,
         transition: {
           duration: 0.4,
-          ease: [0.34, 1.56, 0.64, 1]
-        }
+          ease: [0.34, 1.56, 0.64, 1],
+        },
       }}
       viewport={{ once: true, margin: "-100px" }}
       className={`transform-gpu perspective-1000 ${className}`}
-      style={{ transformStyle: 'preserve-3d' }}
+      style={{ transformStyle: "preserve-3d" }}
       {...props}
     >
       {children}
@@ -143,7 +143,7 @@ export const EnhancedCard: React.FC<EnhancedCardProps> = ({
 };
 
 // 磁性交互组件
-interface MagneticProps extends HTMLMotionProps<'div'> {
+interface MagneticProps extends HTMLMotionProps<"div"> {
   strength?: number;
   children: React.ReactNode;
 }
@@ -151,12 +151,12 @@ interface MagneticProps extends HTMLMotionProps<'div'> {
 export const MagneticElement: React.FC<MagneticProps> = ({
   strength = 0.3,
   children,
-  className = '',
+  className = "",
   ...props
 }) => {
   const magneticVariants = {
     idle: { x: 0, y: 0, scale: 1 },
-    hover: { scale: 1.1 }
+    hover: { scale: 1.1 },
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -170,7 +170,7 @@ export const MagneticElement: React.FC<MagneticProps> = ({
   };
 
   const handleMouseLeave = (e: React.MouseEvent) => {
-    e.currentTarget.style.transform = 'translate(0px, 0px) scale(1)';
+    e.currentTarget.style.transform = "translate(0px, 0px) scale(1)";
   };
 
   return (
@@ -197,26 +197,26 @@ interface AnimatedTextProps {
 
 export const AnimatedText: React.FC<AnimatedTextProps> = ({
   text,
-  className = '',
-  delay = 0
+  className = "",
+  delay = 0,
 }) => {
-  const words = text.split(' ');
+  const words = text.split(" ");
 
   const containerVariants = {
     hidden: {},
     visible: {
       transition: {
         staggerChildren: 0.08,
-        delayChildren: delay
-      }
-    }
+        delayChildren: delay,
+      },
+    },
   };
 
   const wordVariants = {
     hidden: {
       opacity: 0,
       y: 15,
-      rotateX: -90
+      rotateX: -90,
     },
     visible: {
       opacity: 1,
@@ -224,9 +224,9 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
       rotateX: 0,
       transition: {
         duration: 0.4,
-        ease: [0.34, 1.56, 0.64, 1]
-      }
-    }
+        ease: [0.34, 1.56, 0.64, 1],
+      },
+    },
   };
 
   return (
@@ -241,7 +241,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
           key={`${word}-${index}`}
           variants={wordVariants}
           className="inline-block mr-2"
-          style={{ transformOrigin: 'bottom center' }}
+          style={{ transformOrigin: "bottom center" }}
         >
           {word}
         </motion.span>
@@ -252,18 +252,18 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
 
 // 加载动画组件
 interface LoadingSpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: "sm" | "md" | "lg";
   color?: string;
 }
 
 export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
-  size = 'md',
-  color = 'emerald'
+  size = "md",
+  color = "emerald",
 }) => {
   const sizeClasses = {
-    sm: 'w-4 h-4',
-    md: 'w-8 h-8',
-    lg: 'w-12 h-12'
+    sm: "w-4 h-4",
+    md: "w-8 h-8",
+    lg: "w-12 h-12",
   };
 
   return (
@@ -274,11 +274,11 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
         transition={{
           duration: 1,
           repeat: Infinity,
-          ease: 'linear'
+          ease: "linear",
         }}
         style={{
           borderColor: `var(--color-${color}-200)`,
-          borderTopColor: 'transparent'
+          borderTopColor: "transparent",
         }}
       />
       <motion.div
@@ -287,7 +287,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
         transition={{
           duration: 1.5,
           repeat: Infinity,
-          ease: 'linear'
+          ease: "linear",
         }}
       />
     </div>
