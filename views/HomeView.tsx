@@ -497,9 +497,9 @@ const HomeView: React.FC<HomeViewProps> = ({
                   <motion.button
                     initial={false}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
                     onClick={() => setView("tickets")}
                   >
                     <img
@@ -513,9 +513,9 @@ const HomeView: React.FC<HomeViewProps> = ({
                     <motion.button
                       initial={false}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.8, delay: 0.3 }}
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
                       onClick={() => setShowAuth(true)}
                     >
                       <img
@@ -1253,16 +1253,38 @@ const HomeView: React.FC<HomeViewProps> = ({
 
                         <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
                           {/* Title - Responsive width/height removal */}
-                          <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
-                            {displayNews[activeNewsIndex]?.title ||
-                              "特别礼遇标题标题你好"}
-                          </h3>
+                          <div className="overflow-hidden w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
+                            <AnimatePresence mode="wait">
+                              <motion.h3
+                                key={`title-${activeNewsIndex}`}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -20 }}
+                                transition={{ duration: 0.4, ease: "easeOut" }}
+                                className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none"
+                              >
+                                {displayNews[activeNewsIndex]?.title ||
+                                  "特别礼遇标题标题你好"}
+                              </motion.h3>
+                            </AnimatePresence>
+                          </div>
 
                           {/* Description */}
-                          <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
-                            {displayNews[activeNewsIndex]?.excerpt ||
-                              "一些描述..."}
-                          </p>
+                          <div className="overflow-hidden mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
+                            <AnimatePresence mode="wait">
+                              <motion.p
+                                key={`desc-${activeNewsIndex}`}
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -15 }}
+                                transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
+                                className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2"
+                              >
+                                {displayNews[activeNewsIndex]?.excerpt ||
+                                  "一些描述..."}
+                              </motion.p>
+                            </AnimatePresence>
+                          </div>
                         </div>
                       </div>
                     </div>
