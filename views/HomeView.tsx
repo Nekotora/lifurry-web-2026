@@ -265,6 +265,7 @@ const HomeView: React.FC<HomeViewProps> = ({
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [prevSection, setPrevSection] = useState(0);
+  const [displayedSection, setDisplayedSection] = useState(0);
 
   /* Scroll logic replaced by PageFlipContainer */
   const scrollToSection = useCallback((index: number) => {
@@ -274,6 +275,12 @@ const HomeView: React.FC<HomeViewProps> = ({
   useEffect(() => {
     setPrevSection(activeSection);
     onSectionChange?.(activeSection);
+    
+    const timer = setTimeout(() => {
+      setDisplayedSection(activeSection);
+    }, 300);
+    
+    return () => clearTimeout(timer);
   }, [activeSection, onSectionChange]);
 
   useEffect(() => {
@@ -389,25 +396,27 @@ const HomeView: React.FC<HomeViewProps> = ({
               onClick={() => scrollToSection(index)}
               aria-label={`Go to section ${index + 1}`}
             >
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} mode="wait">
                 {isActive && (
                   <motion.div
+                    layoutId="active-indicator"
                     className="absolute inset-0 flex items-center justify-center"
-                    initial={false}
+                    initial={{ scale: 0.8, opacity: 0 }}
                     animate={{
                       scale: [1, 1.1, 1],
                       opacity: 1,
                       rotate: [0, 360],
                     }}
-                    exit={{ scale: 0.5, opacity: 0 }}
+                    exit={{ scale: 0.8, opacity: 0 }}
                     transition={{
+                      layout: { duration: 0.3, ease: "easeInOut" },
                       scale: {
                         duration: 2,
                         repeat: Infinity,
                         ease: "easeInOut",
                       },
                       rotate: { duration: 8, repeat: Infinity, ease: "linear" },
-                      opacity: { duration: 0.3 },
+                      opacity: { duration: 0.2 },
                     }}
                   >
                     <img
@@ -420,51 +429,15 @@ const HomeView: React.FC<HomeViewProps> = ({
               </AnimatePresence>
 
               <motion.img
-                src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
-                alt={isActive ? "Current section" : "Go to section"}
+                src={displayedSection === index ? "/images/被选中十字.png" : "/images/十字.png"}
+                alt={displayedSection === index ? "Current section" : "Go to section"}
                 className="w-5 h-5 object-contain relative z-10"
-                initial={false}
-                animate={{
-                  scale: isActive ? 1.1 : 1,
-                }}
-                transition={{ duration: 0.3 }}
               />
             </button>
           );
         })}
 
-        <AnimatePresence>
-          {prevSection !== activeSection && (
-            <motion.div
-              key={`star-${activeSection}`}
-              className="absolute pointer-events-none"
-              style={{
-                top: 12,
-                // transform: "translateY(-50%, -50%)",
-              }}
-              initial={{
-                y: prevSection * 64,
-                x: 0,
-                opacity: 1,
-              }}
-              animate={{
-                y: activeSection * 64,
-                x: [0, 50, 0],
-                opacity: 1,
-              }}
-              exit={{
-                opacity: 0,
-              }}
-              transition={{
-                duration: 0.8,
-                ease: "easeInOut",
-                times: [0, 0.5, 1],
-              }}
-            >
-              <Star className="size-3  text-[#DF6D0A] fill-[#DF6D0A] opacity-35" />
-            </motion.div>
-          )}
-        </AnimatePresence>
+
       </div>
 
       <PageFlipContainer
