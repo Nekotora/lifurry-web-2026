@@ -27,10 +27,22 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
 
   const t = translations[lang];
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     if (!authEnabled) {
@@ -51,7 +63,7 @@ const App: React.FC = () => {
       setIsLoading(false);
     };
     checkAuth();
-  }, [authEnabled, authMode]);
+  }, [authEnabled]);
 
   const isLoggedIn = authEnabled && !!user;
   const isAdmin = authEnabled && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
@@ -150,7 +162,7 @@ const App: React.FC = () => {
         onLogout={handleLogout}
         userName={user?.name}
         isHome={view === 'home'}
-        hideHeader={view === 'home' && currentSection >= 1}
+        hideHeader={view === 'home' && currentSection >= 1 && !isMobile}
       />
 
       <MobileMenu
