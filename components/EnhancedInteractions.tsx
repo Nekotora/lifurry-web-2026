@@ -26,16 +26,16 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
       rotateX: -5,
       boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
       transition: {
-        duration: 0.3,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.2,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     },
     tap: {
-      scale: 0.95,
+      scale: 0.96,
       rotateX: 5,
       boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
       transition: {
-        duration: 0.1,
+        duration: 0.08,
         ease: 'easeOut'
       }
     }
@@ -47,7 +47,7 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
       opacity: 0.6,
       scale: 1.2,
       transition: {
-        duration: 0.4,
+        duration: 0.3,
         ease: 'easeOut'
       }
     }
@@ -63,22 +63,20 @@ export const EnhancedButton: React.FC<EnhancedButtonProps> = ({
       style={{ transformStyle: 'preserve-3d' }}
       {...props}
     >
-      {/* Glow effect */}
       <motion.div
         variants={glowVariants}
         className="absolute inset-0 bg-gradient-to-r from-emerald-400 via-lifurry-orange to-emerald-400 blur-lg opacity-0 -z-10"
       />
 
-      {/* Shine effect on hover */}
       <motion.div
         className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
         initial={{ x: '-100%', skewX: -25 }}
         whileHover={{
           x: '100%',
           transition: {
-            duration: 0.6,
+            duration: 0.5,
             ease: 'easeOut',
-            delay: 0.1
+            delay: 0.05
           }
         }}
       />
@@ -115,8 +113,8 @@ export const EnhancedCard: React.FC<EnhancedCardProps> = ({
       scale: 1.02,
       boxShadow: '0 12px 32px rgba(0, 0, 0, 0.15)',
       transition: {
-        duration: 0.4,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.3,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     } : {}
   };
@@ -130,8 +128,8 @@ export const EnhancedCard: React.FC<EnhancedCardProps> = ({
         opacity: 1,
         y: 0,
         transition: {
-          duration: 0.6,
-          ease: [0.25, 0.46, 0.45, 0.94]
+          duration: 0.4,
+          ease: [0.34, 1.56, 0.64, 1]
         }
       }}
       viewport={{ once: true, margin: "-100px" }}
@@ -208,7 +206,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
     hidden: {},
     visible: {
       transition: {
-        staggerChildren: 0.1,
+        staggerChildren: 0.08,
         delayChildren: delay
       }
     }
@@ -217,7 +215,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
   const wordVariants = {
     hidden: {
       opacity: 0,
-      y: 20,
+      y: 15,
       rotateX: -90
     },
     visible: {
@@ -225,8 +223,8 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
       y: 0,
       rotateX: 0,
       transition: {
-        duration: 0.6,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.4,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     }
   };
@@ -240,7 +238,7 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
     >
       {words.map((word, index) => (
         <motion.span
-          key={index}
+          key={`${word}-${index}`}
           variants={wordVariants}
           className="inline-block mr-2"
           style={{ transformOrigin: 'bottom center' }}

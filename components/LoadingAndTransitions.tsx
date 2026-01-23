@@ -34,23 +34,23 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
     },
     exit: {
       opacity: 0,
-      scale: 0.9,
+      scale: 0.95,
       transition: {
-        duration: 0.8,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.5,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     }
   };
 
   const logoVariants = {
-    initial: { opacity: 0, y: 20, scale: 0.8 },
+    initial: { opacity: 0, y: 15, scale: 0.9 },
     animate: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        duration: 1,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.6,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     }
   };
@@ -118,13 +118,13 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
                 key={i}
                 className="w-4 h-4 bg-emerald-600 rounded-full"
                 animate={{
-                  scale: [1, 1.2, 1],
+                  scale: [1, 1.15, 1],
                   opacity: [0.7, 1, 0.7]
                 }}
                 transition={{
-                  duration: 1.5,
+                  duration: 1.2,
                   repeat: Infinity,
-                  delay: i * 0.2,
+                  delay: i * 0.15,
                   ease: "easeInOut"
                 }}
               />
@@ -183,24 +183,24 @@ export const StateTransition: React.FC<StateTransitionProps> = ({
   const transitionVariants = {
     initial: {
       opacity: 0,
-      scale: 0.95,
-      y: 20
+      scale: 0.97,
+      y: 15
     },
     animate: {
       opacity: 1,
       scale: 1,
       y: 0,
       transition: {
-        duration: 0.5,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.35,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     },
     exit: {
       opacity: 0,
-      scale: 1.05,
-      y: -20,
+      scale: 1.03,
+      y: -15,
       transition: {
-        duration: 0.3,
+        duration: 0.25,
         ease: [0.55, 0.055, 0.675, 0.19]
       }
     }
@@ -262,23 +262,23 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     initial: {
       opacity: 0,
       x: 300,
-      scale: 0.8
+      scale: 0.9
     },
     animate: {
       opacity: 1,
       x: 0,
       scale: 1,
       transition: {
-        duration: 0.5,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.35,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     },
     exit: {
       opacity: 0,
       x: 300,
-      scale: 0.8,
+      scale: 0.9,
       transition: {
-        duration: 0.3,
+        duration: 0.25,
         ease: [0.55, 0.055, 0.675, 0.19]
       }
     }
@@ -330,10 +330,10 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
       opacity: 1,
       clipPath: 'inset(0 0 0% 0)',
       transition: {
-        duration: 0.8,
-        ease: [0.25, 0.46, 0.45, 0.94],
+        duration: 0.6,
+        ease: [0.34, 1.56, 0.64, 1],
         clipPath: {
-          duration: 1,
+          duration: 0.8,
           ease: [0.76, 0, 0.24, 1]
         }
       }
@@ -342,7 +342,7 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
       opacity: 0,
       clipPath: 'inset(100% 0 0 0)',
       transition: {
-        duration: 0.6,
+        duration: 0.5,
         ease: [0.76, 0, 0.24, 1]
       }
     }

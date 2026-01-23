@@ -19,12 +19,11 @@ export function useScrollEnhancements(smoothness: number = 0.1) {
   const lastScrollY = useRef(0);
   const isScrollingTimeout = useRef<NodeJS.Timeout>();
 
-  // Smooth scroll physics
   const smoothScrollY = useMotionValue(0);
   const springScrollY = useSpring(smoothScrollY, {
-    stiffness: 400,
-    damping: 40,
-    mass: 1
+    stiffness: 500,
+    damping: 35,
+    mass: 0.8
   });
 
   const handleScroll = useCallback(() => {
@@ -35,7 +34,6 @@ export function useScrollEnhancements(smoothness: number = 0.1) {
     const direction = currentScrollY > lastScrollY.current ? 'down' :
                       currentScrollY < lastScrollY.current ? 'up' : null;
 
-    // Update smooth scroll value
     smoothScrollY.set(currentScrollY);
 
     setScrollState({
@@ -47,15 +45,13 @@ export function useScrollEnhancements(smoothness: number = 0.1) {
 
     lastScrollY.current = currentScrollY;
 
-    // Clear previous timeout
     if (isScrollingTimeout.current) {
       clearTimeout(isScrollingTimeout.current);
     }
 
-    // Set scrolling to false after scroll stops
     isScrollingTimeout.current = setTimeout(() => {
       setScrollState(prev => ({ ...prev, isScrolling: false }));
-    }, 150);
+    }, 100);
   }, [smoothScrollY]);
 
   useEffect(() => {

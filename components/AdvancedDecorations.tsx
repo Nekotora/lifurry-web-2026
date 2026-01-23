@@ -225,11 +225,11 @@ export const GlowOrb: React.FC<GlowOrbProps> = ({
         filter: 'blur(20px)',
       }}
       animate={animated ? {
-        scale: [0.8, 1.2, 0.8],
+        scale: [0.9, 1.15, 0.9],
         opacity: [0.3, 0.7, 0.3]
       } : {}}
       transition={animated ? {
-        duration: 4,
+        duration: 3.5,
         repeat: Infinity,
         ease: 'easeInOut'
       } : {}}
@@ -298,10 +298,10 @@ export const DecorativeShape: React.FC<DecorativeShapeProps> = ({
       style={getShapeStyles()}
       animate={animated ? {
         rotate: [rotation, rotation + 360],
-        scale: [0.8, 1.2, 0.8]
+        scale: [0.9, 1.15, 0.9]
       } : {}}
       transition={animated ? {
-        duration: 8,
+        duration: 6,
         repeat: Infinity,
         ease: 'linear'
       } : {}}

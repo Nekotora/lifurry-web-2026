@@ -40,22 +40,22 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
   direction = 'up',
   delay = 0,
-  duration = 0.6,
+  duration = 0.4,
   threshold = 0.1,
   className = ''
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: `-${threshold * 100}%` });
+  const isInView = useInView(ref, { once: true, margin: `${-threshold * 100}%` });
 
   const getInitialState = () => {
     switch (direction) {
-      case 'up': return { opacity: 0, y: 50 };
-      case 'down': return { opacity: 0, y: -50 };
-      case 'left': return { opacity: 0, x: 50 };
-      case 'right': return { opacity: 0, x: -50 };
-      case 'scale': return { opacity: 0, scale: 0.8 };
+      case 'up': return { opacity: 0, y: 30 };
+      case 'down': return { opacity: 0, y: -30 };
+      case 'left': return { opacity: 0, x: 30 };
+      case 'right': return { opacity: 0, x: -30 };
+      case 'scale': return { opacity: 0, scale: 0.9 };
       case 'fade': return { opacity: 0 };
-      default: return { opacity: 0, y: 50 };
+      default: return { opacity: 0, y: 30 };
     }
   };
 
@@ -79,7 +79,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       transition={{
         duration,
         delay,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        ease: [0.34, 1.56, 0.64, 1]
       }}
       className={`will-change-transform ${className}`}
     >
@@ -97,7 +97,7 @@ interface StaggerContainerProps {
 
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
-  staggerDelay = 0.1,
+  staggerDelay = 0.08,
   className = ''
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -108,7 +108,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     visible: {
       transition: {
         staggerChildren: staggerDelay,
-        delayChildren: 0.1
+        delayChildren: 0.05
       }
     }
   };
@@ -134,16 +134,16 @@ export const StaggerItem: React.FC<{ children: React.ReactNode; className?: stri
   const itemVariants = {
     hidden: {
       opacity: 0,
-      y: 30,
-      scale: 0.95
+      y: 20,
+      scale: 0.97
     },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        duration: 0.6,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.4,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     }
   };
@@ -283,7 +283,7 @@ export const WaveText: React.FC<WaveTextProps> = ({
     hidden: {},
     visible: {
       transition: {
-        staggerChildren: 0.05,
+        staggerChildren: 0.03,
         delayChildren: delay
       }
     }
@@ -292,7 +292,7 @@ export const WaveText: React.FC<WaveTextProps> = ({
   const letterVariants = {
     hidden: {
       opacity: 0,
-      y: 20,
+      y: 15,
       rotateX: -90
     },
     visible: {
@@ -300,8 +300,8 @@ export const WaveText: React.FC<WaveTextProps> = ({
       y: 0,
       rotateX: 0,
       transition: {
-        duration: 0.5,
-        ease: [0.25, 0.46, 0.45, 0.94]
+        duration: 0.4,
+        ease: [0.34, 1.56, 0.64, 1]
       }
     }
   };
@@ -316,7 +316,7 @@ export const WaveText: React.FC<WaveTextProps> = ({
     >
       {text.split('').map((letter, index) => (
         <motion.span
-          key={index}
+          key={`${letter}-${index}`}
           variants={letterVariants}
           className="inline-block"
           style={{ transformOrigin: 'bottom center' }}
