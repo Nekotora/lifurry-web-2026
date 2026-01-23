@@ -1149,20 +1149,38 @@ const HomeView: React.FC<HomeViewProps> = ({
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex flex-col justify-center flex-shrink-0">
           <div className="relative w-full h-full max-w-[1600px] mx-auto px-6 md:px-12 pt-24 md:pt-20 pb-4 md:pb-12 flex flex-col">
             {/* Header Row - Responsive - Centered on Mobile */}
-            <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20"
+            >
               {/* Title Group - Centered, hide extras on mobile */}
               <div className="flex items-center justify-center gap-2 md:gap-4 h-auto md:h-16 shrink-0">
-                <img
+                <motion.img
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
                   src="/images/sucai5/近期动态.png"
                   alt="Recent News"
                   className="h-12 md:h-full w-auto object-contain"
                 />
-                <img
+                <motion.img
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.3, delay: 0.2 }}
                   src="/images/sucai5/近期动态2.png"
                   alt="Decoration"
                   className="hidden md:block h-full w-auto object-contain p-2"
                 />
-                <img
+                <motion.img
+                  initial={{ opacity: 0, x: 30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.3, delay: 0.25 }}
                   src="/images/sucai5/近期动态3.png"
                   alt="Subtitle"
                   className="hidden md:block h-[58px] w-auto object-contain self-center"
@@ -1170,7 +1188,13 @@ const HomeView: React.FC<HomeViewProps> = ({
               </div>
 
               {/* Read All Button - Below Title on Mobile */}
-              <div className="md:ml-auto static mt-2 md:mt-0">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.3, delay: 0.35 }}
+                className="md:ml-auto static mt-2 md:mt-0"
+              >
                 <button className="hover:scale-105 transition-transform">
                   <img
                     src="/images/sucai5/查看全部快报按钮.png"
@@ -1178,38 +1202,68 @@ const HomeView: React.FC<HomeViewProps> = ({
                     className="h-10 md:h-12 w-auto object-contain"
                   />
                 </button>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
             <div className="flex flex-col md:flex-row gap-4 md:gap-16 flex-grow relative z-20 overflow-y-auto md:overflow-visible">
               {/* Left Column - Featured Content (Visible Image on Mobile) */}
-              <div className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0">
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.45, ease: "easeOut" }}
+                className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0"
+              >
                 {/* Layer 1: The L-Shape Border Image (Hidden on small mobile if needed, or scaled) */}
-                <div className="relative h-[85%] z-0 hidden md:block">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.3, delay: 0.6 }}
+                  className="relative h-[85%] z-0 hidden md:block"
+                >
                   <img
                     src="/images/sucai5/左侧边框.png"
                     alt="Border"
                     className="h-[489px] w-[266px] object-contain p-0 mx-[4px] my-[-7px]"
                   />
                   {/* Left Bottom Decor */}
-                  <div className="absolute -left-8 bottom-0">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.75 }}
+                    className="absolute -left-8 bottom-0"
+                  >
                     <img
                       src="/images/sucai5/左下角小装饰.png"
                       alt=""
                       className="w-[224px] h-[43px] object-contain opacity-100 mx-[37px] my-[-23px]"
                     />
-                  </div>
-                </div>
+                  </motion.div>
+                </motion.div>
 
                 {/* Layer 2: The Content (Embedded/Overlapping - Responsive) */}
                 <div className="relative md:absolute md:left-[32%] top-0 md:top-1/2 md:-translate-y-[45%] z-10 flex flex-col w-full md:w-[601px] h-auto md:h-[641px] md:-mt-[34px] md:-mb-[34px] md:-ml-[93px] md:-mr-[93px] px-0 items-center md:items-start">
                   {/* Date Header - Hidden on Mobile */}
-                  <div className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0">
+                  <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.65 }}
+                    className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0"
+                  >
                     &gt; {displayNews[activeNewsIndex]?.date || "2026/01/12"}
-                  </div>
+                  </motion.div>
 
                   {/* Photo - Responsive sizing */}
-                  <div className="w-full md:w-[562px] aspect-video md:h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-4 md:mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-0 md:ml-[-11px]">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.4, delay: 0.7 }}
+                    className="w-full md:w-[562px] aspect-video md:h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-4 md:mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-0 md:ml-[-11px]"
+                  >
                     <img
                       src={
                         displayNews[activeNewsIndex]?.image ||
@@ -1218,10 +1272,16 @@ const HomeView: React.FC<HomeViewProps> = ({
                       alt="News Featured"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
                     />
-                  </div>
+                  </motion.div>
 
                   {/* Controls & Title Area - "Embedded" - HIDDEN on Mobile per user request */}
-                  <div className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full">
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.85 }}
+                    className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full"
+                  >
                     <div className="flex flex-col gap-2 md:gap-4 w-full">
                       <div className="flex flex-col md:flex-row items-start gap-4">
                         {/* Toggle Button */}
@@ -1291,14 +1351,16 @@ const HomeView: React.FC<HomeViewProps> = ({
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Right Column - News List (Responsive Width) */}
-              <ScrollReveal
-                direction="right"
-                delay={0.4}
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
                 className="w-full md:w-[40%]"
               >
                 <StaggerContainer
@@ -1314,7 +1376,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                         className={`${idx > 1 ? "hidden md:block" : ""}`}
                       >
                         <EnhancedCard
-                          hoverable={true}
+                          hoverable={false}
                           className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0`}
                           onClick={() => setActiveNewsIndex(idx)}
                         >
@@ -1347,17 +1409,23 @@ const HomeView: React.FC<HomeViewProps> = ({
                     );
                   })}
                 </StaggerContainer>
-              </ScrollReveal>
+              </motion.div>
             </div>
 
             {/* Bottom Right Decor - Hidden on Mobile */}
-            <div className="hidden md:flex absolute bottom-8 right-12 z-20 flex-col items-end gap-1">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8, y: 20 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.3, delay: 1.0, ease: "easeOut" }}
+              className="hidden md:flex absolute bottom-8 right-12 z-20 flex-col items-end gap-1"
+            >
               <img
                 src="/images/sucai5/右下角小装饰.png"
                 alt="Decoration"
                 className="h-10 object-contain"
               />
-            </div>
+            </motion.div>
           </div>
         </section>
       </PageFlipContainer>
