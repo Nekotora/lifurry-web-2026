@@ -5,6 +5,7 @@ import {
   useMotionValue,
   useTransform,
   animate,
+  useSpring,
 } from "framer-motion";
 import { CheckCircle2, ArrowRight, Star } from "lucide-react";
 import { Language, Resident, ViewState, NewsItem } from "../types";
@@ -334,6 +335,16 @@ const HomeView: React.FC<HomeViewProps> = ({
   const [prevSection, setPrevSection] = useState(0);
   const [displayedSection, setDisplayedSection] = useState(0);
 
+  // Mouse parallax state for hero background
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const heroMouseX = useMotionValue(0);
+  const heroMouseY = useMotionValue(0);
+
+  // Spring animation for smooth mouse follow
+  const springConfig = { stiffness: 50, damping: 20 };
+  const heroX = useSpring(heroMouseX, springConfig);
+  const heroY = useSpring(heroMouseY, springConfig);
+
   /* Scroll logic replaced by PageFlipContainer */
   const scrollToSection = useCallback((index: number) => {
     setActiveSection(index);
@@ -349,6 +360,31 @@ const HomeView: React.FC<HomeViewProps> = ({
 
     return () => clearTimeout(timer);
   }, [activeSection, onSectionChange]);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobileDevice(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileDevice) return;
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      const xPct = (e.clientX / window.innerWidth - 0.5) * 30;
+      const yPct = (e.clientY / window.innerHeight - 0.5) * 30;
+      heroMouseX.set(xPct);
+      heroMouseY.set(yPct);
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [isMobileDevice, heroMouseX, heroMouseY]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -521,11 +557,27 @@ const HomeView: React.FC<HomeViewProps> = ({
         {/* Hero Section - Full Screen */}
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden flex-shrink-0">
           {/* Background Layer */}
-          <div className="absolute inset-0 z-0">
-            <img
+          <div className="absolute inset-0 z-0 overflow-hidden">
+            <motion.img
               src={heroConfig?.backgroundImage || "/images/banner背景.png"}
               alt="Hero Background"
               className="w-full h-full object-cover object-[70%_100%] md:object-bottom"
+              style={{
+                x: isMobileDevice ? 0 : heroX,
+                y: isMobileDevice ? 0 : heroY,
+                scale: 1.15,
+              }}
+              animate={{
+                scale: [1.15, 1.2, 1.15],
+              }}
+              transition={{
+                scale: {
+                  duration: 20,
+                  repeat: Infinity,
+                  repeatType: "reverse",
+                  ease: "easeInOut",
+                },
+              }}
             />
           </div>
 
