@@ -22,7 +22,6 @@ interface NavbarProps {
   isHome?: boolean;
   authEnabled?: boolean;
   showAdminEntry?: boolean;
-  hideHeader?: boolean;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -41,7 +40,6 @@ const Navbar: React.FC<NavbarProps> = ({
   userName,
   authEnabled = true,
   showAdminEntry = false,
-  hideHeader = false,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -58,12 +56,9 @@ const Navbar: React.FC<NavbarProps> = ({
   return (
     <motion.nav
       layout
-      className={`fixed top-0 left-0 right-0 z-[100] bg-transparent h-[80px] flex items-center ${view != "home" ? "shadow-sm bg-white" : ""}`}
+      className="fixed top-0 left-0 right-0 z-[100] bg-white h-[80px] flex items-center shadow-sm"
       initial={{ y: -100, opacity: 0 }}
-      animate={{
-        y: hideHeader ? -100 : 0,
-        opacity: hideHeader ? 0 : 1,
-      }}
+      animate={{ y: 0, opacity: 1 }}
       transition={{
         duration: 0.4,
         ease: [0.25, 0.1, 0.25, 1],

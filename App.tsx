@@ -26,7 +26,6 @@ const App: React.FC = () => {
   const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
-  const [currentSection, setCurrentSection] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
@@ -162,7 +161,6 @@ const App: React.FC = () => {
         onLogout={handleLogout}
         userName={user?.name}
         isHome={view === 'home'}
-        hideHeader={view === 'home' && currentSection >= 1 && !isMobile}
       />
 
       <MobileMenu
@@ -206,7 +204,7 @@ const App: React.FC = () => {
             {(() => {
               switch (view) {
                  case 'home':
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} onSectionChange={setCurrentSection} />;
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
                  case 'story':
                   return <StoryView t={t} lang={lang} />;
                  case 'news':
@@ -236,7 +234,7 @@ const App: React.FC = () => {
                  case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
                  default:
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} onSectionChange={setCurrentSection} />;
+                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
               }
             })()}
           </motion.div>

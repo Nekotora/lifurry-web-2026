@@ -246,73 +246,6 @@ const DEFAULT_NEWS: NewsItem[] = [
 const DEFAULT_STORY_TEXT =
   "星空，一切愿望的起始之地,亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。";
 
-const MouseTrackingCharacter: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const offsetX = useTransform(mouseX, [-1, 1], [-8, 8]);
-  const offsetY = useTransform(mouseY, [-1, 1], [-8, 8]);
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!containerRef.current) return;
-
-      const rect = containerRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      const deltaX = (e.clientX - centerX) / (rect.width / 2);
-      const deltaY = (e.clientY - centerY) / (rect.height / 2);
-
-      mouseX.set(Math.max(-1, Math.min(1, deltaX)));
-      mouseY.set(Math.max(-1, Math.min(1, deltaY)));
-    },
-    [mouseX, mouseY],
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    setIsHovered(false);
-    animate(mouseX, 0, { duration: 0.5, ease: "easeOut" });
-    animate(mouseY, 0, { duration: 0.5, ease: "easeOut" });
-  }, [mouseX, mouseY]);
-
-  return (
-    <>
-      <div
-        ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        role="presentation"
-        className="absolute pointer-events-auto"
-        style={{
-          width: "120%",
-          height: "120%",
-          top: "-10%",
-          left: "-10%",
-          zIndex: 3,
-        }}
-      />
-      <FloatingElement intensity="light" duration={4}>
-        <motion.img
-          src="/images/云狸 1.png"
-          alt="云狸"
-          className="absolute z-[2] object-contain pointer-events-none"
-          style={{
-            width: "73%",
-            top: "-32px",
-            left: "6%",
-            x: offsetX,
-            y: offsetY,
-          }}
-        />
-      </FloatingElement>
-    </>
-  );
-};
-
 const HomeView: React.FC<HomeViewProps> = ({
   t,
   lang,
@@ -827,26 +760,20 @@ const HomeView: React.FC<HomeViewProps> = ({
               </ScrollReveal>
 
               {/* Right Content - Character Illustration */}
-              <ScrollReveal
-                direction="right"
-                delay={0.3}
-                className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0"
-              >
+              <div className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
                 {/* Container for the illustration composition - Responsive Scaling */}
                 <div className="relative w-[300px] h-[280px] md:w-[520px] md:h-[480px] scale-75 md:scale-100 origin-center md:origin-top">
                   {/* Orange background shape - Layer 1 */}
-                  <ParallaxBackground speed={0.2}>
-                    <img
-                      src="/images/主页2主体.png"
-                      alt="Background"
-                      className="absolute z-[1] object-contain"
-                      style={{
-                        width: "77%", // 400/520
-                        left: "0%",
-                        top: "29%", // 140/480
-                      }}
-                    />
-                  </ParallaxBackground>
+                  <img
+                    src="/images/主页2主体.png"
+                    alt="Background"
+                    className="absolute z-[1] object-contain"
+                    style={{
+                      width: "77%",
+                      left: "0%",
+                      top: "29%",
+                    }}
+                  />
 
                   {/* Green decorative block - Layer 0 */}
                   <img
@@ -860,7 +787,17 @@ const HomeView: React.FC<HomeViewProps> = ({
                     }}
                   />
 
-                  <MouseTrackingCharacter />
+                  {/* Character overlay - Layer 2 */}
+                  <img
+                    src="/images/云狸 1.png"
+                    alt="云狸"
+                    className="absolute z-[2] object-contain"
+                    style={{
+                      width: "73%",
+                      top: "22%",
+                      left: "6%",
+                    }}
+                  />
 
                   {/* Star decoration - bottom left */}
                   <img
@@ -913,7 +850,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                     />
                   </div>
                 </div>
-              </ScrollReveal>
+              </div>
             </div>
           </div>
         </section>
