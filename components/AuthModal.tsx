@@ -1,14 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronDown, Lock, User, Phone, AlertCircle, Loader2, RefreshCw, QrCode } from 'lucide-react';
-import { Language } from '../types';
 import { Translations } from '../i18n';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   t: Translations;
-  lang: Language;
   onLogin: (phone: string, password: string) => Promise<boolean>;
   onRegister?: (data: { phone: string; password: string; name: string }) => Promise<boolean>;
   authMode?: 'internal' | 'external';
@@ -21,7 +19,7 @@ const countryCodes = [
   { code: '+1', flag: '🇺🇸', name: '美国' },
 ];
 
-const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, lang, onLogin, onRegister, authMode = 'internal' }) => {
+const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, onLogin, onRegister, authMode = 'internal' }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [showCountrySelect, setShowCountrySelect] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState(countryCodes[0]);

@@ -31,24 +31,50 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 // Helper to wrap response
 const success = (data) => ({ success: true, data });
 const error = (msg) => ({ success: false, error: msg });
+const toText = (value) => (value === undefined || value === null ? '' : String(value));
+const toMetadata = (value) => {
+  if (value === undefined || value === null) return '';
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '';
+  }
+};
+const normalizeContentInput = (input = {}) => {
+  const normalized = { ...input };
+  if (Object.prototype.hasOwnProperty.call(input, 'type')) normalized.type = toText(input.type);
+  if (Object.prototype.hasOwnProperty.call(input, 'slug')) normalized.slug = toText(input.slug);
+  if (Object.prototype.hasOwnProperty.call(input, 'titleCn')) normalized.titleCn = toText(input.titleCn);
+  if (Object.prototype.hasOwnProperty.call(input, 'titleEn')) normalized.titleEn = toText(input.titleEn);
+  if (Object.prototype.hasOwnProperty.call(input, 'titleJp')) normalized.titleJp = toText(input.titleJp);
+  if (Object.prototype.hasOwnProperty.call(input, 'contentCn')) normalized.contentCn = toText(input.contentCn);
+  if (Object.prototype.hasOwnProperty.call(input, 'contentEn')) normalized.contentEn = toText(input.contentEn);
+  if (Object.prototype.hasOwnProperty.call(input, 'contentJp')) normalized.contentJp = toText(input.contentJp);
+  if (Object.prototype.hasOwnProperty.call(input, 'metadata')) normalized.metadata = toMetadata(input.metadata);
+  if (Object.prototype.hasOwnProperty.call(input, 'image')) normalized.image = toText(input.image);
+  if (Object.prototype.hasOwnProperty.call(input, 'images')) normalized.images = toText(input.images);
+  return normalized;
+};
 
 const nowIso = () => new Date().toISOString();
 
 const createContent = (data) => {
+  const normalized = normalizeContentInput(data);
   const timestamp = nowIso();
   return {
     id: `cnt_${crypto.randomUUID()}`,
-    type: data.type,
-    slug: data.slug,
-    titleCn: data.titleCn || '',
-    titleEn: data.titleEn || '',
-    titleJp: data.titleJp || '',
-    contentCn: data.contentCn || '',
-    contentEn: data.contentEn || '',
-    contentJp: data.contentJp || '',
-    metadata: data.metadata || '',
-    image: data.image || '',
-    images: data.images || '',
+    type: toText(normalized.type),
+    slug: toText(normalized.slug),
+    titleCn: toText(normalized.titleCn),
+    titleEn: toText(normalized.titleEn),
+    titleJp: toText(normalized.titleJp),
+    contentCn: toText(normalized.contentCn),
+    contentEn: toText(normalized.contentEn),
+    contentJp: toText(normalized.contentJp),
+    metadata: toMetadata(normalized.metadata),
+    image: toText(normalized.image),
+    images: toText(normalized.images),
     sortOrder: Number.isFinite(data.sortOrder) ? data.sortOrder : 0,
     status: data.status || 'DRAFT',
     authorId: data.authorId || 'local-admin',
@@ -282,9 +308,14 @@ const saveDb = () => {
 let db = loadDb();
 
 const isLocalRequest = (req) => {
-  const ip = req.ip || req.connection?.remoteAddress || '';
-  const normalized = ip.startsWith('::ffff:') ? ip.replace('::ffff:', '') : ip;
-  return normalized === '127.0.0.1' || normalized === '::1' || ip === '::1';
+  const forwarded = req.headers['x-forwarded-for'];
+  const forwardedIp = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  const realIp = req.headers['x-real-ip'];
+  const raw = (forwardedIp || realIp || req.ip || req.connection?.remoteAddress || '')
+    .split(',')[0]
+    .trim();
+  const normalized = raw.startsWith('::ffff:') ? raw.replace('::ffff:', '') : raw;
+  return normalized === '127.0.0.1' || normalized === '::1';
 };
 
 app.use((req, res, next) => {
@@ -318,13 +349,16 @@ const applyContentFilters = (contents, query) => {
   }
   if (query.search) {
     const keyword = String(query.search).toLowerCase();
-    result = result.filter(
-      (item) =>
-        item.titleCn?.toLowerCase().includes(keyword) ||
-        item.titleEn?.toLowerCase().includes(keyword) ||
-        item.titleJp?.toLowerCase().includes(keyword) ||
-        item.slug?.toLowerCase().includes(keyword)
-    );
+    const toSearchable = (value) => toText(value).toLowerCase();
+    result = result.filter((item) => {
+      const haystack = [
+        toSearchable(item.titleCn),
+        toSearchable(item.titleEn),
+        toSearchable(item.titleJp),
+        toSearchable(item.slug),
+      ];
+      return haystack.some((value) => value.includes(keyword));
+    });
   }
   result.sort((a, b) => {
     const orderDiff = (a.sortOrder || 0) - (b.sortOrder || 0);
@@ -423,9 +457,14 @@ app.get('/api/public/contents/:slug', (req, res) => {
 
 // Admin content
 app.get('/api/contents', (req, res) => {
-  const items = applyContentFilters(db.contents, req.query);
-  const paginated = buildPaginated(items, req.query.page, req.query.limit);
-  res.json(success(paginated));
+  try {
+    const items = applyContentFilters(db.contents, req.query);
+    const paginated = buildPaginated(items, req.query.page, req.query.limit);
+    res.json(success(paginated));
+  } catch (err) {
+    console.error('Failed to load contents:', err);
+    res.status(500).json(error('Failed to load contents'));
+  }
 });
 
 app.get('/api/contents/stats', (_req, res) => {
@@ -448,7 +487,7 @@ app.get('/api/contents/:id', (req, res) => {
 });
 
 app.post('/api/contents', (req, res) => {
-  const data = req.body || {};
+  const data = normalizeContentInput(req.body || {});
   if (!data.type || !data.slug) {
     return res.status(400).json(error('缺少必要字段'));
   }
@@ -473,7 +512,7 @@ app.put('/api/contents/:id', (req, res) => {
     return res.status(404).json(error('内容不存在'));
   }
   const existing = db.contents[index];
-  const updates = req.body || {};
+  const updates = normalizeContentInput(req.body || {});
   const next = {
     ...existing,
     ...updates,

@@ -20,7 +20,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.season}
             onChange={(e) => onChange({ ...value, season: e.target.value })}
-            placeholder="LIFURRY 2025"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -30,7 +30,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.title}
             onChange={(e) => onChange({ ...value, title: e.target.value })}
-            placeholder="狸想城·2025接触季"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -42,7 +42,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
           type="text"
           value={value.quote}
           onChange={(e) => onChange({ ...value, quote: e.target.value })}
-          placeholder='"在被绿意吞噬的旧剧场里..."'
+          placeholder=""
           className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
       </div>
@@ -57,7 +57,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.date}
             onChange={(e) => onChange({ ...value, date: e.target.value })}
-            placeholder="2025年5月1日 - 5月4日"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -67,7 +67,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.duration}
             onChange={(e) => onChange({ ...value, duration: e.target.value })}
-            placeholder="四天三晚"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -83,7 +83,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.location}
             onChange={(e) => onChange({ ...value, location: e.target.value })}
-            placeholder="上海中庚聚龙酒店"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -93,7 +93,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
             type="text"
             value={value.address}
             onChange={(e) => onChange({ ...value, address: e.target.value })}
-            placeholder="上海市闵行区闵虹路80号"
+            placeholder=""
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
           />
         </div>
@@ -113,6 +113,7 @@ const EventInfoPanel: React.FC<EventInfoPanelProps> = ({ value, onChange, saving
       <div className="flex justify-end pt-4 border-t border-slate-100">
         <button
           onClick={onSave}
+          type="button"
           disabled={saving}
           className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"
         >

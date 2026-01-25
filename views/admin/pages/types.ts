@@ -1,20 +1,9 @@
 export interface HeroConfig {
-  locationCn: string;
-  locationEn: string;
-  locationJp: string;
-  dateCn: string;
-  dateEn: string;
-  dateJp: string;
-  titleCn: string;
-  titleEn: string;
-  titleJp: string;
-  subtitleCn: string;
-  subtitleEn: string;
-  subtitleJp: string;
   backgroundImage: string;
 }
 
 export interface StoryIntroConfig {
+  titleCn?: string;
   contentCn: string;
 }
 
@@ -26,7 +15,7 @@ export interface FooterConfig {
 }
 
 
-export type StoryBlockType = 'text' | 'poster';
+export type StoryBlockType = 'text';
 
 
 export interface StoryBlock {
@@ -34,13 +23,7 @@ export interface StoryBlock {
   type: StoryBlockType;
   
   titleCn?: string;
-  titleEn?: string;
-  titleJp?: string;
   contentCn?: string;
-  contentEn?: string;
-  contentJp?: string;
-  
-  image?: string;
   
   sortOrder: number;
 }

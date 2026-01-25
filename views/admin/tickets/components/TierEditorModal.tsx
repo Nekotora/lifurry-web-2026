@@ -159,26 +159,23 @@ const TierEditorModal: React.FC<TierEditorModalProps> = ({
                   {tierForm.benefits.map((benefit, index) => (
                     <span
                       key={index}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm border ${
-                        benefit.type === 'premium'
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm border ${benefit.type === 'premium'
                           ? 'bg-amber-50 text-amber-700 border-amber-300'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                      }`}
+                        }`}
                     >
                       <CheckCircle
-                        className={`w-4 h-4 ${
-                          benefit.type === 'premium' ? 'text-amber-600' : 'text-emerald-600'
-                        }`}
+                        className={`w-4 h-4 ${benefit.type === 'premium' ? 'text-amber-600' : 'text-emerald-600'
+                          }`}
                       />
                       {benefit.text}
                       <button
                         type="button"
                         onClick={() => onToggleBenefitType(index)}
-                        className={`ml-1 px-1.5 py-0.5 rounded text-xs ${
-                          benefit.type === 'premium'
+                        className={`ml-1 px-1.5 py-0.5 rounded text-xs ${benefit.type === 'premium'
                             ? 'bg-amber-200 text-amber-800 hover:bg-amber-300'
                             : 'bg-emerald-200 text-emerald-800 hover:bg-emerald-300'
-                        }`}
+                          }`}
                         title="点击切换权益类型"
                       >
                         {benefit.type === 'premium' ? '进阶' : '普通'}
@@ -218,6 +215,7 @@ const TierEditorModal: React.FC<TierEditorModalProps> = ({
                 取消
               </button>
               <button
+                type="button"
                 onClick={onSave}
                 disabled={saving}
                 className="px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"

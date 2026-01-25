@@ -3,16 +3,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { sendMessageToGemini } from '../services/geminiService';
-import { ChatMessage, Language } from '../types';
+import { ChatMessage } from '../types';
 
 interface AIChatProps {
-  lang: Language;
   isOpen?: boolean;
   onToggle?: (open: boolean) => void;
   hideTrigger?: boolean;
 }
 
-const AIChat: React.FC<AIChatProps> = ({ lang, isOpen: externalIsOpen, onToggle, hideTrigger }) => {
+const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideTrigger }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
 
   const isControlled = externalIsOpen !== undefined;
@@ -26,17 +25,13 @@ const AIChat: React.FC<AIChatProps> = ({ lang, isOpen: externalIsOpen, onToggle,
     }
   };
 
-  const placeholders = {
-    cn: '你好！我是云狸。想了解关于城里的居民或购票吗？',
-    en: 'Hello! I am Yun Li. Ask me anything about residents or entry!',
-    jp: 'こんにちは！雲狸です。住民や入街について何でも聞いてください。'
-  };
+  const initialMessage = '你好！我是云狸。想了解关于城里的居民或购票吗？';
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
-    setMessages([{ role: 'model', text: placeholders[lang] }]);
-  }, [lang]);
+    setMessages([{ role: 'model', text: initialMessage }]);
+  }, []);
 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -58,7 +53,7 @@ const AIChat: React.FC<AIChatProps> = ({ lang, isOpen: externalIsOpen, onToggle,
     setInput('');
     setIsLoading(true);
 
-    const responseText = await sendMessageToGemini(input, lang);
+    const responseText = await sendMessageToGemini(input, 'cn');
     setMessages(prev => [...prev, { role: 'model', text: responseText }]);
     setIsLoading(false);
   };
@@ -140,7 +135,7 @@ const AIChat: React.FC<AIChatProps> = ({ lang, isOpen: externalIsOpen, onToggle,
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder={lang === 'cn' ? '输入您的问题...' : 'Type your question...'}
+                    placeholder="输入您的问题..."
                     className="flex-1 bg-transparent border-none outline-none text-gray-700 placeholder-gray-400 font-medium"
                   />
                   <button onClick={handleSend} className="text-gray-400 hover:text-[#FDB933] transition-colors">

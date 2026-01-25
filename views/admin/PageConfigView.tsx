@@ -14,7 +14,7 @@ import StoryIntroSection from './pages/components/StoryIntroSection';
 
 const HERO_CONFIG_KEYS = ['backgroundImage'] as const;
 
-const STORY_INTRO_KEYS = ['contentCn'] as const;
+const STORY_INTRO_KEYS = ['titleCn', 'contentCn'] as const;
 
 function pickKeys<T extends Record<string, any>, K extends readonly (keyof T)[]>(
   obj: Record<string, any>,
@@ -35,26 +35,16 @@ const PageConfigView: React.FC = () => {
 
   
   const [heroConfig, setHeroConfig] = useState<HeroConfig>({
-    locationCn: '',
-    locationEn: '',
-    locationJp: '',
-    dateCn: '',
-    dateEn: '',
-    dateJp: '',
-    titleCn: '',
-    titleEn: '',
-    titleJp: '',
-    subtitleCn: '',
-    subtitleEn: '',
-    subtitleJp: '',
     backgroundImage: '/images/banner背景.png',
   });
 
   
   const [storyIntroConfig, setStoryIntroConfig] = useState<StoryIntroConfig>({
+    titleCn: '关于狸想城',
     contentCn:
       '星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。',
   });
+
 
   
   const sections = [
@@ -93,6 +83,7 @@ const PageConfigView: React.FC = () => {
           setStoryIntroConfig((prev) => ({ ...prev, ...pickKeys<StoryIntroConfig, typeof STORY_INTRO_KEYS>(parsed, STORY_INTRO_KEYS) }));
         }
       }
+
 
     } catch (error) {
       toast.error('加载配置失败');
@@ -158,12 +149,13 @@ const PageConfigView: React.FC = () => {
     }
   };
 
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">页面配置</h1>
-          <p className="text-slate-500 mt-1">配置首页 Hero 与关于狸想城模块</p>
+          <p className="text-slate-500 mt-1">配置首页基础与关于狸想城模块</p>
         </div>
         <button
           onClick={fetchConfigs}
@@ -218,6 +210,7 @@ const PageConfigView: React.FC = () => {
                   onSave={handleSaveStory}
                 />
               )}
+
 
             </motion.div>
           )}

@@ -1,15 +1,14 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Wind, ExternalLink } from 'lucide-react';
-import { Language, Resident } from '../types';
+import { Resident } from '../types';
 
 interface ResidentModalProps {
   resident: Resident | null;
-  lang: Language;
   onClose: () => void;
 }
 
-const ResidentModal: React.FC<ResidentModalProps> = ({ resident, lang, onClose }) => {
+const ResidentModal: React.FC<ResidentModalProps> = ({ resident, onClose }) => {
   return (
     <AnimatePresence>
       {resident && (
@@ -48,7 +47,7 @@ const ResidentModal: React.FC<ResidentModalProps> = ({ resident, lang, onClose }
                     ? decoded 
                     : `/${decoded}`;
                 })()} 
-                alt={resident.name[lang]} 
+                alt={resident.name}
                 className="absolute inset-0 w-full h-full object-cover"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
@@ -60,22 +59,22 @@ const ResidentModal: React.FC<ResidentModalProps> = ({ resident, lang, onClose }
             <div className="w-full md:w-1/2 p-10 md:p-20 flex flex-col justify-center">
                 <div className="flex items-center gap-6 text-orange-500 mb-10">
                    <Wind className="w-10 h-10 animate-pulse" />
-                   <span className="font-mono text-[10px] uppercase tracking-[0.8em] font-black">{resident.category[lang]}</span>
+                   <span className="font-mono text-[10px] uppercase tracking-[0.8em] font-black">{resident.category}</span>
                 </div>
-                <h3 className="text-5xl md:text-[clamp(3rem,6vw,6rem)] font-heading font-black uppercase mb-6 text-emerald-950 leading-[0.85] tracking-tighter italic">{resident.name[lang]}</h3>
-                <p className="text-lg md:text-2xl text-orange-500 font-black tracking-[0.3em] uppercase mb-12">{resident.role[lang]}</p>
+                <h3 className="text-5xl md:text-[clamp(3rem,6vw,6rem)] font-heading font-black uppercase mb-6 text-emerald-950 leading-[0.85] tracking-tighter italic">{resident.name}</h3>
+                <p className="text-lg md:text-2xl text-orange-500 font-black tracking-[0.3em] uppercase mb-12">{resident.role}</p>
                 <p className="text-emerald-950/70 leading-relaxed text-lg md:text-xl font-light mb-16 border-l-[6px] border-orange-200 pl-10 italic font-zh">
-                  {resident.description[lang]}
+                  {resident.description}
                 </p>
-                
+
                 {resident.bilibili && (
-                  <a 
-                    href={resident.bilibili} 
-                    target="_blank" 
+                  <a
+                    href={resident.bilibili}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="group flex items-center justify-between bg-emerald-900 text-white px-12 py-6 rounded-full font-black tracking-[0.3em] uppercase transition-all duration-700 hover:bg-orange-500 w-fit shadow-lg"
                   >
-                    <span className="text-xs font-heading">{lang === 'cn' ? '回应召唤' : lang === 'jp' ? '呼びかけに応える' : 'RESPOND'}</span>
+                    <span className="text-xs font-heading">回应召唤</span>
                     <ExternalLink className="ml-8 w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                   </a>
                 )}

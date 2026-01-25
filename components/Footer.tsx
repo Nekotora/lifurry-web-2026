@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Translations } from '../i18n';
-import { Language } from '../types';
 import { publicApi } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 
 interface FooterProps {
   t: Translations;
-  lang: Language;
 }
 
 interface FooterConfig {
@@ -16,7 +14,7 @@ interface FooterConfig {
   thanksList?: string[];
 }
 
-const Footer: React.FC<FooterProps> = ({ t, lang }) => {
+const Footer: React.FC<FooterProps> = ({ t }) => {
   const [footerConfig, setFooterConfig] = useState<FooterConfig | null>(null);
 
   useEffect(() => {
@@ -26,11 +24,11 @@ const Footer: React.FC<FooterProps> = ({ t, lang }) => {
         if (response.success && response.data?.metadata) {
           setFooterConfig(safeParseJsonObject(response.data.metadata));
         } else {
-          
-          
+
+
         }
       } catch (error) {
-        
+
         if (import.meta.env.DEV) {
           console.warn('加载页脚配置失败（将使用默认值）:', error);
         }
@@ -40,9 +38,7 @@ const Footer: React.FC<FooterProps> = ({ t, lang }) => {
     loadFooterConfig();
   }, []);
 
-  const author = footerConfig 
-    ? (lang === 'cn' ? footerConfig.authorCn : lang === 'jp' ? footerConfig.authorJp : footerConfig.authorEn) || t.footer.author
-    : t.footer.author;
+  const author = footerConfig?.authorCn || t.footer.author;
 
   const thanksList = footerConfig?.thanksList || t.footer.thanksList;
 
@@ -64,6 +60,19 @@ const Footer: React.FC<FooterProps> = ({ t, lang }) => {
       )}
 
       <p className="text-emerald-400/20 font-mono text-[10px] italic tracking-[0.2em]">{author}</p>
+
+      {t.footer.icpNumber && (
+        <div className="mt-6 pt-4 border-t border-emerald-900/20">
+          <a
+            href={t.footer.icpLink || 'https://beian.miit.gov.cn/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-400/30 hover:text-emerald-400/60 transition-colors font-mono text-[10px] tracking-wider"
+          >
+            {t.footer.icpNumber}
+          </a>
+        </div>
+      )}
     </footer>
   );
 };

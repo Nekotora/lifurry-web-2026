@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Language, Resident } from '../types';
+import { Resident } from '../types';
 
 interface CarouselInnerProps {
     guests: Resident[];
-    lang: Language;
 }
 
-const CarouselInner: React.FC<CarouselInnerProps> = ({ guests, lang }) => {
+const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
     // Infinite index to prevent flyback
     const [activeIndex, setActiveIndex] = useState(0);
     const [isMobile, setIsMobile] = useState(() => {
@@ -51,17 +50,13 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests, lang }) => {
         return items;
     };
 
-    const getLangValue = (value: Record<string, string>) => {
-        return value?.[lang] || value?.cn || value?.en || value?.jp || '';
-    };
-
     return (
         <div className="relative w-full h-[650px] flex items-center overflow-visible"> {/* overflow-visible for smooth card transitions */}
             <AnimatePresence initial={false}>
                 {getVisibleItems().map((item) => {
-                    const nameText = getLangValue(item.name);
-                    const categoryText = getLangValue(item.category);
-                    const roleText = getLangValue(item.role);
+                    const nameText = item.name;
+                    const categoryText = item.category;
+                    const roleText = item.role;
                     let style: any = {};
                     let zIndex = 0;
                     let width = isMobile ? '160px' : '250px';

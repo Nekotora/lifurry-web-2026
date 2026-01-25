@@ -5,9 +5,9 @@
 import React, { useState } from 'react';
 import AdminLayout from './AdminLayout';
 import NewsManageView from './NewsManageView';
-import GuestManageView from './GuestManageView';
 import HomeTicketView from './HomeTicketView';
-import PageConfigView from './PageConfigView';
+import HomeManageView from './HomeManageView';
+import StoryPageView from './StoryPageView';
 import ToastProvider from '../../components/admin/ToastProvider';
 
 interface AdminViewProps {
@@ -22,7 +22,7 @@ interface AdminViewProps {
 }
 
 const AdminView: React.FC<AdminViewProps> = ({ user, onLogout, onExit }) => {
-  const [currentView, setCurrentView] = useState('pages');
+  const [currentView, setCurrentView] = useState('home');
 
   const handleLogout = () => {
     onLogout();
@@ -32,16 +32,16 @@ const AdminView: React.FC<AdminViewProps> = ({ user, onLogout, onExit }) => {
   
   const renderView = () => {
     switch (currentView) {
+      case 'home':
+        return <HomeManageView />;
+      case 'story':
+        return <StoryPageView />;
       case 'news':
         return <NewsManageView />;
-      case 'guests':
-        return <GuestManageView />;
       case 'tickets':
         return <HomeTicketView />;
-      case 'pages':
-        return <PageConfigView />;
       default:
-        return <PageConfigView />;
+        return <HomeManageView />;
     }
   };
 

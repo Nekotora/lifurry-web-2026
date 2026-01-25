@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
-import { Language, Resident, ViewState, NewsItem } from '../types';
+import { Resident, ViewState, NewsItem } from '../types';
 import { Translations } from '../i18n';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
@@ -13,7 +13,6 @@ const SECTION_COUNT = 5;
 
 interface HomeViewProps {
   t: Translations;
-  lang: Language;
   setView: (v: ViewState) => void;
   setSelectedResident: (r: Resident) => void;
   setShowAuth?: (show: boolean) => void;
@@ -24,13 +23,9 @@ function contentToResident(content: Content): Resident {
   const metadata = safeParseJsonObject(content.metadata);
   return {
     id: content.id,
-    name: {
-      cn: content.titleCn,
-      en: content.titleEn || content.titleCn,
-      jp: content.titleJp || content.titleCn,
-    },
-    role: metadata.role || { cn: '', en: '', jp: '' },
-    category: metadata.category || { cn: '特邀嘉宾', en: 'Special Guest', jp: '特別ゲスト' },
+    name: content.titleCn,
+    role: typeof metadata.role === 'object' ? metadata.role.cn || '' : metadata.role || '',
+    category: typeof metadata.category === 'object' ? metadata.category.cn || '特邀嘉宾' : metadata.category || '特邀嘉宾',
     image: (() => {
       if (!content.image) {
         return 'https://images.unsplash.com/photo-1542353436-312f0e1f67ff?w=800&q=80';
@@ -49,11 +44,7 @@ function contentToResident(content: Content): Resident {
         ? decoded
         : `/${decoded}`;
     })(),
-    description: {
-      cn: content.contentCn || '',
-      en: content.contentEn || '',
-      jp: content.contentJp || '',
-    },
+    description: content.contentCn || '',
     bilibili: metadata.bilibili,
     weibo: metadata.weibo,
     twitter: metadata.twitter,
@@ -72,30 +63,25 @@ function contentToNews(content: Content): NewsItem {
   };
 }
 
+function parseNewsDate(value: string): number {
+  if (!value) return 0;
+  const normalized = value.replace(/\./g, '-').replace(/\//g, '-');
+  const parts = normalized.split('-').map((part) => part.padStart(2, '0'));
+  if (parts.length >= 3) {
+    const parsed = Date.parse(`${parts[0]}-${parts[1]}-${parts[2]}`);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  const fallback = Date.parse(value);
+  return Number.isNaN(fallback) ? 0 : fallback;
+}
+
 interface HeroConfig {
-  locationCn?: string;
-  locationEn?: string;
-  locationJp?: string;
-  dateCn?: string;
-  dateEn?: string;
-  dateJp?: string;
-  titleCn?: string;
-  titleEn?: string;
-  titleJp?: string;
-  subtitleCn?: string;
-  subtitleEn?: string;
-  subtitleJp?: string;
   backgroundImage?: string;
 }
 
 interface StoryConfig {
   titleCn?: string;
-  titleEn?: string;
-  titleJp?: string;
   contentCn?: string;
-  contentEn?: string;
-  contentJp?: string;
-  image?: string;
 }
 
 interface TicketTier {
@@ -107,123 +93,13 @@ interface TicketTier {
   benefits: string[];
 }
 
-const DEFAULT_GUESTS: Resident[] = [
-  {
-    id: 'guest-placeholder-1',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-main.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-  {
-    id: 'guest-placeholder-2',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-guotang.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-  {
-    id: 'guest-placeholder-3',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-yanwu.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-  {
-    id: 'guest-placeholder-4',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-yintan.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-  {
-    id: 'guest-placeholder-5',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-main.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-  {
-    id: 'guest-placeholder-6',
-    name: { cn: '一个名字', en: '一个名字', jp: '一个名字' },
-    role: { cn: '头衔', en: '头衔', jp: '头衔' },
-    category: { cn: '特邀嘉宾', en: '特邀嘉宾', jp: '特邀嘉宾' },
-    image: '/resource/lifurry-guotang.jpg',
-    description: { cn: '', en: '', jp: '' },
-  },
-];
 
-const DEFAULT_TICKETS: TicketTier[] = [
-  {
-    name: '普票',
-    price: '298',
-    desc: '基础入场与全套周边物料包',
-    benefits: [],
-  },
-  {
-    name: '赞助',
-    price: '688',
-    desc: '包含普票所有权益及进阶专属装备',
-    benefits: [],
-  },
-  {
-    name: '顶赞',
-    price: '998',
-    desc: '包含普票所有权益及进阶专属装备',
-    benefits: [],
-  },
-];
-
-const DEFAULT_NEWS: NewsItem[] = [
-  {
-    id: 'news-placeholder-1',
-    category: '公告',
-    date: '2026/01/12',
-    title: '特别礼遇标题标题你好',
-    excerpt: '一些描述...',
-    image: '/images/sucai5/暂用图.png',
-  },
-  {
-    id: 'news-placeholder-2',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
-  },
-  {
-    id: 'news-placeholder-3',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
-  },
-  {
-    id: 'news-placeholder-4',
-    category: '公告',
-    date: '2026/01/12',
-    title: '标题标题标题标题标题标题',
-    excerpt: '正文缩略版正文缩略版正文缩略版正文缩略版...',
-    image: '/images/sucai5/暂用图.png',
-  },
-];
-
-const DEFAULT_STORY_TEXT =
-  '星空，一切愿望的起始之地，亦是我们的诞生之地。每当夜空中划过一颗流星，都将有 数不清的新生命在理想的幻境中诞生。这些愿望建造起层层高楼，构筑起你我的血肉。';
-
-const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedResident, setShowAuth, onOpenChat }) => {
+const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, setShowAuth, onOpenChat }) => {
   const [guests, setGuests] = useState<Resident[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [tickets, setTickets] = useState<TicketTier[]>([]);
   const [heroConfig, setHeroConfig] = useState<HeroConfig | null>(null);
   const [storyConfig, setStoryConfig] = useState<StoryConfig | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hoveredPass, setHoveredPass] = useState<number | null>(null);
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
@@ -245,9 +121,11 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
           setGuests(loadedGuests);
         }
 
-        const newsResponse = await publicApi.getNews(10);
+        const newsResponse = await publicApi.getNews(20);
         if (newsResponse.success) {
-          setNews((newsResponse.data || []).map(contentToNews));
+          const loadedNews = (newsResponse.data || []).map(contentToNews);
+          loadedNews.sort((a, b) => parseNewsDate(b.date) - parseNewsDate(a.date));
+          setNews(loadedNews);
         }
 
         const ticketsResponse = await publicApi.getTickets();
@@ -300,31 +178,35 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
         }
       } catch (error) {
         if (import.meta.env.DEV) {
-          console.warn('加载数据失败，使用本地数据:', error);
+          console.warn('加载数据失败:', error);
         }
         setLoadError(error instanceof Error ? error.message : '加载数据失败');
-      } finally {
-        setDataLoaded(true);
       }
     };
 
     loadData();
   }, []);
 
-  const displayGuests = guests.length > 0 ? guests : DEFAULT_GUESTS;
-  const displayTickets = tickets.length > 0 ? tickets : DEFAULT_TICKETS;
-  const displayNews = news.length > 0 ? news : DEFAULT_NEWS;
+  const displayGuests = guests;
+  const displayTickets = tickets;
+  const displayNews = news;
+  const homeNews = displayNews.slice(0, 4);
+  const activeHomeNews = homeNews[activeNewsIndex];
   const getStoryText = () => {
-    if (!storyConfig) return DEFAULT_STORY_TEXT;
-    const langKey = lang === 'en' ? 'contentEn' : lang === 'jp' ? 'contentJp' : 'contentCn';
-    return (storyConfig as any)[langKey] || storyConfig.contentCn || DEFAULT_STORY_TEXT;
+    if (!storyConfig) return '';
+    return storyConfig.contentCn || '';
   };
+  const storyText = getStoryText();
+  const hasStoryText = !!storyText?.trim();
+  const hasGuests = displayGuests.length > 0;
+  const hasTickets = displayTickets.length > 0;
+  const hasHomeNews = homeNews.length > 0;
 
   useEffect(() => {
-    if (activeNewsIndex >= displayNews.length) {
+    if (activeNewsIndex >= homeNews.length) {
       setActiveNewsIndex(0);
     }
-  }, [activeNewsIndex, displayNews.length]);
+  }, [activeNewsIndex, homeNews.length]);
 
   return (
     <>
@@ -538,7 +420,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 </div>
 
                 <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
-                  {getStoryText()}
+                  {hasStoryText ? storyText : '请在后台「主页模块」中配置关于狸想城文案'}
                 </p>
 
                 {/* Button - using image */}
@@ -741,9 +623,14 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                     Carousel Guests list
                  */}
                   {(() => {
-                    return <CarouselInner guests={displayGuests} lang={lang} />;
+                    return <CarouselInner guests={displayGuests} />;
                   })()}
                 </div>
+                {!hasGuests && (
+                  <div className="absolute inset-0 flex items-center justify-center text-lifurry-black/50 text-xs md:text-sm tracking-[0.3em] uppercase">
+                    请在后台「主页模块」添加嘉宾
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -800,82 +687,88 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
             {/* Center Cards - Vertical column on Mobile, fits screen */}
             {/* Center Cards - Vertical column on Mobile, fits screen */}
             <div className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto">
-              {displayTickets.map((item, index) => {
-                const isSelected = hoveredPass === index;
-                return (
-                  <div
-                    key={index}
-                    className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center"
-                    onMouseEnter={() => setHoveredPass(index)}
-                    onMouseLeave={() => setHoveredPass(null)}
-                    onClick={() => setView('tickets')}
-                    style={{ width: 'auto' }}
-                  >
-                    {/* Card Visual Container */}
+              {hasTickets ? (
+                displayTickets.map((item, index) => {
+                  const isSelected = hoveredPass === index;
+                  return (
                     <div
-                      className={`
+                      key={index}
+                      className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center"
+                      onMouseEnter={() => setHoveredPass(index)}
+                      onMouseLeave={() => setHoveredPass(null)}
+                      onClick={() => setView('tickets')}
+                      style={{ width: 'auto' }}
+                    >
+                      {/* Card Visual Container */}
+                      <div
+                        className={`
                         relative transition-all duration-300
                         w-[280px] max-w-[80vw] md:w-[350px] md:max-w-none
                         ${isSelected ? 'scale-105 z-10' : 'scale-100 opacity-90'}
                       `}
-                    >
-                      {/* Layer 0: Background Card Image */}
-                      <img
-                        src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
-                        alt="Card Background"
-                        className="w-full h-auto object-contain drop-shadow-2xl"
-                      />
+                      >
+                        {/* Layer 0: Background Card Image */}
+                        <img
+                          src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
+                          alt="Card Background"
+                          className="w-full h-auto object-contain drop-shadow-2xl"
+                        />
 
-                      {/* Layer 1: Dynamic Content Overlay */}
-                      <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
-                        {/* Image Container - Masked */}
-                        <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
-                          <img
-                            src="/images/sucai4/卡片内图片1.png"
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
+                        {/* Layer 1: Dynamic Content Overlay */}
+                        <div className="absolute inset-0 flex flex-col pt-[5%] px-[5%] pb-[12%]">
+                          {/* Image Container - Masked */}
+                          <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
+                            <img
+                              src="/images/sucai4/卡片内图片1.png"
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
 
-                        {/* Content Section */}
-                        <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
-                          <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
-                            <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.name}</h3>
+                          {/* Content Section */}
+                          <div className="mt-2 md:mt-4 flex flex-col gap-1 px-2">
+                            <div className="flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start w-full">
+                              <h3 className="text-xl md:text-2xl font-black text-lifurry-black">{item.name}</h3>
 
-                            {/* Mobile Price: Inline */}
-                            <div className="flex md:hidden items-baseline gap-1">
-                              <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                              <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                              {/* Mobile Price: Inline */}
+                              <div className="flex md:hidden items-baseline gap-1">
+                                <span className={`text-sm font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                                <span className={`text-xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
+                                  {item.price}
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
+
+                            {/* Desktop Price: Below */}
+                            <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
+                              <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
+                              <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
                                 {item.price}
                               </span>
                             </div>
                           </div>
-
-                          <p className="text-[10px] md:text-xs text-gray-400 font-medium leading-relaxed truncate text-left">{item.desc}</p>
-
-                          {/* Desktop Price: Below */}
-                          <div className="hidden md:flex mt-1 md:mt-2 items-baseline gap-1">
-                            <span className={`text-base md:text-lg font-bold ${isSelected ? 'text-lifurry-orange' : 'text-gray-400'}`}>¥</span>
-                            <span className={`text-2xl md:text-3xl font-black ${isSelected ? 'text-lifurry-orange' : 'text-gray-500'}`}>
-                              {item.price}
-                            </span>
-                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Footer Dot - Centered below the card */}
-                    <img
-                      src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
-                      alt="status"
-                      className={`
+                      {/* Footer Dot - Centered below the card */}
+                      <img
+                        src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
+                        alt="status"
+                        className={`
                        object-contain transition-all duration-300 hidden md:block
                        ${isSelected ? 'h-4 md:h-6' : 'h-2 md:h-3 md:h-4'}
                     `}
-                    />
-                  </div>
-                );
-              })}
+                      />
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-lifurry-black/50 text-xs md:text-sm tracking-[0.3em] uppercase">
+                  请在后台「主页模块」配置主页票务
+                </div>
+              )}
             </div>
 
             {/* Decorations */}
@@ -915,7 +808,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
         {/* Recent News Section - Full Screen Page 5 - Below Entry Pass */}
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex flex-col justify-center flex-shrink-0">
-          <div className="relative w-full h-full max-w-[1600px] mx-auto px-6 md:px-12 pt-24 md:pt-20 pb-4 md:pb-12 flex flex-col">
+          <div className="relative w-full h-full max-w-[1600px] mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-4 md:pb-12 flex flex-col">
             {/* Header Row - Responsive - Centered on Mobile */}
             <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
               {/* Title Group - Centered, hide extras on mobile */}
@@ -927,7 +820,10 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
               {/* Read All Button - Below Title on Mobile */}
               <div className="md:ml-auto static mt-2 md:mt-0">
-                <button className="hover:scale-105 transition-transform">
+                <button
+                  className="hover:scale-105 transition-transform"
+                  onClick={() => setView('news')}
+                >
                   <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
                 </button>
               </div>
@@ -958,17 +854,25 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                 <div className="relative md:absolute md:left-[32%] top-0 md:top-1/2 md:-translate-y-[45%] z-10 flex flex-col w-full md:w-[601px] h-auto md:h-[641px] md:-mt-[34px] md:-mb-[34px] md:-ml-[93px] md:-mr-[93px] px-0 items-center md:items-start">
 
                   {/* Date Header - Hidden on Mobile */}
-                  <div className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0">
-                    &gt; {displayNews[activeNewsIndex]?.date || '2026/01/12'}
-                  </div>
+                  {hasHomeNews && (
+                    <div className="hidden md:block text-lifurry-orange font-bold text-lg mb-1 md:mb-2 mr-0 md:mr-2 h-8 w-full text-left md:text-right px-4 md:px-0">
+                      &gt; {activeHomeNews?.date || ''}
+                    </div>
+                  )}
 
                   {/* Photo - Responsive sizing */}
                   <div className="w-full md:w-[562px] aspect-video md:h-[336px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-4 md:mb-6 group cursor-pointer pt-0 pb-0 mt-[2px] ml-0 md:ml-[-11px]">
-                    <img
-                      src={displayNews[activeNewsIndex]?.image || '/images/sucai5/暂用图.png'}
-                      alt="News Featured"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
-                    />
+                    {hasHomeNews ? (
+                      <img
+                        src={activeHomeNews?.image || '/images/sucai5/暂用图.png'}
+                        alt="News Featured"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-lifurry-black/40 text-xs md:text-sm tracking-[0.3em] uppercase">
+                        请在后台「城中快报」发布新闻
+                      </div>
+                    )}
                   </div>
 
                   {/* Controls & Title Area - "Embedded" - HIDDEN on Mobile per user request */}
@@ -986,13 +890,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                           <div
                             className="absolute left-0 top-0 w-1/2 h-full"
                             onClick={() =>
-                              setActiveNewsIndex((prev) => (prev - 1 + Math.max(1, displayNews.length)) % Math.max(1, displayNews.length))
+                              setActiveNewsIndex((prev) => (prev - 1 + Math.max(1, homeNews.length)) % Math.max(1, homeNews.length))
                             }
                             title="Previous"
                           ></div>
                           <div
                             className="absolute right-0 top-0 w-1/2 h-full"
-                            onClick={() => setActiveNewsIndex((prev) => (prev + 1) % Math.max(1, displayNews.length))}
+                            onClick={() => setActiveNewsIndex((prev) => (prev + 1) % Math.max(1, homeNews.length))}
                             title="Next"
                           ></div>
                         </div>
@@ -1000,12 +904,12 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
                         <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
                           {/* Title - Responsive width/height removal */}
                           <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
-                            {displayNews[activeNewsIndex]?.title || '特别礼遇标题标题你好'}
+                            {activeHomeNews?.title || '暂无可展示的新闻标题'}
                           </h3>
 
                           {/* Description */}
                           <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
-                            {displayNews[activeNewsIndex]?.excerpt || '一些描述...'}
+                            {activeHomeNews?.excerpt || '请在后台「城中快报」添加新闻正文'}
                           </p>
                         </div>
                       </div>
@@ -1016,35 +920,40 @@ const HomeView: React.FC<HomeViewProps> = ({ t, lang, setView, setSelectedReside
 
               {/* Right Column - News List (Responsive Width) */}
               <div className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
-                {displayNews.slice(0, 4).map((item, idx) => {
-                  const newsItem = item;
+                {hasHomeNews ? (
+                  homeNews.map((item, idx) => {
+                    const newsItem = item;
 
-                  return (
-                    <div
-                      key={idx}
-                      className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
-                      onClick={() => setActiveNewsIndex(idx)}
-                    >
-                      <img
-                        src="/images/sucai5/快报条条背景.png"
-                        alt="Background"
-                        className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
-                      />
-                      <div className="relative z-10 pl-6 pr-4 md:px-8 py-3 md:py-5 flex flex-col justify-center h-full">
-                        <h4 className="font-bold text-sm md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-full">
-                          {newsItem.title}
-                        </h4>
-                        <p className="text-[11px] md:text-xs text-gray-400 mt-0.5 md:mt-1 truncate w-full">
-                          {newsItem.excerpt}
-                        </p>
+                    return (
+                      <div
+                        key={idx}
+                        className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
+                        onClick={() => setActiveNewsIndex(idx)}
+                      >
+                        <img
+                          src="/images/sucai5/快报条条背景.png"
+                          alt="Background"
+                          className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
+                        />
+                        <div className="relative z-10 pl-6 pr-4 md:px-8 py-3 md:py-5 flex flex-col justify-center h-full">
+                          <h4 className="font-bold text-sm md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-full">
+                            {newsItem.title}
+                          </h4>
+                          <p className="text-[11px] md:text-xs text-gray-400 mt-0.5 md:mt-1 truncate w-full">
+                            {newsItem.excerpt}
+                          </p>
+                        </div>
+                        {idx === activeNewsIndex && (
+                          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
+                        )}
                       </div>
-                      {/* Orange Bar Helper (Active State Visualization) - Optional depending on design */}
-                      {idx === activeNewsIndex && (
-                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                ) : (
+                  <div className="relative w-full h-[80px] md:h-[100px] flex items-center justify-center text-lifurry-black/40 text-xs md:text-sm tracking-[0.3em] uppercase">
+                    暂无新闻
+                  </div>
+                )}
               </div>
             </div>
 

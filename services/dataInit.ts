@@ -36,14 +36,14 @@ const DEFAULT_TICKETS = [
 
 
 const DEFAULT_EVENT_INFO = {
-  season: 'LIFURRY 2025',
-  title: '狸想城·2025接触季',
-  quote: '"在被绿意吞噬的旧剧场里，一起走向那次遇见"',
-  date: '2025年5月1日 - 5月4日',
-  duration: '四天三晚',
-  location: '上海中庚聚龙酒店',
-  address: '上海市闵行区闵虹路80号',
-  image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80'
+  season: '',
+  title: '',
+  quote: '',
+  date: '',
+  duration: '',
+  location: '',
+  address: '',
+  image: ''
 };
 
 

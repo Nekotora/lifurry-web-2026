@@ -11,10 +11,10 @@ import { HomeView, StoryView, NewsView, TicketView, ProfileView } from './views'
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
 import { authApi, User } from './services/api';
-import { buildExternalAuthUrl, canAccessLocalAdmin, getAuthMode, isAuthEnabled } from './utils/localAccess';
+import { buildExternalAuthUrl, getAuthMode, isAuthEnabled } from './utils/localAccess';
 
 const App: React.FC = () => {
-  const [lang, setLang] = useState<Language>('cn');
+  const lang: Language = 'cn';
   const [view, setView] = useState<ViewState>('home');
   const [showAuth, setShowAuth] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -23,10 +23,12 @@ const App: React.FC = () => {
   const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatLoginPromptOpen, setChatLoginPromptOpen] = useState(false);
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
 
   const t = translations[lang];
+  const loginPromptText = '请先登录后再使用客服功能';
 
   useEffect(() => {
     if (!authEnabled) {
@@ -49,9 +51,30 @@ const App: React.FC = () => {
     checkAuth();
   }, [authEnabled, authMode]);
 
+  useEffect(() => {
+    const overflow = view === 'home' ? 'hidden' : 'auto';
+    const height = view === 'home' ? '100%' : 'auto';
+    document.documentElement.style.overflow = overflow;
+    document.body.style.overflow = overflow;
+    document.body.style.height = height;
+    const root = document.getElementById('root');
+    if (root) {
+      (root.style as CSSStyleDeclaration).overflow = overflow;
+      (root.style as CSSStyleDeclaration).height = height;
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.style.height = '';
+      if (root) {
+        (root.style as CSSStyleDeclaration).overflow = '';
+        (root.style as CSSStyleDeclaration).height = '';
+      }
+    };
+  }, [view]);
+
   const isLoggedIn = authEnabled && !!user;
   const isAdmin = authEnabled && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
-  const canOpenAdmin = canAccessLocalAdmin();
   const adminUrl = (import.meta as any).env?.VITE_ADMIN_URL || 'http://localhost:7001';
 
   const handleLogin = async (identifier: string, password: string) => {
@@ -103,6 +126,18 @@ const App: React.FC = () => {
       setView('profile');
     }
   };
+  const handleOpenChat = () => {
+    if (authEnabled && !isLoggedIn) {
+      setChatLoginPromptOpen(true);
+      return;
+    }
+    setChatOpen(true);
+  };
+
+  const handleChatLogin = () => {
+    setChatLoginPromptOpen(false);
+    setShowAuth(true);
+  };
   const profileUser = authEnabled && user
     ? { name: user.name, race: user.race || 'Human', bio: user.bio || '' }
     : localProfile;
@@ -115,7 +150,7 @@ const App: React.FC = () => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && view !== 'home') {
     return (
       <div className="h-screen flex items-center justify-center bg-[#fdfdf9]">
         <div className="text-center">
@@ -132,8 +167,6 @@ const App: React.FC = () => {
 
       <Navbar
         t={t}
-        lang={lang}
-        setLang={setLang}
         view={view}
         setView={setView}
         isLoggedIn={isLoggedIn}
@@ -142,7 +175,7 @@ const App: React.FC = () => {
         setMobileMenuOpen={setMobileMenuOpen}
         isAdmin={isAdmin}
         authEnabled={authEnabled}
-        showAdminEntry={canOpenAdmin}
+        showAdminEntry={false}
         onAdminClick={() => window.open(adminUrl, '_blank', 'noopener,noreferrer')}
         onLogout={handleLogout}
         userName={user?.name}
@@ -169,9 +202,9 @@ const App: React.FC = () => {
             {(() => {
               switch (view) {
                 case 'home':
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
+                  return <HomeView t={t} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={handleOpenChat} />;
                 case 'story':
-                  return <StoryView t={t} lang={lang} />;
+                  return <StoryView t={t} />;
                 case 'news':
                   return <NewsView t={t} />;
                 case 'profile':
@@ -179,7 +212,7 @@ const App: React.FC = () => {
                     ? (
                       <div className="h-screen flex items-center justify-center flex-col gap-6">
                         <p className="text-emerald-900/50 font-zh">
-                          {lang === 'cn' ? '请先登录查看居民档案' : lang === 'jp' ? 'ログインして住民ファイルを確認してください' : 'Please login to view resident files'}
+                          {loginPromptText}
                         </p>
                         <button
                           onClick={() => setShowAuth(true)}
@@ -198,17 +231,50 @@ const App: React.FC = () => {
                 case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
                 default:
-                  return <HomeView t={t} lang={lang} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={() => setChatOpen(true)} />;
+                  return <HomeView t={t} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={handleOpenChat} />;
               }
             })()}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {view !== 'home' && <Footer t={t} lang={lang} />}
+      {view !== 'home' && <Footer t={t} />}
+
+      <AnimatePresence>
+        {chatLoginPromptOpen && (
+          <motion.div
+            className="fixed inset-0 z-[210] flex items-center justify-center p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setChatLoginPromptOpen(false)}
+            />
+            <motion.div
+              className="relative w-full max-w-md bg-[#fdfdf9] rounded-2xl p-8 md:p-10 shadow-2xl flex flex-col items-center gap-6 text-center"
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <p className="text-emerald-900/50 font-zh">{loginPromptText}</p>
+              <button
+                onClick={handleChatLogin}
+                className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
+              >
+                {t.nav.login}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AIChat
-        lang={lang}
         isOpen={chatOpen}
         onToggle={setChatOpen}
         hideTrigger={view === 'home'}
@@ -219,7 +285,6 @@ const App: React.FC = () => {
           isOpen={showAuth}
           onClose={() => setShowAuth(false)}
           t={t}
-          lang={lang}
           onLogin={handleLogin}
           onRegister={handleRegister}
           authMode={authMode === 'external' ? 'external' : 'internal'}
@@ -228,7 +293,6 @@ const App: React.FC = () => {
 
       <ResidentModal
         resident={selectedResident}
-        lang={lang}
         onClose={() => setSelectedResident(null)}
       />
     </div>
