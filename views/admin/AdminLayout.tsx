@@ -5,9 +5,9 @@ import {
   Menu,
   X,
   Newspaper,
-  UserCircle,
   Ticket,
   Home,
+  BookOpen,
   ExternalLink,
 } from 'lucide-react';
 
@@ -37,12 +37,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const menuGroups = [
     {
-      title: '首页配置',
+      title: '页面模块',
       items: [
-        { id: 'pages', label: 'Hero/关于狸想城', icon: Home },
-        { id: 'guests', label: '嘉宾模块', icon: UserCircle },
-        { id: 'tickets', label: '入城通行证模块', icon: Ticket },
-        { id: 'news', label: '近期动态模块', icon: Newspaper },
+        { id: 'home', label: '主页模块', icon: Home },
+        { id: 'story', label: '世界观模块', icon: BookOpen },
+        { id: 'news', label: '城中快报模块', icon: Newspaper },
+        { id: 'tickets', label: '票务大厅模块', icon: Ticket },
       ],
     },
   ];

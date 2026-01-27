@@ -31,6 +31,7 @@ const HeroConfigSection: React.FC<HeroConfigSectionProps> = ({ value, onChange, 
 
       <div className="flex justify-end pt-4 border-t border-slate-100">
         <button
+          type="button"
           onClick={onSave}
           disabled={saving}
           className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"

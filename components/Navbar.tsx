@@ -1,14 +1,11 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { User, Menu, X, Settings, LogOut, ChevronDown } from "lucide-react";
-import { Language, ViewState } from "../types";
-import { Translations } from "../i18n";
-import LanguageToggle from "./LanguageToggle";
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { User, Menu, X, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { ViewState } from '../types';
+import { Translations } from '../i18n';
 
 interface NavbarProps {
   t: Translations;
-  lang: Language;
-  setLang: (lang: Language) => void;
   view: ViewState;
   setView: (view: ViewState) => void;
   isLoggedIn: boolean;
@@ -26,8 +23,6 @@ interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({
   t,
-  lang,
-  setLang,
   view,
   setView,
   isLoggedIn,
@@ -224,7 +219,7 @@ const Navbar: React.FC<NavbarProps> = ({
                           个人中心
                         </motion.button>
 
-                        {isAdmin && (
+                        {isAdmin && showAdminEntry && (
                           <motion.button
                             onClick={() => {
                               onAdminClick?.();

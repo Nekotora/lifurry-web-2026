@@ -7,7 +7,7 @@ module.exports = {
     theme: {
         screens: {
             'sm': '640px',
-            'md': '1350px',
+            'md': '1200px',
             'lg': '1440px',
             'xl': '1536px',
         },

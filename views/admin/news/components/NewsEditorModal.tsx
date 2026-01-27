@@ -103,7 +103,7 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">中文标题 *</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">标题 *</label>
                 <input
                   type="text"
                   value={formData.titleCn}
@@ -114,7 +114,7 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">新闻内容（中文）</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">新闻内容</label>
                 <textarea
                   value={formData.contentCn}
                   onChange={(e) => onFormChange({ ...formData, contentCn: e.target.value })}
@@ -133,6 +133,7 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
                 取消
               </button>
               <button
+                type="button"
                 onClick={onSave}
                 disabled={saving}
                 className="px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"

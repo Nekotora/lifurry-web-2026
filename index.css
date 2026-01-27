@@ -29,6 +29,14 @@ html {
   height: 100%;
   overscroll-behavior: none;
   /* Prevent bounce */
+  background-color: #fdfdf9;
+  /* Disable system DPI scaling to ensure consistent rendering */
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Prevent pinch zoom on touch devices */
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -40,12 +48,14 @@ body {
   /* Prevent document scroll */
   overscroll-behavior: none;
   /* Prevent bounce */
+  background-color: #fdfdf9;
 }
 
 /* Root element should fill viewport exactly */
 #root {
   height: 100%;
   overflow: hidden;
+  background-color: #fdfdf9;
 }
 
 /* Prevent layout flash during initial render */

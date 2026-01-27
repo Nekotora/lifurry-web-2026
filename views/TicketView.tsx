@@ -125,6 +125,10 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
     );
   }
 
+  const hasEventInfo = Object.values(eventInfo).some(
+    (value) => typeof value === 'string' && value.trim() !== ''
+  );
+
   return (
     <div className="max-w-7xl mx-auto px-6 pt-32 pb-32">
        {loadError && (
@@ -132,53 +136,55 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
            {loadError}
          </div>
        )}
-       <motion.div 
-         initial={{ opacity: 0, y: 20 }}
-         animate={{ opacity: 1, y: 0 }}
-         className="bg-white/80 backdrop-blur-xl rounded-[3rem] p-8 md:p-12 shadow-2xl border border-emerald-50 mb-24 flex flex-col md:flex-row gap-12 items-center relative overflow-hidden"
-       >
-          <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-emerald-50/50 to-transparent -z-10" />
-          
-          <div className="flex-1 space-y-8 relative z-10">
-             <div>
-                <span className="text-orange-500 font-mono tracking-[0.2em] font-bold text-xs uppercase mb-2 block flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" /> {eventInfo.season}
-                </span>
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-black text-emerald-950 uppercase leading-none tracking-tighter mb-6">
-                  {eventInfo.title}
-                </h1>
-                <p className="text-xl md:text-2xl text-emerald-800/60 font-zh italic border-l-4 border-orange-400 pl-6 leading-relaxed">
-                   {eventInfo.quote}
-                </p>
-             </div>
+       {hasEventInfo && (
+         <motion.div 
+           initial={{ opacity: 0, y: 20 }}
+           animate={{ opacity: 1, y: 0 }}
+           className="bg-white/80 backdrop-blur-xl rounded-[3rem] p-8 md:p-12 shadow-2xl border border-emerald-50 mb-24 flex flex-col md:flex-row gap-12 items-center relative overflow-hidden"
+         >
+            <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-emerald-50/50 to-transparent -z-10" />
+            
+            <div className="flex-1 space-y-8 relative z-10">
+               <div>
+                  <span className="text-orange-500 font-mono tracking-[0.2em] font-bold text-xs uppercase mb-2 block flex items-center gap-2">
+                    <Sparkles className="w-4 h-4" /> {eventInfo.season}
+                  </span>
+                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-black text-emerald-950 uppercase leading-none tracking-tighter mb-6">
+                    {eventInfo.title}
+                  </h1>
+                  <p className="text-xl md:text-2xl text-emerald-800/60 font-zh italic border-l-4 border-orange-400 pl-6 leading-relaxed">
+                     {eventInfo.quote}
+                  </p>
+               </div>
 
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100/50 hover:border-emerald-200 transition-colors">
-                   <div className="flex items-center gap-3 text-emerald-900 font-bold mb-2">
-                      <Calendar className="w-5 h-5 text-orange-500" />
-                      <span>{eventInfo.date}</span>
-                   </div>
-                   <p className="text-sm text-emerald-900/50 font-mono pl-8">{eventInfo.duration}</p>
-                </div>
-                <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100/50 hover:border-emerald-200 transition-colors">
-                   <div className="flex items-center gap-3 text-emerald-900 font-bold mb-2">
-                      <MapPin className="w-5 h-5 text-orange-500" />
-                      <span>{eventInfo.location}</span>
-                   </div>
-                   <p className="text-sm text-emerald-900/50 font-mono pl-8">{eventInfo.address}</p>
-                </div>
-             </div>
-          </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                  <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100/50 hover:border-emerald-200 transition-colors">
+                     <div className="flex items-center gap-3 text-emerald-900 font-bold mb-2">
+                        <Calendar className="w-5 h-5 text-orange-500" />
+                        <span>{eventInfo.date}</span>
+                     </div>
+                     <p className="text-sm text-emerald-900/50 font-mono pl-8">{eventInfo.duration}</p>
+                  </div>
+                  <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-100/50 hover:border-emerald-200 transition-colors">
+                     <div className="flex items-center gap-3 text-emerald-900 font-bold mb-2">
+                        <MapPin className="w-5 h-5 text-orange-500" />
+                        <span>{eventInfo.location}</span>
+                     </div>
+                     <p className="text-sm text-emerald-900/50 font-mono pl-8">{eventInfo.address}</p>
+                  </div>
+               </div>
+            </div>
 
-          <div className="w-full md:w-5/12 aspect-[4/3] rounded-[2.5rem] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700 relative group border-8 border-white">
-             <img 
-               src={eventInfo.image || "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&q=80"}
-               alt="Hotel"
-               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" 
-             />
-             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-          </div>
-       </motion.div>
+            <div className="w-full md:w-5/12 aspect-[4/3] rounded-[2.5rem] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700 relative group border-8 border-white">
+               <img 
+                 src={eventInfo.image || "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&q=80"}
+                 alt="Hotel"
+                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" 
+               />
+               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+            </div>
+         </motion.div>
+       )}
 
        <div className="text-center mb-16 md:mb-20 relative">
           <h2 className="text-4xl md:text-5xl font-heading font-black opacity-20 text-emerald-950 uppercase select-none leading-none tracking-tighter italic">{t.tickets.title}</h2>

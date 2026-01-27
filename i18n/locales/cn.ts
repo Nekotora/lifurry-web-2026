@@ -151,13 +151,13 @@ export const cn: Translations = {
     title: '票务大厅',
     subtitle: '2025 接触季 · 通行证',
     eventInfo: {
-      season: 'LIFURRY 2025',
-      title: '狸想城·2025接触季',
-      quote: '"在被绿意吞噬的旧剧场里，一起走向那次遇见"',
-      date: '2025年5月1日 - 5月4日',
-      duration: '四天三晚',
-      location: '上海中庚聚龙酒店',
-      address: '上海市闵行区闵虹路80号'
+      season: '',
+      title: '',
+      quote: '',
+      date: '',
+      duration: '',
+      location: '',
+      address: ''
     },
     tiers: [
       {
@@ -203,7 +203,9 @@ export const cn: Translations = {
       'NightOwl', 'SunSeeker', 'RiverFlow', 'StoneHeart',
       'SkyDancer', 'DreamWeaver', 'EchoFinder', 'LightKeeper',
       'ForestSpirit', 'MistTraveler', 'TimeWanderer', 'VoidExplorer'
-    ]
+    ],
+    icpNumber: '京ICP备xxxxxxxx号',
+    icpLink: 'https://beian.miit.gov.cn/'
   },
   auth: {
     title: '次元同步',

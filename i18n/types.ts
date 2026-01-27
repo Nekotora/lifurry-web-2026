@@ -162,6 +162,8 @@ export interface FooterTranslations {
   demo?: string;
   specialThanksTitle?: string;
   thanksList?: string[];
+  icpNumber?: string;
+  icpLink?: string;
 }
 
 export interface AuthTranslations {

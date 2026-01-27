@@ -143,6 +143,7 @@ const GuestEditorModal: React.FC<GuestEditorModalProps> = ({
                 取消
               </button>
               <button
+                type="button"
                 onClick={onSave}
                 disabled={saving}
                 className="px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"

@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   root: path.resolve(__dirname, 'admin-site'),
   publicDir: path.resolve(__dirname, 'public'),
+  envDir: __dirname,
   server: {
     port: 7001,
     strictPort: true,
@@ -27,5 +28,4 @@ export default defineConfig({
     emptyOutDir: true,
   },
 });
-
 

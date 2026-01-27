@@ -16,6 +16,7 @@ import {
   Ticket,
   Settings,
   AlertCircle,
+  BookOpen,
 } from 'lucide-react';
 import { userApi, contentApi } from '../../services/api';
 import { useToast } from '../../components/admin/ToastProvider';
@@ -110,32 +111,32 @@ const DashboardView: React.FC<DashboardViewProps> = ({ userRole, onNavigate }) =
   
   const quickActions = [
     {
-      id: 'news',
-      label: '新闻',
-      desc: '管理前台新闻页内容',
-      icon: Newspaper,
+      id: 'home',
+      label: '主页模块',
+      desc: '配置主页基础/嘉宾/主页票务',
+      icon: Settings,
+      color: 'orange',
+    },
+    {
+      id: 'story',
+      label: '世界观模块',
+      desc: '管理世界观页面内容',
+      icon: BookOpen,
       color: 'emerald',
     },
     {
-      id: 'guests',
-      label: '嘉宾',
-      desc: '管理前台嘉宾展示',
-      icon: UserCircle,
+      id: 'news',
+      label: '城中快报',
+      desc: '管理城中快报新闻内容',
+      icon: Newspaper,
       color: 'blue',
     },
     {
       id: 'tickets',
-      label: '票务',
-      desc: '管理前台票务大厅',
+      label: '票务大厅',
+      desc: '管理票务档位与展示',
       icon: Ticket,
       color: 'purple',
-    },
-    {
-      id: 'pages',
-      label: '首页/世界观/页脚',
-      desc: '配置前台页面模块',
-      icon: Settings,
-      color: 'orange',
     },
   ];
 

@@ -4,17 +4,17 @@
 
 
 
-export type Language = 'cn' | 'en' | 'jp';
+export type Language = 'cn';
 
 export type ViewState = 'home' | 'story' | 'news' | 'profile' | 'tickets';
 
 export interface Resident {
   id: string;
-  name: { [key in Language]: string };
-  role: { [key in Language]: string };
+  name: string;
+  role: string;
   image: string;
-  category: { [key in Language]: string };
-  description: { [key in Language]: string };
+  category: string;
+  description: string;
   bilibili?: string;
   weibo?: string;
   twitter?: string;

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Save, Plus, Trash2, GripVertical, Image as ImageIcon, Type, ChevronDown } from 'lucide-react';
-import ImageUpload from '../../../../components/admin/ImageUpload';
+import { BookOpen, Save, Plus, Trash2, GripVertical, Type, ChevronDown } from 'lucide-react';
 import { StoryConfig, StoryBlock } from '../types';
 
 interface StoryConfigSectionProps {
@@ -13,21 +12,13 @@ interface StoryConfigSectionProps {
 const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange, saving, onSave }) => {
   const [expandedBlock, setExpandedBlock] = useState<string | null>(null);
 
-  const addBlock = (type: 'text' | 'poster') => {
+  const addBlock = (type: 'text') => {
     const newBlock: StoryBlock = {
       id: `block-${Date.now()}`,
       type,
       sortOrder: value.blocks.length,
-      ...(type === 'text' ? {
-        titleCn: '',
-        titleEn: '',
-        titleJp: '',
-        contentCn: '',
-        contentEn: '',
-        contentJp: '',
-      } : {
-        image: '',
-      }),
+      titleCn: '',
+      contentCn: '',
     };
     onChange({
       ...value,
@@ -57,10 +48,10 @@ const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange
     const newBlocks = [...value.blocks];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= newBlocks.length) return;
-    
+
     [newBlocks[index], newBlocks[targetIndex]] = [newBlocks[targetIndex], newBlocks[index]];
     newBlocks.forEach((b, i) => { b.sortOrder = i; });
-    
+
     onChange({
       ...value,
       blocks: newBlocks,
@@ -85,13 +76,6 @@ const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange
           >
             <Type className="w-4 h-4" />
             添加文字区块
-          </button>
-          <button
-            onClick={() => addBlock('poster')}
-            className="flex items-center gap-2 px-4 py-2 text-sm border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
-          >
-            <ImageIcon className="w-4 h-4" />
-            添加海报区块
           </button>
         </div>
       </div>
@@ -128,15 +112,11 @@ const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange
                   </div>
                   <GripVertical className="w-4 h-4 text-slate-400" />
                   <div className="flex items-center gap-2">
-                    {block.type === 'text' ? (
-                      <Type className="w-4 h-4 text-emerald-500" />
-                    ) : (
-                      <ImageIcon className="w-4 h-4 text-orange-500" />
-                    )}
+                    <Type className="w-4 h-4 text-emerald-500" />
                     <span className="font-medium text-slate-700">
-                      {block.type === 'text' ? '文字区块' : '海报区块'}
+                      文字区块
                     </span>
-                    {block.type === 'text' && block.titleCn && (
+                    {block.titleCn && (
                       <span className="text-sm text-slate-400">- {block.titleCn}</span>
                     )}
                   </div>
@@ -161,98 +141,28 @@ const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange
 
               {expandedBlock === block.id && (
                 <div className="p-6 space-y-4">
-                  {block.type === 'text' ? (
-                    <>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">标题（中文）</label>
-                        <input
-                          type="text"
-                          value={block.titleCn || ''}
-                          onChange={(e) => updateBlock(block.id, { titleCn: e.target.value })}
-                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                          placeholder="输入标题"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">内容（中文）</label>
-                        <textarea
-                          value={block.contentCn || ''}
-                          onChange={(e) => updateBlock(block.id, { contentCn: e.target.value })}
-                          rows={6}
-                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none"
-                          placeholder="输入内容（支持换行）"
-                        />
-                      </div>
-                      <details className="group">
-                        <summary className="cursor-pointer text-sm font-medium text-slate-500 hover:text-slate-700 flex items-center gap-2">
-                          <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
-                          英文 / 日文配置
-                        </summary>
-                        <div className="mt-4 space-y-4 pl-6 border-l-2 border-slate-100">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs text-slate-500 mb-1">标题（英文）</label>
-                              <input
-                                type="text"
-                                value={block.titleEn || ''}
-                                onChange={(e) => updateBlock(block.id, { titleEn: e.target.value })}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs text-slate-500 mb-1">标题（日文）</label>
-                              <input
-                                type="text"
-                                value={block.titleJp || ''}
-                                onChange={(e) => updateBlock(block.id, { titleJp: e.target.value })}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                              />
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs text-slate-500 mb-1">内容（英文）</label>
-                              <textarea
-                                value={block.contentEn || ''}
-                                onChange={(e) => updateBlock(block.id, { contentEn: e.target.value })}
-                                rows={6}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs text-slate-500 mb-1">内容（日文）</label>
-                              <textarea
-                                value={block.contentJp || ''}
-                                onChange={(e) => updateBlock(block.id, { contentJp: e.target.value })}
-                                rows={6}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </details>
-                    </>
-                  ) : (
+                  <>
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">海报图片</label>
-                      <ImageUpload
-                        value={block.image || ''}
-                        onChange={(url) => updateBlock(block.id, { image: url })}
-                        placeholder="上传/粘贴图片 URL（建议使用横向长图）"
-                        aspectRatio="auto"
-                        category="世界观"
+                      <label className="block text-sm font-medium text-slate-700 mb-2">标题</label>
+                      <input
+                        type="text"
+                        value={block.titleCn || ''}
+                        onChange={(e) => updateBlock(block.id, { titleCn: e.target.value })}
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        placeholder="输入标题"
                       />
-                      {block.image && (
-                        <div className="mt-4">
-                          <img
-                            src={block.image}
-                            alt="预览"
-                            className="w-full h-auto rounded-lg border border-slate-200"
-                          />
-                        </div>
-                      )}
                     </div>
-                  )}
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">内容</label>
+                      <textarea
+                        value={block.contentCn || ''}
+                        onChange={(e) => updateBlock(block.id, { contentCn: e.target.value })}
+                        rows={6}
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none"
+                        placeholder="输入内容（支持换行）"
+                      />
+                    </div>
+                  </>
                 </div>
               )}
             </div>
@@ -262,6 +172,7 @@ const StoryConfigSection: React.FC<StoryConfigSectionProps> = ({ value, onChange
 
       <div className="flex justify-end pt-4 border-t border-slate-100">
         <button
+          type="button"
           onClick={onSave}
           disabled={saving}
           className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"
