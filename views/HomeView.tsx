@@ -26,6 +26,7 @@ import {
 } from "../components/EnhancedInteractions";
 import CarouselInner from "./CarouselInner";
 import { PageFlipContainer } from "../components/PageFlipContainer";
+import { RetroGrid } from "../components/RetroGrid";
 
 const SECTION_COUNT = 5;
 
@@ -881,10 +882,13 @@ const HomeView: React.FC<HomeViewProps> = ({
 
             {/* Grid Background - Adjusted height */}
             <div className="absolute bottom-0 md:-bottom-[10%] left-0 right-0 h-[25%] md:h-[33%] pointer-events-none z-0">
-              <img
-                src="/images/sucai3/透视网格背景.png"
-                alt=""
-                className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
+              <RetroGrid
+                className="w-full h-full"
+                angle={65}
+                cellSize={60}
+                opacity={0.8}
+                lightLineColor="rgba(156, 163, 175, 0.3)"
+                darkLineColor="rgba(156, 163, 175, 0.3)"
               />
             </div>
 
@@ -974,10 +978,13 @@ const HomeView: React.FC<HomeViewProps> = ({
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex-shrink-0">
           {/* Grid Background - Same as Page 3 */}
           <div className="absolute bottom-0 left-0 right-0 h-[33%] pointer-events-none z-0">
-            <img
-              src="/images/sucai3/透视网格背景.png"
-              alt=""
-              className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
+            <RetroGrid
+              className="w-full h-full"
+              angle={65}
+              cellSize={60}
+              opacity={0.8}
+              lightLineColor="rgba(156, 163, 175, 0.3)"
+              darkLineColor="rgba(156, 163, 175, 0.3)"
             />
           </div>
 

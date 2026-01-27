@@ -7,6 +7,18 @@
   --color-lifurry-black: #2C2C2C;
   --color-lifurry-bg-gray: #F2F2F2;
   --font-heading: "Noto Sans SC", sans-serif;
+  --animate-grid: grid 15s linear infinite;
+}
+
+@theme inline {
+  @keyframes grid {
+    0% {
+      transform: translateY(-50%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
 }
 
 /* Global layout stability - prevent layout shift on narrow screens */
