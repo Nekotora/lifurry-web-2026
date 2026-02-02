@@ -10,7 +10,6 @@ interface NewsViewProps {
   t: Translations;
 }
 
-
 function contentToNews(content: Content): NewsItem {
   const metadata = safeParseJsonObject(content.metadata);
   return {
@@ -35,11 +34,21 @@ function parseNewsDate(value: string): number {
   return Number.isNaN(fallback) ? 0 : fallback;
 }
 
+const CATEGORY_COLORS: Record<string, string> = {
+  '公告': '#df6d0a',
+  '活动': '#df0a43',
+  '新闻': '#7de8d2',
+};
+
+const TABS = ['最新', '公告', '活动', '新闻'] as const;
+
 const NewsView: React.FC<NewsViewProps> = ({ t }) => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState<string>('最新');
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
   const pageSize = 10;
 
   useEffect(() => {
@@ -68,97 +77,324 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
     loadNews();
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(news.length / pageSize));
+  const filteredNews = useMemo(() => {
+    if (activeTab === '最新') return news;
+    return news.filter(item => item.category === activeTab);
+  }, [news, activeTab]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredNews.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const currentNews = useMemo(
-    () => news.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [news, currentPage]
+    () => filteredNews.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredNews, currentPage]
   );
 
   useEffect(() => {
     setPage(1);
-  }, [news.length]);
+  }, [news.length, activeTab]);
 
   return (
-    <div className="max-w-6xl mx-auto px-6 pt-28 pb-28">
-      <div className="mb-12">
-        <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.35em] text-lifurry-gold mb-4">
-          <span className="h-px w-10 bg-lifurry-gold/70" />
-          <span className="font-mono">CITY.BULLETIN</span>
-        </div>
-        <h1 className="text-4xl md:text-6xl font-heading font-black text-lifurry-black mb-3">{t.news.title}</h1>
-        <p className="text-lifurry-dark/60 font-mono tracking-[0.35em] text-sm uppercase">{t.news.subtitle}</p>
+    <div
+      className="relative w-full max-w-[1440px] mx-auto min-h-[calc(100vh-80px)]"
+      style={{ fontFamily: '"Noto Sans SC", "Source Han Sans SC", sans-serif' }}
+    >
+      {/* "NEWS" watermark text */}
+      <div
+        className="absolute pointer-events-none select-none"
+        style={{
+          left: '1066px',
+          top: '95px',
+          fontSize: '48px',
+          lineHeight: 1,
+          color: '#f0f0f0',
+          fontFamily: 'NanoByongGyeHei, serif',
+          letterSpacing: '2px',
+        }}
+      >
+        NEWS
       </div>
 
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin" />
-        </div>
-      ) : (
-        <>
-          {loadError && (
-            <div className="mb-8 rounded-2xl border border-orange-200 bg-orange-50/60 p-5 text-orange-700 text-sm font-zh">
-              {loadError}
-            </div>
-          )}
+      {/* Orange L-shape corner decoration */}
+      <div className="absolute" style={{ left: '187px', top: '68px' }}>
+        <div style={{ width: '57px', height: '16px', backgroundColor: '#df6d0a' }} />
+        <div
+          className="absolute top-0 left-0"
+          style={{ width: '16px', height: '57px', backgroundColor: '#df6d0a' }}
+        />
+      </div>
 
-          {news.length === 0 ? (
-            <div className="py-20 text-center">
-              <p className="text-lifurry-dark/60 font-zh">暂无已发布的新闻内容</p>
-              <p className="mt-2 text-lifurry-dark/40 font-mono text-xs uppercase tracking-widest">
-                请在后台「新闻管理」中创建并发布（PUBLISHED）
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-8">
-              {currentNews.map((item, i) => (
-                <motion.div 
-                  key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="flex flex-col md:flex-row gap-8 items-stretch bg-white p-6 rounded-[2rem] border border-lifurry-gold/20 hover:shadow-xl hover:shadow-orange-900/5 transition-all group cursor-pointer"
+      {/* Orange vertical line */}
+      <div
+        className="absolute"
+        style={{
+          left: '187px',
+          top: '96px',
+          width: '2px',
+          bottom: '80px',
+          borderLeft: '2px dashed #df6d0a',
+        }}
+      />
+
+      {/* Added Image 90 - Absolute Positioned */}
+      <img
+        src="/images/sucai/90.png"
+        alt=""
+        className="absolute"
+        style={{
+          left: '260px',
+          top: '68px',
+          height: '25px',
+          width: 'auto',
+          objectFit: 'contain',
+          zIndex: 10
+        }}
+      />
+
+      {/* Main content area */}
+      <div style={{ marginLeft: '220px', paddingTop: '103px', paddingBottom: '80px' }}>
+
+        {selectedNews ? (
+          /* Detail View */
+          <div className="max-w-[1024px] pr-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Back Action */}
+            <button
+              onClick={() => setSelectedNews(null)}
+              className="mb-8 flex items-center gap-2 text-gray-500 hover:text-[#df6d0a] transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+              <span>返回列表</span>
+            </button>
+
+            {/* Article Container */}
+            <div className="bg-white p-12 border border-gray-100 shadow-sm min-h-[600px]">
+              {/* Header: Title + Badge */}
+              <div className="flex justify-center items-center gap-4 mb-8">
+                <h1 className="text-3xl font-black text-[#212121] tracking-wide">
+                  {selectedNews.title}
+                </h1>
+                <span
+                  className="text-white text-base font-medium flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: CATEGORY_COLORS[selectedNews.category] || '#df6d0a',
+                    borderRadius: '12px 0 12px 0',
+                    padding: '0 16px',
+                    lineHeight: '28px',
+                  }}
                 >
-                  <div className="w-full md:w-1/3 aspect-[4/3] rounded-[1.5rem] overflow-hidden shrink-0">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                  </div>
-                  <div className="flex-1 flex flex-col justify-center py-4 pr-4">
-                    <div className="flex items-center gap-4 mb-4">
-                      <span className="bg-orange-100 text-lifurry-orange px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">{item.category}</span>
-                      <span className="text-lifurry-dark/40 text-xs font-mono">{item.date}</span>
-                    </div>
-                    <h3 className="text-2xl font-bold text-lifurry-black mb-4 group-hover:text-lifurry-orange transition-colors">{item.title}</h3>
-                    <p className="text-lifurry-dark/70 font-zh leading-relaxed line-clamp-3">{item.excerpt}</p>
-                  </div>
-                </motion.div>
-              ))}
-              {news.length > pageSize && (
-                <div className="flex items-center justify-center gap-4 pt-4">
-                  <button
-                    onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                    disabled={currentPage === 1}
-                    className="flex items-center gap-2 px-4 py-2 border border-lifurry-gold/40 rounded-full text-sm text-lifurry-dark hover:border-lifurry-orange hover:text-lifurry-orange transition-colors disabled:opacity-40"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    上一页
-                  </button>
-                  <span className="text-xs font-mono tracking-[0.3em] text-lifurry-gold">
-                    {String(currentPage).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
-                  </span>
-                  <button
-                    onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                    disabled={currentPage === totalPages}
-                    className="flex items-center gap-2 px-4 py-2 border border-lifurry-gold/40 rounded-full text-sm text-lifurry-dark hover:border-lifurry-orange hover:text-lifurry-orange transition-colors disabled:opacity-40"
-                  >
-                    下一页
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  {selectedNews.category}
+                </span>
+              </div>
+
+              {/* Meta Line */}
+              <div className="flex justify-between items-end border-b border-gray-200 pb-3 mb-8">
+                <span className="text-lg font-bold text-gray-700">城中快报</span>
+                <span className="font-mono text-gray-500 font-medium tracking-wide">
+                  EDI {selectedNews.date.replace(/\./g, '-')}
+                </span>
+              </div>
+
+              {/* Content Body */}
+              <div className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-lg">
+                {selectedNews.excerpt}
+              </div>
+
+              {/* Image */}
+              {selectedNews.image && (
+                <div className="mt-12 flex justify-center">
+                  <img
+                    src={selectedNews.image}
+                    alt={selectedNews.title}
+                    className="max-w-full h-auto rounded-sm shadow-sm max-h-[500px] object-contain"
+                  />
                 </div>
               )}
             </div>
-          )}
-        </>
-      )}
+          </div>
+        ) : (
+          /* List View */
+          <>
+            {/* Added Image 90 - Absolute Positioned (Keep visible in list view, or hide? 
+                User said "inside needs to be same content", implying complete view switch. 
+                Let's keep the image and tabs ONLY for List View as per standard master-detail resource structure) 
+            */}
+
+            {/* Tab bar */}
+            <div className="flex items-center">
+              {TABS.map(tab => (
+                <button
+                  key={tab}
+                  onClick={() => { setActiveTab(tab); setPage(1); }}
+                  className="text-base font-bold transition-colors cursor-pointer"
+                  style={{
+                    padding: '4px 48px 4px 12px',
+                    backgroundColor: activeTab === tab ? '#df6d0a' : 'transparent',
+                    color: activeTab === tab ? '#ffffff' : '#212121',
+                    border: 'none',
+                    outline: 'none',
+                  }}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Horizontal divider */}
+            <div
+              style={{
+                width: '369px',
+                height: '2px',
+                backgroundColor: '#dfdedc',
+                marginTop: '15px',
+              }}
+            />
+
+            {/* News list */}
+            <div
+              className="flex flex-col"
+              style={{ gap: '38px', marginTop: '16px', maxWidth: '1024px' }}
+            >
+              {loading ? (
+                <div className="flex items-center justify-center py-20">
+                  <RefreshCw className="w-8 h-8 text-[#df6d0a] animate-spin" />
+                </div>
+              ) : loadError ? (
+                <div className="rounded-lg border border-orange-200 bg-orange-50/60 p-5 text-orange-700 text-sm">
+                  {loadError}
+                </div>
+              ) : currentNews.length === 0 ? (
+                <div className="py-20 text-center">
+                  <p style={{ color: '#5c5e48', opacity: 0.6 }}>暂无已发布的新闻内容</p>
+                  <p
+                    className="mt-2 font-mono text-xs uppercase tracking-widest"
+                    style={{ color: '#5c5e48', opacity: 0.4 }}
+                  >
+                    请在后台「新闻管理」中创建并发布（PUBLISHED）
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {currentNews.map((item, i) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                      onClick={() => setSelectedNews(item)}
+                      className="relative overflow-hidden cursor-pointer transition-shadow hover:shadow-lg"
+                      style={{
+                        width: '1024px',
+                        height: '240px',
+                        backgroundColor: '#ffffff',
+                        border: '2px solid #f0f0f0',
+                      }}
+                    >
+                      {/* Cover image */}
+                      <div
+                        className="absolute left-0 top-0 overflow-hidden"
+                        style={{ width: '360px', height: '240px' }}
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      {/* Content area */}
+                      <div
+                        className="absolute flex flex-col"
+                        style={{ left: '386px', top: '23px', width: '425px', gap: '8px' }}
+                      >
+                        {/* Category badge + date */}
+                        <div className="flex items-center" style={{ gap: '12px' }}>
+                          <span
+                            className="text-white text-base font-medium flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: CATEGORY_COLORS[item.category] || '#df6d0a',
+                              borderRadius: '12px 0 12px 0',
+                              padding: '0 16px',
+                              lineHeight: '28px',
+                            }}
+                          >
+                            {item.category}
+                          </span>
+                          <span
+                            className="text-base font-bold"
+                            style={{ color: '#212121' }}
+                          >
+                            {item.date}
+                          </span>
+                        </div>
+
+                        {/* Title */}
+                        <h3
+                          className="text-xl font-bold leading-tight"
+                          style={{ color: '#212121', margin: 0 }}
+                        >
+                          {item.title}
+                        </h3>
+
+                        {/* Excerpt / description */}
+                        <p
+                          className="text-base font-normal leading-relaxed"
+                          style={{
+                            color: '#5c5e48',
+                            margin: 0,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 3,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {item.excerpt}
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+
+                  {/* Pagination */}
+                  {filteredNews.length > pageSize && (
+                    <div className="flex items-center justify-center gap-4 pt-4">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setPage(prev => Math.max(1, prev - 1)); }}
+                        disabled={currentPage === 1}
+                        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-colors disabled:opacity-40 cursor-pointer"
+                        style={{
+                          border: '1px solid rgba(223, 109, 10, 0.4)',
+                          color: '#5c5e48',
+                          backgroundColor: 'transparent',
+                        }}
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        上一页
+                      </button>
+                      <span
+                        className="text-xs font-mono"
+                        style={{ letterSpacing: '0.3em', color: '#ac9b75' }}
+                      >
+                        {String(currentPage).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
+                      </span>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setPage(prev => Math.min(totalPages, prev + 1)); }}
+                        disabled={currentPage === totalPages}
+                        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-colors disabled:opacity-40 cursor-pointer"
+                        style={{
+                          border: '1px solid rgba(223, 109, 10, 0.4)',
+                          color: '#5c5e48',
+                          backgroundColor: 'transparent',
+                        }}
+                      >
+                        下一页
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 };

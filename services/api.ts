@@ -83,6 +83,41 @@ export interface User {
   updatedAt: string;
 }
 
+// OAuth 用户信息（来自次元箱授权）
+export interface OAuthAccount {
+  id: number;
+  uuid: string;
+  phone: string | null;
+  created_at: number;
+  verified: boolean;
+  administrator: boolean;
+  username: string;
+  nickname: string | null;
+  avatar: string | null;
+  email: string;
+  background: string | null;
+  color: string | null;
+}
+
+// OAuth 授权 URL 响应
+export interface OAuthAuthorizeResponse {
+  code: number;
+  message: string;
+  data: {
+    url: string;
+  };
+}
+
+// OAuth 回调响应
+export interface OAuthCallbackResponse {
+  code: number;
+  message: string;
+  data: {
+    token: string;
+    account: OAuthAccount;
+  };
+}
+
 export interface AuthResponse {
   success: boolean;
   data?: {
@@ -138,6 +173,78 @@ export const authApi = {
         return { success: false };
       }
       throw error;
+    }
+  },
+};
+
+// OAuth 认证 API（次元箱授权登录）
+export const oauthApi = {
+  // 获取 OAuth 授权链接
+  getAuthorizeUrl: async (): Promise<OAuthAuthorizeResponse> => {
+    const response = await fetch(`${API_BASE}/v0/auth/oauth/authorize`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      throw new Error(`获取授权链接失败: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  // 用 code 换取 token
+  exchangeCodeForToken: async (code: string): Promise<OAuthCallbackResponse> => {
+    const response = await fetch(`${API_BASE}/v0/auth/oauth/callback`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ code }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`换取 token 失败: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  // 获取当前 OAuth 登录用户信息（使用 token）
+  getCurrentUser: async (token: string): Promise<{ success: boolean; data?: User }> => {
+    try {
+      const response = await fetch(`${API_BASE}/v0/account/me`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        return { success: false };
+      }
+
+      const data = await response.json();
+      return { success: true, data };
+    } catch {
+      return { success: false };
+    }
+  },
+
+  // OAuth 登出
+  logout: async (token: string): Promise<void> => {
+    try {
+      await fetch(`${API_BASE}/v0/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+        credentials: 'include',
+      });
+    } catch {
+      // 忽略登出错误
     }
   },
 };

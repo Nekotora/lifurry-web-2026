@@ -110,14 +110,26 @@ export interface ProfileAppsTranslations {
   applied: string;
 }
 
+export interface ProfileInfoFormTranslations {
+  nickname: string;
+  qq: string;
+  email: string;
+  nicknamePlaceholder: string;
+  qqPlaceholder: string;
+  emailPlaceholder: string;
+  save: string;
+}
+
 export interface ProfileTranslations {
   title: string;
   tabs: {
+    info: string;
     id: string;
     tickets: string;
     apps: string;
   };
   card: ProfileCardTranslations;
+  infoForm: ProfileInfoFormTranslations;
   tickets: {
     empty: string;
     history: string;
@@ -151,6 +163,10 @@ export interface TicketsTranslations {
     location: string;
     address: string;
   };
+  sectionTickets?: string;
+  sectionTicketsAction?: string;
+  sectionNotice?: string;
+  sectionNoticeAction?: string;
   tiers: TicketTier[];
   buy: string;
   purchasing: string;

@@ -214,6 +214,8 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, onLogin, onRe
     setShowCountrySelect(false);
   };
 
+  // 默认使用中文，因为 AuthModal 目前没有语言 prop
+  const lang = 'cn';
   const getText = (cn: string, en: string, jp: string) => {
     return lang === 'cn' ? cn : lang === 'jp' ? jp : en;
   };
@@ -286,23 +288,37 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, onLogin, onRe
                 {isExternal ? (
                   <>
                     <div className="rounded-2xl border border-yellow-200 bg-yellow-50/60 p-4 text-sm text-yellow-900/70 font-zh">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                          <span className="text-white text-xs font-bold">次</span>
+                        </div>
+                        <span className="font-bold text-yellow-900">
+                          {getText('次元箱授权登录', 'Dimension Box OAuth', '次元箱認証')}
+                        </span>
+                      </div>
                       {getText(
-                        '登录/注册将跳转到外部认证页面，完成后会返回当前站点。',
-                        'Login/Register will redirect to an external auth page and return here after success.',
-                        'ログイン/登録は外部認証ページへ移動し、完了後に戻ります。'
+                        '点击下方按钮将跳转到次元箱完成授权，授权后会自动返回。',
+                        'Click the button below to authorize via Dimension Box. You will be redirected back after authorization.',
+                        '下のボタンをクリックして次元箱で認証してください。認証後に自動的に戻ります。'
                       )}
                     </div>
                     <button
                       onClick={mode === 'login' ? handleLogin : handleRegister}
                       disabled={loading}
-                      className="w-full bg-yellow-900 text-white py-5 rounded-full font-black tracking-[0.3em] uppercase hover:bg-orange-600 transition-all shadow-lg mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-5 rounded-full font-black tracking-[0.2em] uppercase hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
                     >
                       {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-                      {mode === 'login'
-                        ? getText('前往登录', 'Continue to Login', 'ログインへ')
-                        : getText('前往注册', 'Continue to Register', '登録へ')
-                      }
+                      <span className="text-lg">
+                        {getText('次元箱授权登录', 'Login via Dimension Box', '次元箱でログイン')}
+                      </span>
                     </button>
+                    <p className="text-xs text-yellow-600/60 text-center mt-3">
+                      {getText(
+                        '首次授权将自动创建账号',
+                        'An account will be created automatically on first authorization',
+                        '初回認証時にアカウントが自動作成されます'
+                      )}
+                    </p>
                   </>
                 ) : (
                   <>

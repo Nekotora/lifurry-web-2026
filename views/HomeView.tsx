@@ -330,17 +330,23 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Layer 1: Social Icons */}
             <div className="flex items-center gap-6 md:gap-8 pl-1">
               {[
-                { name: 'Weibo', src: '/images/social_weibo.png' },
-                { name: 'Douyin', src: '/images/social_douyin.png' },
-                { name: 'Bilibili', src: '/images/social_bilibili.png' },
-                { name: 'QQ', src: '/images/social_qq.png' }
+                { name: 'Weibo', src: '/images/social_weibo.png', url: 'https://weibo.com/u/4021963344' },
+                { name: 'Douyin', src: '/images/social_douyin.png', url: '' },
+                { name: 'Bilibili', src: '/images/social_bilibili.png', url: 'https://space.bilibili.com/522173971' },
+                { name: 'QQ', src: '/images/social_qq.png', url: 'http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=mfeY0prHgenJ9PizKkcqSPK2uX81eR8Q&authKey=4t%2FpQwbZ89lpp2xvAim%2FPyr0loBX8RaJYKw7pje6F0azfgnpqY%2FwKxT8mGT6xDFy&noverify=0&group_code=1075298649' }
               ].map((social) => (
-                <button
+                <motion.a
                   key={social.name}
-                  className="hover:scale-110 transition-transform hover:opacity-80"
+                  href={social.url || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`hover:scale-110 transition-transform ${social.url ? 'hover:opacity-80 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}
+                  onClick={(e) => !social.url && e.preventDefault()}
+                  whileHover={social.url ? { scale: 1.15, y: -2 } : {}}
+                  whileTap={social.url ? { scale: 0.95 } : {}}
                 >
                   <img src={social.src} alt={social.name} className="h-8 md:h-10 w-auto object-contain" />
-                </button>
+                </motion.a>
               ))}
             </div>
 
@@ -617,7 +623,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               {/* Left Blocking Bar - REMOVED per user request */}
 
               {/* Carousel Track */}
-              <div className="relative w-full h-full z-10 flex items-center overflow-hidden pointer-events-auto">
+              <div className="relative w-full h-full z-10 flex items-center overflow-hidden md:overflow-visible pointer-events-auto">
                 <div className="absolute w-full h-full flex items-center">
                   {/*
                     Carousel Guests list

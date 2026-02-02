@@ -11,8 +11,9 @@ export default defineConfig({
     allowedHosts: ['www.mitanmime.cn', 'localhost', '127.0.0.1', '::1'],
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'http://www.lifurry.com',
         changeOrigin: true,
+        secure: false,
       },
     },
   },

@@ -1,3 +1,7 @@
+/**
+ * @deprecated 此首页票务编辑视图需要根据新的 Pencil 前端设计进行重写。
+ * 前端 TicketView.tsx 已全面更新为 2026 接触季版本。
+ */
 import React, { useEffect, useState } from 'react';
 import { Plus, RefreshCw, Trash2, Edit3 } from 'lucide-react';
 import { contentApi, Content } from '../../services/api';

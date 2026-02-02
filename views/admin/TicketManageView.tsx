@@ -2,6 +2,15 @@
 
 
 
+/**
+ * @deprecated 此后台票务管理视图需要根据新的 Pencil 前端设计进行重写。
+ * 新前端 UI 已更新至 TicketView.tsx（2026 接触季版本），
+ * 包含全新的三级权益卡片、英雄区域、展会须知等区块。
+ * 后台需要适配新的数据结构：
+ *   - 每级票务只存储该级独有的权益（不再重复包含低级权益）
+ *   - 新增「展会须知」内容管理
+ *   - 活动信息（season/date/duration/location）需要前后台同步
+ */
 import React, { useState, useEffect } from 'react';
 import {
   RefreshCw,
@@ -191,12 +200,12 @@ const TicketManageView: React.FC = () => {
         }
 
         
-        if (tpl.originalPrice !== undefined && metadata.originalPrice === undefined) {
-          metadata.originalPrice = tpl.originalPrice;
+        if ('originalPrice' in tpl && (tpl as any).originalPrice !== undefined && metadata.originalPrice === undefined) {
+          metadata.originalPrice = (tpl as any).originalPrice;
           changed = true;
         }
-        if (tpl.priceLabel !== undefined && metadata.priceLabel === undefined) {
-          metadata.priceLabel = tpl.priceLabel;
+        if ('priceLabel' in tpl && (tpl as any).priceLabel !== undefined && metadata.priceLabel === undefined) {
+          metadata.priceLabel = (tpl as any).priceLabel;
           changed = true;
         }
 

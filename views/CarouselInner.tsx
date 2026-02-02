@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Resident } from '../types';
 
@@ -9,12 +9,27 @@ interface CarouselInnerProps {
 const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
     // Infinite index to prevent flyback
     const [activeIndex, setActiveIndex] = useState(0);
+    const [isReady, setIsReady] = useState(false);
+    const hasInitialized = useRef(false);
     const [isMobile, setIsMobile] = useState(() => {
         if (typeof window !== 'undefined') {
             return window.innerWidth < 1350;
         }
         return false;
     });
+
+    // 确保组件完全挂载后再显示，防止初始错位
+    useEffect(() => {
+        if (guests.length > 0 && !hasInitialized.current) {
+            // 使用 requestAnimationFrame 确保 DOM 已完成渲染
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    setIsReady(true);
+                    hasInitialized.current = true;
+                });
+            });
+        }
+    }, [guests.length]);
 
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 1350);
@@ -25,12 +40,12 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
     }, []);
 
     useEffect(() => {
-        if (guests.length === 0) return;
+        if (guests.length === 0 || !isReady) return;
         const timer = setInterval(() => {
             setActiveIndex((prev) => prev + 1);
         }, 3000);
         return () => clearInterval(timer);
-    }, [guests.length]);
+    }, [guests.length, isReady]);
 
     const getVisibleItems = () => {
         if (guests.length === 0) return [];
@@ -50,9 +65,30 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
         return items;
     };
 
+    // 加载占位符，防止布局抖动
+    if (!isReady || guests.length === 0) {
+        return (
+            <div className="relative w-full h-[650px] flex items-center justify-center">
+                <div className="flex gap-4 md:gap-8">
+                    {[0, 1, 2].map((i) => (
+                        <div
+                            key={i}
+                            className={`bg-gray-100 animate-pulse ${
+                                isMobile
+                                    ? 'w-[200px] h-[330px]'
+                                    : i === 1 ? 'w-[400px] h-[580px]' : 'w-[250px] h-[480px]'
+                            }`}
+                            style={{ opacity: i === 1 ? 1 : 0.5 }}
+                        />
+                    ))}
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="relative w-full h-[650px] flex items-center overflow-visible"> {/* overflow-visible for smooth card transitions */}
-            <AnimatePresence initial={false}>
+            <AnimatePresence initial={false} mode="popLayout">
                 {getVisibleItems().map((item) => {
                     const nameText = item.name;
                     const categoryText = item.category;
@@ -119,15 +155,7 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                     return (
                         <motion.div
                             key={item.key}
-                            layout
-                            initial={{
-                                left: style.left,
-                                x: '-50%',
-                                width: width,
-                                height: height,
-                                opacity: style.opacity,
-                                zIndex: zIndex
-                            }}
+                            initial={false}
                             animate={{
                                 left: style.left,
                                 x: style.x || '-50%',
@@ -136,8 +164,13 @@ const CarouselInner: React.FC<CarouselInnerProps> = ({ guests }) => {
                                 opacity: style.opacity,
                                 zIndex: zIndex
                             }}
-                            transition={{ duration: 0.8, ease: "easeInOut" }}
-                            className="absolute top-1/2 -translate-y-1/2 flex flex-col origin-center"
+                            transition={{
+                                duration: 0.8,
+                                ease: [0.25, 0.1, 0.25, 1],
+                                opacity: { duration: 0.4 }
+                            }}
+                            className="absolute top-1/2 -translate-y-1/2 flex flex-col origin-center will-change-transform"
+                            style={{ zIndex }}
                         >
                             {/* Card Content - Clean, No Orange Line */}
                             <div className="relative w-full h-full bg-white shadow-xl overflow-hidden flex flex-col z-10 transition-all duration-500">

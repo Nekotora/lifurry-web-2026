@@ -117,7 +117,8 @@ export const cn: Translations = {
   profile: {
     title: '居民档案',
     tabs: {
-      id: '身份证',
+      info: '个人信息',
+      id: '狸想城身份证',
       tickets: '我的票夹',
       apps: '申请通道'
     },
@@ -128,6 +129,15 @@ export const cn: Translations = {
       upload: '更换头像',
       edit: '编辑档案',
       save: '保存档案'
+    },
+    infoForm: {
+      nickname: '昵称',
+      qq: 'QQ',
+      email: '电子邮箱',
+      nicknamePlaceholder: '请输入昵称',
+      qqPlaceholder: '请输入QQ号',
+      emailPlaceholder: '请输入电子邮箱',
+      save: '保存'
     },
     tickets: {
       empty: '暂无有效通行证',
@@ -149,44 +159,45 @@ export const cn: Translations = {
   },
   tickets: {
     title: '票务大厅',
-    subtitle: '2025 接触季 · 通行证',
+    subtitle: '2026 接触季 · 通行证',
     eventInfo: {
-      season: '',
-      title: '',
-      quote: '',
-      date: '',
-      duration: '',
-      location: '',
-      address: ''
+      season: '接触季',
+      title: '接触季',
+      quote: '一起 ， 走向那次遇见。',
+      date: '2026年5月1日至4日',
+      duration: '4天3夜',
+      location: '上海/闵行/中庚聚龙酒店（紧邻上海南站）',
+      address: '上海市闵行区中庚聚龙酒店'
     },
+    sectionTickets: '票务选购',
+    sectionTicketsAction: '点击选购！',
+    sectionNotice: '展会须知',
+    sectionNoticeAction: '点击阅读！',
     tiers: [
       {
-        name: '普票',
-        originalPrice: '¥338',
-        price: '¥298',
-        priceLabel: '（特惠）',
+        name: '普通票权益包',
+        originalPrice: '￥338',
+        price: '￥298',
         desc: '基础入场与全套周边物料包',
         benefits: [
-          '入场门票', '限定海报', '活动场刊', '精美吧唧',
-          '定制立牌', '纪念票根', '专属物料礼盒', '定制亚克力笔'
+          '门票/通行证', '海报', '场刊', '吧唧', '立牌', '钥匙扣',
+          '纪念票根', '便利贴', '物料袋/礼盒', '定制亚克力笔', '抽奖券'
         ]
       },
       {
-        name: '赞助',
-        price: '¥688',
+        name: '赞助专属权益包',
+        price: '￥688',
         desc: '包含普票所有权益及进阶专属装备',
         benefits: [
-          '入场门票', '限定海报', '定制实体身份证', '主题单肩包',
-          '刻字兽牌', '珍藏亚克力砖', '赞助合照前排权', '专属物料礼盒'
+          '定制身份证', '单肩包', '兽牌', '亚克力砖', '赞助合照前排权益'
         ]
       },
       {
-        name: '顶赞',
-        price: '¥998',
+        name: '顶赞专属权益包',
+        price: '￥998',
         desc: '至高荣耀，包含全部前置权益及顶赞限定礼赠',
         benefits: [
-          '入场门票', '顶赞专属全定制身份证', '大合照前排专属权', '顶赞专属神秘礼包',
-          '所有普票物料', '所有赞助物料', '全场优先通行', 'VIP休息室权益'
+          '顶赞专属全定制身份证', '大合照前排专属权益', '顶赞专属神秘礼包'
         ]
       }
     ],

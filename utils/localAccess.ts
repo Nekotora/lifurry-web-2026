@@ -17,15 +17,19 @@ export function canAccessLocalAdmin(): boolean {
   return allowRemote || isLocalhost();
 }
 
-export type AuthMode = 'external' | 'internal' | 'disabled';
+export type AuthMode = 'external' | 'internal' | 'oauth' | 'disabled';
 
 export function getAuthMode(): AuthMode {
   const mode = String(env.VITE_AUTH_MODE || '').toLowerCase();
-  if (mode === 'internal' || mode === 'external' || mode === 'disabled') {
+  if (mode === 'internal' || mode === 'external' || mode === 'oauth' || mode === 'disabled') {
     return mode;
   }
   const enabled = getBooleanEnv(env.VITE_AUTH_ENABLED, true);
-  return enabled ? 'external' : 'disabled';
+  return enabled ? 'oauth' : 'disabled';
+}
+
+export function isOAuthMode(): boolean {
+  return getAuthMode() === 'oauth';
 }
 
 export function isAuthEnabled(): boolean {

@@ -7,25 +7,14 @@
   --color-lifurry-black: #2C2C2C;
   --color-lifurry-bg-gray: #F2F2F2;
   --font-heading: "Noto Sans SC", sans-serif;
-  --animate-grid: grid 15s linear infinite;
 }
 
 @theme inline {
-  @keyframes grid {
-    0% {
-      transform: translateY(-50%);
-    }
-    100% {
-      transform: translateY(0);
-    }
-  }
 }
 
 /* Global layout stability - prevent layout shift on narrow screens */
 html {
   width: 100%;
-  overflow: hidden;
-  /* Prevent document scroll */
   height: 100%;
   overscroll-behavior: none;
   /* Prevent bounce */
@@ -37,6 +26,7 @@ html {
   text-size-adjust: 100%;
   /* Prevent pinch zoom on touch devices */
   touch-action: pan-x pan-y;
+  /* Scroll controlled by JavaScript in App.tsx based on current view */
 }
 
 body {
@@ -44,18 +34,17 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  /* Prevent document scroll */
   overscroll-behavior: none;
   /* Prevent bounce */
   background-color: #fdfdf9;
+  /* Scroll controlled by JavaScript in App.tsx based on current view */
 }
 
 /* Root element should fill viewport exactly */
 #root {
   height: 100%;
-  overflow: hidden;
   background-color: #fdfdf9;
+  /* Scroll controlled by JavaScript in App.tsx based on current view */
 }
 
 /* Prevent layout flash during initial render */

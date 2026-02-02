@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FluidBackground from './components/FluidBackground';
 import AIChat from './components/AIChat';
@@ -7,11 +7,20 @@ import MobileMenu from './components/MobileMenu';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import ResidentModal from './components/ResidentModal';
+import OAuthCallback, {
+  isOAuthCallback,
+  getOAuthCode,
+  getStoredOAuthToken,
+  getStoredOAuthAccount,
+  clearOAuthStorage,
+} from './components/OAuthCallback';
+import { RetroGrid } from './components/RetroGrid';
+import { GlowOrb } from './components/AdvancedDecorations';
 import { HomeView, StoryView, NewsView, TicketView, ProfileView } from './views';
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
-import { authApi, User } from './services/api';
-import { buildExternalAuthUrl, getAuthMode, isAuthEnabled } from './utils/localAccess';
+import { authApi, oauthApi, User, OAuthAccount } from './services/api';
+import { buildExternalAuthUrl, getAuthMode, isAuthEnabled, isOAuthMode } from './utils/localAccess';
 
 const App: React.FC = () => {
   const lang: Language = 'cn';
@@ -20,13 +29,16 @@ const App: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '' });
+  const [localProfile, setLocalProfile] = useState({ name: '访客', race: 'Human', bio: '', qq: '', email: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [chatLoginPromptOpen, setChatLoginPromptOpen] = useState(false);
+  const [isOAuthCallbackProcessing, setIsOAuthCallbackProcessing] = useState(false);
+  const [oauthToken, setOauthToken] = useState<string | null>(null);
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
+  const oauthMode = isOAuthMode();
 
   const t = translations[lang];
   const loginPromptText = '请先登录后再使用客服功能';
@@ -35,19 +47,54 @@ const App: React.FC = () => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    
+
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // 检测 OAuth 回调
+  useEffect(() => {
+    if (oauthMode && isOAuthCallback()) {
+      setIsOAuthCallbackProcessing(true);
+    }
+  }, [oauthMode]);
+
+  // 初始化认证状态
   useEffect(() => {
     if (!authEnabled) {
       setIsLoading(false);
       return;
     }
+
     const checkAuth = async () => {
+      // OAuth 模式：从 localStorage 恢复登录状态
+      if (oauthMode) {
+        const storedToken = getStoredOAuthToken();
+        const storedAccount = getStoredOAuthAccount();
+
+        if (storedToken && storedAccount) {
+          setOauthToken(storedToken);
+          // 将 OAuth 账户信息转换为 User 格式
+          const oauthUser: User = {
+            id: storedAccount.uuid,
+            name: storedAccount.username || storedAccount.nickname || '用户',
+            email: storedAccount.email || undefined,
+            phone: storedAccount.phone || undefined,
+            avatar: storedAccount.avatar || undefined,
+            role: storedAccount.administrator ? 'ADMIN' : 'RESIDENT',
+            status: 'ACTIVE',
+            createdAt: new Date(storedAccount.created_at).toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          setUser(oauthUser);
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      // 传统认证模式
       try {
         const response = await authApi.getCurrentUser();
         if (response.success && response.data) {
@@ -61,26 +108,41 @@ const App: React.FC = () => {
       setIsLoading(false);
     };
     checkAuth();
-  }, [authEnabled]);
+  }, [authEnabled, oauthMode]);
 
   useEffect(() => {
-    const overflow = view === 'home' ? 'hidden' : 'auto';
-    const height = view === 'home' ? '100%' : 'auto';
-    document.documentElement.style.overflow = overflow;
-    document.body.style.overflow = overflow;
-    document.body.style.height = height;
     const root = document.getElementById('root');
-    if (root) {
-      (root.style as CSSStyleDeclaration).overflow = overflow;
-      (root.style as CSSStyleDeclaration).height = height;
+    if (view === 'home') {
+      // Home uses PageFlipContainer — disable native scrolling
+      document.documentElement.style.overflow = 'hidden';
+      document.documentElement.style.height = '100%';
+      document.body.style.overflow = 'hidden';
+      document.body.style.height = '100%';
+      if (root) {
+        root.style.overflow = 'hidden';
+        root.style.height = '100%';
+      }
+    } else {
+      // Other pages use native scrolling — clear inline overrides
+      // so the viewport handles scrolling naturally
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.height = 'auto';
+      document.body.style.overflow = '';
+      document.body.style.height = 'auto';
+      if (root) {
+        root.style.overflow = '';
+        root.style.height = 'auto';
+      }
+      window.scrollTo(0, 0);
     }
     return () => {
       document.documentElement.style.overflow = '';
+      document.documentElement.style.height = '';
       document.body.style.overflow = '';
       document.body.style.height = '';
       if (root) {
-        (root.style as CSSStyleDeclaration).overflow = '';
-        (root.style as CSSStyleDeclaration).height = '';
+        root.style.overflow = '';
+        root.style.height = '';
       }
     };
   }, [view]);
@@ -89,7 +151,53 @@ const App: React.FC = () => {
   const isAdmin = authEnabled && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
   const adminUrl = (import.meta as any).env?.VITE_ADMIN_URL || 'http://localhost:7001';
 
+  // OAuth 登录成功处理
+  const handleOAuthSuccess = useCallback((token: string, account: OAuthAccount) => {
+    setOauthToken(token);
+    // 将 OAuth 账户信息转换为 User 格式
+    const oauthUser: User = {
+      id: account.uuid,
+      name: account.username || account.nickname || '用户',
+      email: account.email || undefined,
+      phone: account.phone || undefined,
+      avatar: account.avatar || undefined,
+      role: account.administrator ? 'ADMIN' : 'RESIDENT',
+      status: 'ACTIVE',
+      createdAt: new Date(account.created_at).toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    setUser(oauthUser);
+    setIsOAuthCallbackProcessing(false);
+
+    // 跳转到首页
+    setTimeout(() => {
+      window.location.replace('/');
+    }, 1000);
+  }, []);
+
+  // OAuth 登录失败处理
+  const handleOAuthError = useCallback((error: string) => {
+    console.error('OAuth login failed:', error);
+    setIsOAuthCallbackProcessing(false);
+    // 保持在当前页面，显示错误信息（由 OAuthCallback 组件处理）
+  }, []);
+
   const handleLogin = async (identifier: string, password: string) => {
+    // OAuth 模式：跳转到次元箱授权
+    if (oauthMode) {
+      try {
+        const response = await oauthApi.getAuthorizeUrl();
+        if (response.message === 'success' && response.data?.url) {
+          window.location.href = response.data.url;
+          return true;
+        }
+        throw new Error(response.message || '获取授权链接失败');
+      } catch (error) {
+        throw new Error(error instanceof Error ? error.message : '获取授权链接失败');
+      }
+    }
+
+    // 外部认证模式
     if (authMode === 'external') {
       const url = buildExternalAuthUrl('login');
       if (!url) {
@@ -98,6 +206,8 @@ const App: React.FC = () => {
       window.location.href = url;
       return true;
     }
+
+    // 内部认证模式
     const response = await authApi.login(identifier, password);
     if (response.success && response.data) {
       setUser(response.data.user);
@@ -107,6 +217,12 @@ const App: React.FC = () => {
   };
 
   const handleRegister = async (data: { phone: string; password: string; name: string }) => {
+    // OAuth 模式：同登录，跳转到次元箱授权
+    if (oauthMode) {
+      return handleLogin('', '');
+    }
+
+    // 外部认证模式
     if (authMode === 'external') {
       const url = buildExternalAuthUrl('register') || buildExternalAuthUrl('login');
       if (!url) {
@@ -115,6 +231,8 @@ const App: React.FC = () => {
       window.location.href = url;
       return true;
     }
+
+    // 内部认证模式
     const response = await authApi.register(data);
     if (response.success && response.data) {
       setUser(response.data.user);
@@ -125,7 +243,14 @@ const App: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await authApi.logout();
+      // OAuth 模式：清除本地存储并调用登出接口
+      if (oauthMode && oauthToken) {
+        await oauthApi.logout(oauthToken);
+        clearOAuthStorage();
+        setOauthToken(null);
+      } else {
+        await authApi.logout();
+      }
     } finally {
       setUser(null);
     }
@@ -151,16 +276,26 @@ const App: React.FC = () => {
     setShowAuth(true);
   };
   const profileUser = authEnabled && user
-    ? { name: user.name, race: user.race || 'Human', bio: user.bio || '' }
-    : localProfile;
+    ? { uid: user.id, name: user.name, race: user.race || 'Human', bio: user.bio || '', qq: (user as any).qq || '', email: user.email || '' }
+    : { uid: '', ...localProfile };
 
-  const handleProfileUpdate = (next: { name: string; race: string; bio: string }) => {
+  const handleProfileUpdate = (next: { name: string; race: string; bio: string; qq: string; email: string }) => {
     if (authEnabled && user) {
       setUser((prev) => (prev ? { ...prev, ...next } : prev));
     } else {
       setLocalProfile(next);
     }
   };
+
+  // 显示 OAuth 回调处理页面
+  if (isOAuthCallbackProcessing) {
+    return (
+      <OAuthCallback
+        onSuccess={handleOAuthSuccess}
+        onError={handleOAuthError}
+      />
+    );
+  }
 
   if (isLoading && view !== 'home') {
     return (
@@ -176,6 +311,33 @@ const App: React.FC = () => {
   return (
     <div className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden">
       <FluidBackground />
+
+      {/* 动态背景装饰 - not on home or tickets */}
+      {view !== 'home' && view !== 'tickets' && view !== 'news' && (
+        <>
+          <RetroGrid
+            className="fixed inset-0 z-0"
+            angle={65}
+            cellSize={80}
+            opacity={0.15}
+            lightLineColor="#10b981"
+          />
+          <GlowOrb
+            color="#10b981"
+            size="large"
+            position={{ x: 80, y: 20 }}
+            intensity={0.3}
+            className="fixed z-0"
+          />
+          <GlowOrb
+            color="#DF6D0A"
+            size="medium"
+            position={{ x: 15, y: 70 }}
+            intensity={0.25}
+            className="fixed z-0"
+          />
+        </>
+      )}
 
       <Navbar
         t={t}
@@ -240,29 +402,15 @@ const App: React.FC = () => {
                   return <StoryView t={t} />;
                 case 'news':
                   return <NewsView t={t} />;
-                 case 'profile':
-                  return authEnabled && !isLoggedIn
-                    ? (
-                      <div className="h-screen flex items-center justify-center flex-col gap-6">
-                        <p className="text-emerald-900/50 font-zh">
-                          {loginPromptText}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setShowAuth(true)}
-                          className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
-                        >
-                          {t.nav.login}
-                        </button>
-                      </div>
-                    )
-                    : <ProfileView
+                case 'profile':
+                  /* DEBUG: 临时跳过登录拦截，调试完毕后恢复原逻辑 */
+                  return <ProfileView
                       t={t}
                       user={profileUser}
                       setUser={handleProfileUpdate}
                       setView={setView}
                     />;
-                 case 'tickets':
+                case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
                 default:
                   return <HomeView t={t} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={handleOpenChat} />;
@@ -321,7 +469,7 @@ const App: React.FC = () => {
           t={t}
           onLogin={handleLogin}
           onRegister={handleRegister}
-          authMode={authMode === 'external' ? 'external' : 'internal'}
+          authMode={oauthMode || authMode === 'external' ? 'external' : 'internal'}
         />
       )}
 

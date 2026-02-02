@@ -1,184 +1,567 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ChevronDown, CheckCircle2 } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Translations } from '../i18n';
-import { fetchPageConfig } from '../services/pageConfig';
-import type { StoryBlock, StoryIntroConfig } from './admin/pages/types';
 
 interface StoryViewProps {
   t: Translations;
 }
 
+/* ================================================================
+   Constants
+   ================================================================ */
 
-const BlockHeader: React.FC<{ index: number; label?: string }> = ({ index, label = 'SYSTEM.WORLD' }) => (
-  <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.35em] text-lifurry-gold">
-    <span className="h-px w-10 bg-lifurry-gold/70" />
-    <span className="font-mono">{label}</span>
-    <span className="text-lifurry-black/40 font-mono">#{String(index + 1).padStart(2, '0')}</span>
+const TABS = [
+  { label: '理想城', number: 'NO_01' },
+  { label: '流星雨', number: 'NO_02' },
+  { label: '居民', number: 'NO_03' },
+  { label: '通行证', number: 'NO_04' },
+  { label: '地理', number: 'NO_05' },
+] as const;
+
+const INTRO_TEXT =
+  '狸想城是一座只存在于"印象"中的城市，传说那里充满着奇幻的生物、有趣的故事、神秘的未知。在人类都市中，少有人知道狸想城的存在，而真正去过狸想城的人类更是寥寥无几。';
+
+const TRANSITION = { duration: 0.35, ease: 'easeInOut' } as const;
+
+/* ================================================================
+   Shared Sub-components
+   ================================================================ */
+
+/** 4-pointed smooth-ray star */
+const StarIcon: React.FC<{ color: string; size?: number }> = ({ color, size = 25 }) => (
+  <svg width={size} height={size} viewBox="0 0 26 26" fill="none">
+    <path
+      d="M13 0C14.5 9 17 11.5 26 13C17 14.5 14.5 17 13 26C11.5 17 9 14.5 0 13C9 11.5 11.5 9 13 0Z"
+      fill={color}
+    />
+  </svg>
+);
+
+
+
+/** Orange divider */
+const OrangeDivider: React.FC<{ width?: number | string }> = ({ width = 425 }) => (
+  <div
+    className="h-1 bg-lifurry-orange"
+    style={{ width: typeof width === 'number' ? width : width }}
+  />
+);
+
+/** Tilted polaroid photo frame */
+const TiltedPhoto: React.FC<{
+  rotation?: number;
+  w?: number;
+  h?: number;
+  src?: string;
+  style?: React.CSSProperties;
+}> = ({ rotation = 0, w = 258, h = 345, src, style }) => (
+  <div
+    className="overflow-hidden flex-shrink-0 bg-gray-100"
+    style={{
+      width: w,
+      height: h,
+      transform: `rotate(${rotation}deg)`,
+      border: '8px solid #fff',
+      boxShadow: '0 4px 14px rgba(0,0,0,0.25)',
+      ...style,
+    }}
+  >
+    {src && <img src={src} alt="" className="w-full h-full object-cover" />}
   </div>
 );
 
-const TextBlock: React.FC<{ block: StoryBlock; index: number }> = ({ block, index }) => {
-  const title = block.titleCn;
-  const content = block.contentCn;
+/* ================================================================
+   Sidebar
+   ================================================================ */
 
-  if (!title && !content) return null;
+const SidebarItem: React.FC<{
+  label: string;
+  isActive: boolean;
+  onClick: () => void;
+}> = ({ label, isActive, onClick }) => {
+  const color = isActive ? '#7de8d2' : '#df6d0a';
 
   return (
-    <section className="py-16 md:py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-6 space-y-6">
-        <BlockHeader index={index} />
-        {title && (
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-5xl font-heading font-black text-lifurry-black tracking-tight"
-          >
-            {title}
-          </motion.h2>
-        )}
-        {content && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="text-base md:text-lg text-lifurry-dark/70 leading-relaxed whitespace-pre-line max-w-4xl"
-          >
-            {content}
-          </motion.div>
-        )}
+    <button
+      onClick={onClick}
+      className="relative cursor-pointer outline-none"
+      style={{ width: 160, height: 100 }}
+    >
+      {/* Star wrapper */}
+      <div className="absolute" style={{ left: 0, top: 35, width: 60, height: 60 }}>
+        <AnimatePresence>
+          {isActive && (
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.5, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="absolute rounded-full bg-white"
+              style={{
+                width: 45,
+                height: 45,
+                left: 7.5,
+                top: 7.5,
+                boxShadow:
+                  '0 0 10px 10px rgba(125,232,210,0.5), 0 0 6px 6px rgba(255,224,46,0.35)',
+              }}
+            />
+          )}
+        </AnimatePresence>
+        <div className="absolute z-10" style={{ left: 14, top: 14 }}>
+          <StarIcon color={color} size={32} />
+        </div>
       </div>
-    </section>
+
+      {/* Diagonal line */}
+      <div
+        className="absolute"
+        style={{
+          left: 30,
+          top: 65,
+          width: 140,
+          height: 0,
+          borderTop: `2px dashed ${color}`,
+          transform: 'rotate(-30deg)',
+          transformOrigin: '0 0',
+        }}
+      />
+
+      {/* Label */}
+      <span
+        className="absolute font-bold whitespace-nowrap"
+        style={{
+          left: 68,
+          top: 55,
+          color,
+          fontFamily: '"Noto Sans SC", sans-serif',
+          fontSize: 20,
+          fontWeight: 700,
+          lineHeight: 1,
+          transform: 'rotate(-30deg)',
+          transformOrigin: '0 100%',
+        }}
+      >
+        {label}
+      </span>
+    </button>
   );
 };
 
+/* ================================================================
+   Content Pages
+   ================================================================ */
+
+/** Page 1 - 理想城 */
+const IdealCityPage: React.FC = () => (
+  <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
+    <div className="space-y-3 flex-shrink-0 max-w-full md:max-w-[425px]">
+      <div className="flex items-end justify-between">
+        <img src="/sucai/902.png" alt="Ideal City" className="h-[68px] w-auto object-contain" />
+        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+          EDI 2026-01-29
+        </span>
+      </div>
+      <OrangeDivider width={425} />
+      <p
+        className="text-lifurry-dark text-sm leading-relaxed whitespace-pre-line"
+        style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+      >
+        {'狸想城是一座基于"愿望力量"的城市，起初只是一座漂浮在虚空中的孤岛，一切都只停留于"零散的幻想"。但随着人类世界中越来越多充满梦想的人出现，他们在印象世界所制造的"愿力"也越来越强，狸想城也逐渐变得清晰可见。\n哈雷彗星每次接近太阳时，都会喷射出大量尘埃和碎石，逐渐在轨道上形成一条广阔的"尘埃带"。地球每年在5月和10月穿越这片区域时，这些微小颗粒进入大气层并燃烧，便在夜空中化作规模宏大的流星雨。\n而人类若想进入狸想城，就必须把握住每年"愿望力量"最为集中的窗口期，也正是对应这两场流星雨——10月的猎户座流星雨，以及5月的宝瓶座η流星雨。（至于原因，猜测是每当流星雨来临时许愿的人很多）\n得到电子/纸质邀请函的居民可以前往集合地点，搭乘一辆布满青苔的列车进入到狸想城的世界。但切记要在窗口期内返回，否则将会永远困在印象的世界中。'}
+      </p>
+    </div>
+
+    {/* Photos */}
+    <div
+      className="relative hidden md:block flex-shrink-0"
+      style={{ width: 320, height: 420, marginLeft: 40 }}
+    >
+      <TiltedPhoto
+        rotation={15}
+        w={264}
+        h={341}
+        style={{ position: 'absolute', top: 68, left: 0 }}
+      />
+      <TiltedPhoto
+        rotation={0}
+        w={258}
+        h={345}
+        style={{ position: 'absolute', top: 24, left: 27 }}
+      />
+    </div>
+  </div>
+);
+
+/** Page 2 - 流星雨 */
+const MeteorShowerPage: React.FC = () => (
+  <div className="space-y-3" style={{ maxWidth: 941 }}>
+    <div className="flex items-end justify-between" style={{ maxWidth: 941 }}>
+      <img src="/sucai/903.png" alt="Meteor Shower" className="h-[68px] w-auto object-contain" />
+      <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+        EDI 2026-01-29
+      </span>
+    </div>
+    <OrangeDivider width="100%" />
+    <p
+      className="text-lifurry-dark text-base leading-relaxed"
+      style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+    >
+      猎户座流星雨出现在每年10月，是一场活跃周期从10月上旬持续到11月上旬的流星雨，通常在10月21日前后达到极大。它的母体同样是哈雷彗星。流星的辐射点位于猎户座附近，因此得名。在理想条件下，这场流星雨的理论极大天顶流量通常在每小时15到25颗之间，而在部分年份中，受彗星尘埃密度影响，流量甚至可能短暂上升到每小时40颗以上。猎户座流星雨的一个显著特征是速度极快，流星进入地球大气层时的速度约为每秒66公里，是已知流星雨中速度最快的类型之一。正因为速度极高，它往往能产生明亮的火流星，并留下持续数秒甚至十几秒的烟痕，给人一种猛烈、锋利、仿佛撕裂夜空的视觉感受。最佳观测时间通常在后半夜到清晨，尤其是凌晨两点之后。
+    </p>
+    <p
+      className="text-lifurry-dark text-base leading-relaxed"
+      style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+    >
+      宝瓶座η流星雨发生在每年5月，活跃期大致从4月中旬持续到5月下旬，极大期多出现在5月5日前后。它同样源自哈雷彗星留下的尘埃带，流星的辐射点位于宝瓶座η星附近。与猎户座流星雨一样，这些流星进入大气层时的速度也接近每秒66公里，因此亮度高、轨迹长，火流星出现的比例较大。在北半球，宝瓶座η流星雨在极大期的理论流量通常为每小时20到30颗，而在南半球，由于辐射点高度更高，观测条件更好，流量可达到每小时40到60颗。它的最佳观测时间集中在黎明前的几个小时，往往伴随着天空逐渐泛白的过程，因此常被描述为"在晨光中划过夜空"的流星雨，给人一种苏醒、启程和希望将至的感觉。
+    </p>
+  </div>
+);
+
+/** Page 3 - 居民 */
+const ResidentPage: React.FC = () => (
+  <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
+    {/* Character illustration */}
+    <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486 }}>
+      <img
+        src="/sucai/909.png"
+        alt="雾狸"
+        className="w-full h-full object-contain"
+      />
+    </div>
+
+    {/* Info panel */}
+    <div className="space-y-3 max-w-full md:max-w-[350px]">
+      <div className="flex items-end justify-between">
+        <img src="/sucai/904.png" alt="Residents" className="h-[68px] w-auto object-contain" />
+        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+          EDI 2026-01-29
+        </span>
+      </div>
+      <OrangeDivider width={350} />
+      <p
+        className="text-lifurry-dark text-base leading-relaxed whitespace-pre-line"
+        style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+      >
+        {'比起喧闹的环境，雾狸更倾向于独处的环境。\n他的工作通常都在幕后进行，包括调查人类的居住环境、为整个城市规划、策展、确保接触季和庆典可以正常举行。'}
+      </p>
+    </div>
+  </div>
+);
+
+/** Page 4 - 通行证 */
+const PassportPage: React.FC = () => (
+  <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
+    <div className="space-y-3 flex-shrink-0 max-w-full md:max-w-[425px]">
+      <div className="flex items-end justify-between">
+        <img src="/sucai/905.png" alt="Passport" className="h-[68px] w-auto object-contain" />
+        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+          EDI 2026-01-29
+        </span>
+      </div>
+      <OrangeDivider width={425} />
+      <p
+        className="text-lifurry-dark text-sm leading-relaxed"
+        style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+      >
+        通行证是进入狸想城的必要证件，参与接触季与庆典季的人类需要佩戴证件进入会场。任何美术风格和设定完善度达标的作品都可以在lifury.com上申请成为狸想城居民，成为居民后即可通过网站购买狸想城通行证。
+      </p>
+    </div>
+
+    {/* Photo */}
+    <div
+      className="relative hidden md:block flex-shrink-0"
+      style={{ width: 320, height: 400, marginLeft: 40 }}
+    >
+      <TiltedPhoto
+        rotation={-12}
+        w={264}
+        h={341}
+        style={{ position: 'absolute', top: 0, left: 71 }}
+      />
+    </div>
+  </div>
+);
+
+/** Page 5 - 地理 */
+const GeographyPage: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const LOCATIONS = [
+    { name: '纪念碑区', thumb: '/sucai/910.png', main: '/sucai/911.png' },
+    { name: '登岛中心', thumb: '/sucai/910.png', main: '/sucai/911.png' },
+    { name: '石桥城电梯', thumb: '/sucai/910.png', main: '/sucai/911.png' },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between" style={{ maxWidth: 505 }}>
+        <img src="/sucai/906.png" alt="Geography" className="h-[68px] w-auto object-contain" />
+        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+          EDI 2026-01-29
+        </span>
+      </div>
+      <OrangeDivider width={505} />
+
+      <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
+        <div className="flex-shrink-0 space-y-6 max-w-full md:max-w-[505px]">
+          <p
+            className="text-lifurry-dark text-sm leading-relaxed"
+            style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+          >
+            狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。
+          </p>
+
+          {/* Location carousel */}
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setActiveIndex(prev => (prev - 1 + LOCATIONS.length) % LOCATIONS.length)}
+              className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4 text-gray-400" />
+            </button>
+
+            <div className="flex gap-4 overflow-hidden">
+              {LOCATIONS.map((loc, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveIndex(i)}
+                  className="flex-shrink-0 bg-[#fff7e5] overflow-hidden transition-all duration-300 transform hover:scale-105"
+                  style={{
+                    width: 105,
+                    height: 105,
+                    borderRadius: '0 32px 0 32px',
+                    border: i === activeIndex ? '4px solid #df6d0a' : '4px solid #bdbdbd',
+                    opacity: i === activeIndex ? 1 : 0.7
+                  }}
+                >
+                  <img src={loc.thumb} alt={loc.name} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => setActiveIndex(prev => (prev + 1) % LOCATIONS.length)}
+              className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0"
+            >
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right side: Photo + Label */}
+        <div className="flex flex-col gap-4 items-center">
+          {/* Photo container */}
+          <div
+            className="relative hidden md:block flex-shrink-0 overflow-hidden"
+            style={{ width: 280, height: 370 }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={activeIndex}
+                src={LOCATIONS[activeIndex].main}
+                alt={LOCATIONS[activeIndex].name}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+                className="w-full h-full object-contain absolute inset-0"
+              />
+            </AnimatePresence>
+          </div>
+
+          {/* Location label moved here */}
+          <div className="hidden md:flex items-center gap-2">
+            <div className="w-[3px] bg-lifurry-orange" style={{ height: 20 }} />
+            <span
+              className="text-lifurry-orange text-xs font-medium"
+              style={{ fontFamily: '"Space Grotesk", sans-serif' }}
+            >
+              纪念碑区
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ================================================================
+   Main Component
+   ================================================================ */
+
+const CONTENT_PAGES = [
+  IdealCityPage,
+  MeteorShowerPage,
+  ResidentPage,
+  PassportPage,
+  GeographyPage,
+];
 
 const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
-  const [blocks, setBlocks] = useState<StoryBlock[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [introConfig, setIntroConfig] = useState<StoryIntroConfig | null>(null);
-  const [introReady, setIntroReady] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const touchStartY = useRef(0);
+  const scrollTimeout = useRef<NodeJS.Timeout>();
 
+  const ActiveContent = CONTENT_PAGES[activeTab];
+
+  // Debounce/Throttle helper to prevent rapid firing
+  const handleScrollAction = useCallback((direction: 'up' | 'down') => {
+    if (isScrolling) return;
+
+    if (direction === 'down' && activeTab < TABS.length - 1) {
+      setIsScrolling(true);
+      setActiveTab(prev => prev + 1);
+    } else if (direction === 'up' && activeTab > 0) {
+      setIsScrolling(true);
+      setActiveTab(prev => prev - 1);
+    }
+
+    // Unlock scrolling after transition duration
+    clearTimeout(scrollTimeout.current);
+    scrollTimeout.current = setTimeout(() => {
+      setIsScrolling(false);
+    }, 600); // 0.6s buffer for animation
+  }, [activeTab, isScrolling]);
+
+  // Handle Wheel Events
   useEffect(() => {
-    const loadStoryConfig = async () => {
-      try {
-        setLoading(true);
-        const [storyConfig, pageIntro, fallbackIntro] = await Promise.all([
-          fetchPageConfig<{ blocks?: StoryBlock[] }>('story-config'),
-          fetchPageConfig<StoryIntroConfig>('story-page-intro-config'),
-          fetchPageConfig<StoryIntroConfig>('story-intro-config'),
-        ]);
-        if (storyConfig?.blocks && Array.isArray(storyConfig.blocks)) {
-          const sortedBlocks = [...storyConfig.blocks].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-          setBlocks(sortedBlocks);
+    const handleWheel = (e: WheelEvent) => {
+      // Prevent default to stop page scrolling
+      // We want to hijack the scroll
+      e.preventDefault();
+
+      const threshold = 30;
+      if (Math.abs(e.deltaY) > threshold) {
+        if (e.deltaY > 0) {
+          handleScrollAction('down');
+        } else {
+          handleScrollAction('up');
         }
-        if (pageIntro || fallbackIntro) {
-          setIntroConfig(pageIntro || fallbackIntro);
-        }
-      } catch (error) {
-        console.error('加载世界观配置失败:', error);
-      } finally {
-        setIntroReady(true);
-        setLoading(false);
       }
     };
 
-    loadStoryConfig();
-  }, []);
+    // Add listener to window or specific container if we want to limit scope
+    // But user asked for module-level control, locking the page.
+    // Adding to the container ref would be better but window is safer for hijacking.
+    // To match HomeView full page feel, window listener inside component is effective.
+    const container = document.getElementById('story-view-container');
+    if (container) {
+      container.addEventListener('wheel', handleWheel, { passive: false });
+    }
 
-  
-  const hasConfig = blocks.length > 0;
-  const introTitle = introReady ? introConfig?.titleCn || '' : '';
-  const introContent = introReady ? introConfig?.contentCn || '' : '';
-  const hasIntroTitle = !!introTitle?.trim();
-  const hasIntroContent = !!introContent?.trim();
-  const introVisual = '/images/主页2主体.png';
-  const characterVisual = '/images/云狸 1.png';
-  const accentVisual = '/images/主页2主体右下.png';
+    return () => {
+      if (container) {
+        container.removeEventListener('wheel', handleWheel);
+      }
+    };
+  }, [handleScrollAction]);
 
-  if (loading || !introReady) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-lifurry-dark/60 text-sm font-mono tracking-[0.3em] uppercase">Loading</div>
-      </div>
-    );
-  }
+  // Handle Touch Events
+  useEffect(() => {
+    const container = document.getElementById('story-view-container');
+    if (!container) return;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY.current = e.touches[0].clientY;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault(); // Prevent native scroll
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const touchEndY = e.changedTouches[0].clientY;
+      const diff = touchStartY.current - touchEndY;
+      const threshold = 50;
+
+      if (Math.abs(diff) > threshold) {
+        if (diff > 0) { // Dragged Up -> Scroll Down (Next)
+          handleScrollAction('down');
+        } else { // Dragged Down -> Scroll Up (Prev)
+          handleScrollAction('up');
+        }
+      }
+    };
+
+    container.addEventListener('touchstart', handleTouchStart, { passive: true });
+    container.addEventListener('touchmove', handleTouchMove, { passive: false });
+    container.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      container.removeEventListener('touchstart', handleTouchStart);
+      container.removeEventListener('touchmove', handleTouchMove);
+      container.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [handleScrollAction]);
 
   return (
-    <div className="pt-0 bg-white">
-      <section className="relative w-full overflow-hidden bg-white">
-        <div className="max-w-6xl mx-auto px-6 py-16 md:py-24">
-          <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16">
-            <div className="w-full md:w-1/2 space-y-6">
-              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.35em] text-lifurry-gold">
-                <span className="h-px w-10 bg-lifurry-gold/70" />
-                <span className="font-mono">SYSTEM.WORLD</span>
-              </div>
-              <h1 className="text-4xl md:text-6xl font-heading font-black text-lifurry-black tracking-tight">
-                {hasIntroTitle ? introTitle : '请在后台配置世界观标题'}
-              </h1>
-              <p className="text-base md:text-lg text-lifurry-dark/70 leading-relaxed whitespace-pre-line">
-                {hasIntroContent ? introContent : '请在后台配置世界观简介内容'}
-              </p>
-              {!loading && hasConfig && (
-                <div className="flex items-center gap-2 text-lifurry-orange/80 text-xs uppercase tracking-[0.3em] font-bold">
-                  Scroll
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-              )}
-            </div>
-            <div className="w-full md:w-1/2">
-              <div className="relative w-full max-w-[520px] mx-auto aspect-[4/3]">
-                <img
-                  src={introVisual}
-                  alt={introTitle}
-                  className="absolute inset-0 w-full h-full object-contain"
-                />
-                <img
-                  src={accentVisual}
-                  alt=""
-                  className="absolute w-[38%] right-[6%] bottom-[8%] object-contain opacity-90"
-                />
-                <img
-                  src={characterVisual}
-                  alt="云狸"
-                  className="absolute w-[62%] left-[8%] bottom-[8%] object-contain drop-shadow-[0_10px_25px_rgba(0,0,0,0.15)]"
-                />
-              </div>
-            </div>
+    <div
+      id="story-view-container"
+      className="relative w-full bg-[#fffdfb] overflow-hidden"
+      style={{ height: 'calc(100vh - 80px)' }} // Fit viewport minus header
+    >
+      <div className="max-w-[1440px] mx-auto relative h-full flex flex-col">
+        {/* ── Intro text (fixed across all tabs) ── */}
+        <div className="px-4 pt-16 md:pt-[83px] flex-shrink-0">
+          <p
+            className="md:ml-[338px] max-w-full md:max-w-[764px] text-[#8b8b8b] text-base leading-relaxed"
+            style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+          >
+            {INTRO_TEXT}
+          </p>
+        </div>
+
+        {/* ── Body: Sidebar + Content ── */}
+        <div className="flex flex-col md:flex-row mt-4 flex-1 min-h-0">
+          {/* Mobile tab bar */}
+          <div className="md:hidden flex gap-2 overflow-x-auto px-4 pb-4 hide-scrollbar flex-shrink-0">
+            {TABS.map((tab, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveTab(i)}
+                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors flex-shrink-0 ${i === activeTab
+                  ? 'bg-lifurry-orange text-white'
+                  : 'bg-gray-100 text-lifurry-dark'
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Desktop sidebar */}
+          <div
+            className="hidden md:flex flex-col flex-shrink-0 gap-[23px]"
+            style={{ width: 338, paddingLeft: 0, marginTop: -60 }}
+          >
+            {TABS.map((tab, i) => (
+              <SidebarItem
+                key={i}
+                label={tab.label}
+                isActive={i === activeTab}
+                onClick={() => setActiveTab(i)}
+              />
+            ))}
+          </div>
+
+          {/* Content area */}
+          <div className="flex-1 min-w-0 px-4 md:px-0 md:pr-12 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={TRANSITION}
+                className="h-full"
+              >
+                <ActiveContent />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
-      </section>
-
-      {loading ? (
-        <div className="min-h-[50vh] flex items-center justify-center">
-          <div className="text-lifurry-dark/50">加载中...</div>
-        </div>
-      ) : hasConfig ? (
-        <div className="space-y-0">
-              {blocks.map((block, index) => (
-                <div key={block.id}>
-                  <TextBlock block={block} index={index} />
-                </div>
-              ))}
-        </div>
-      ) : (
-        <div className="min-h-[50vh] flex items-center justify-center px-6 bg-white">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
-            <p className="text-sm uppercase tracking-[0.4em] text-lifurry-gold/70">System.World</p>
-            <p className="text-lg text-lifurry-dark/60">
-              世界观内容正在配置中，请稍后再来查看。
-            </p>
-          </div>
-        </div>
-      )}
-
-      <div className="h-40 flex items-center justify-center bg-white">
-        <p className="text-lifurry-dark/40 font-mono text-sm uppercase tracking-widest flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" /> End of Archive
-        </p>
       </div>
     </div>
   );
