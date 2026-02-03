@@ -10,6 +10,7 @@ export default defineConfig({
     port: 7001,
     strictPort: true,
     host: '0.0.0.0',
+    allowedHosts: ['www.mitanmime.cn', 'localhost', '127.0.0.1', '::1','www.lifurry.com','lifurry.com','lifurry.mitanmime.com'],
     proxy: {
       '/api': {
         target: 'http://localhost:3001',
