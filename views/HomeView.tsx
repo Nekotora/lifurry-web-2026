@@ -8,6 +8,10 @@ import { safeParseJsonObject } from '../utils/safeJson';
 import { fetchPageConfig } from '../services/pageConfig';
 import CarouselInner from './CarouselInner';
 import { PageFlipContainer } from '../components/PageFlipContainer';
+import { ScrollReveal, StaggerContainer, StaggerItem, FloatingElement } from '../components/ScrollAnimations';
+import { ParticleSystem } from '../components/AdvancedDecorations';
+import { MagneticElement } from '../components/EnhancedInteractions';
+import { RetroGrid } from '../components/RetroGrid';
 
 const SECTION_COUNT = 5;
 
@@ -101,6 +105,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
   const [heroConfig, setHeroConfig] = useState<HeroConfig | null>(null);
   const [storyConfig, setStoryConfig] = useState<StoryConfig | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [dataLoaded, setDataLoaded] = useState(false);
   const [hoveredPass, setHoveredPass] = useState<number | null>(null);
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
@@ -115,22 +120,26 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
       try {
         setLoadError(null);
 
-        const guestResponse = await publicApi.getGuests(50);
-        if (guestResponse.success) {
-          const loadedGuests = (guestResponse.data || []).map(contentToResident);
-          setGuests(loadedGuests);
+        const [guestResult, newsResult, ticketsResult, heroResult, storyResult] = await Promise.allSettled([
+          publicApi.getGuests(50),
+          publicApi.getNews(20),
+          publicApi.getTickets(),
+          fetchPageConfig<HeroConfig>('hero-config'),
+          fetchPageConfig<StoryConfig>('story-intro-config'),
+        ]);
+
+        if (guestResult.status === 'fulfilled' && guestResult.value.success) {
+          setGuests((guestResult.value.data || []).map(contentToResident));
         }
 
-        const newsResponse = await publicApi.getNews(20);
-        if (newsResponse.success) {
-          const loadedNews = (newsResponse.data || []).map(contentToNews);
+        if (newsResult.status === 'fulfilled' && newsResult.value.success) {
+          const loadedNews = (newsResult.value.data || []).map(contentToNews);
           loadedNews.sort((a, b) => parseNewsDate(b.date) - parseNewsDate(a.date));
           setNews(loadedNews);
         }
 
-        const ticketsResponse = await publicApi.getTickets();
-        if (ticketsResponse.success) {
-          const loadedTickets = (ticketsResponse.data || [])
+        if (ticketsResult.status === 'fulfilled' && ticketsResult.value.success) {
+          const loadedTickets = (ticketsResult.value.data || [])
             .map((item) => {
               const metadata = safeParseJsonObject(item.metadata);
               let benefits: string[] = [];
@@ -163,24 +172,20 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
           setTickets(loadedTickets);
         }
 
-        try {
-          const cfg = await fetchPageConfig<HeroConfig>('hero-config');
-          if (cfg) setHeroConfig(cfg);
-        } catch (error) {
-          // ignore
+        if (heroResult.status === 'fulfilled' && heroResult.value) {
+          setHeroConfig(heroResult.value);
         }
 
-        try {
-          const cfg = await fetchPageConfig<StoryConfig>('story-intro-config');
-          if (cfg) setStoryConfig(cfg);
-        } catch (error) {
-          // ignore
+        if (storyResult.status === 'fulfilled' && storyResult.value) {
+          setStoryConfig(storyResult.value);
         }
       } catch (error) {
         if (import.meta.env.DEV) {
           console.warn('加载数据失败:', error);
         }
         setLoadError(error instanceof Error ? error.message : '加载数据失败');
+      } finally {
+        setDataLoaded(true);
       }
     };
 
@@ -383,12 +388,14 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             <div className="absolute inset-0 flex items-center justify-center opacity-80 pointer-events-none">
               <img src="/images/bg_dots.png" alt="" className="w-full h-full object-contain scale-150 transform translate-y-3 translate-x-3 md:translate-y-4 md:translate-x-4" />
             </div>
-            <button
-              className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
-              onClick={() => onOpenChat?.()}
-            >
-              <img src="/images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
-            </button>
+            <MagneticElement strength={0.3}>
+              <button
+                className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
+                onClick={() => onOpenChat?.()}
+              >
+                <img src="/images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
+              </button>
+            </MagneticElement>
           </div>
 
           {/* Center Bottom Arrow (Mobile: Smaller, slightly higher) */}
@@ -401,9 +408,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               alt="Discover"
               className="h-4 md:h-6 w-auto object-contain brightness-0 invert opacity-90"
             />
-            <div className="animate-bounce">
+            <FloatingElement intensity="medium" duration={2}>
               <img src="/images/arrow_down.png" alt="Scroll Down" className="w-8 md:w-10 h-auto object-contain" />
-            </div>
+            </FloatingElement>
           </div>
         </section>
 
@@ -414,33 +421,42 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               {/* Left Content */}
               <div className="w-full md:w-1/2 flex flex-col gap-3 md:gap-5 relative items-center md:items-start text-center md:text-left flex-shrink-0">
                 {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
-                <div className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
-                  <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
-                  <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
-                  <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
-                </div>
+                <ScrollReveal direction="up" delay={0.1}>
+                  <div className="flex items-start gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
+                    <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-12 md:h-14 object-contain flex-shrink-0" style={{ maxWidth: '60vw', height: 'auto' }} />
+                    <img src="/images/关于狸想城2.png" alt="Decoration" className="h-14 md:h-16 object-contain mt-1 md:mt-2 opacity-70 flex-shrink-0" />
+                    <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-4 md:h-6 object-contain mt-2 md:mt-2 flex-shrink-0 hidden md:block" />
+                  </div>
+                </ScrollReveal>
 
                 {/* WELCOME badge */}
-                <div className="w-full flex justify-center md:justify-start">
-                  <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
-                </div>
+                <ScrollReveal direction="up" delay={0.2}>
+                  <div className="w-full flex justify-center md:justify-start">
+                    <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
+                  </div>
+                </ScrollReveal>
 
-                <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
-                  {hasStoryText ? storyText : '请在后台「主页模块」中配置关于狸想城文案'}
-                </p>
+                <ScrollReveal direction="up" delay={0.3}>
+                  <p className="text-lifurry-black/60 text-sm md:text-lg leading-relaxed max-w-md px-4 md:px-0 h-auto md:h-[120px] line-clamp-3 md:line-clamp-none">
+                    {hasStoryText ? storyText : dataLoaded ? '请在后台「主页模块」中配置关于狸想城文案' : '\u00A0'}
+                  </p>
+                </ScrollReveal>
 
                 {/* Button - using image */}
-                <button
-                  onClick={() => setView('story')}
-                  className="mt-2 md:mt-2 hover:scale-105 transition-transform"
-                >
-                  <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
-                </button>
+                <ScrollReveal direction="up" delay={0.4}>
+                  <button
+                    onClick={() => setView('story')}
+                    className="mt-2 md:mt-2 hover:scale-105 transition-transform"
+                  >
+                    <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
+                  </button>
+                </ScrollReveal>
               </div>
 
               {/* Right Content - Character Illustration */}
               <div className="w-full md:w-1/2 relative flex justify-center items-center mt-2 md:mt-0 flex-grow min-h-0">
                 {/* Container for the illustration composition - Responsive Scaling */}
+                <ScrollReveal direction="right" delay={0.3} duration={0.6}>
                 <div className="relative w-[300px] h-[280px] md:w-[520px] md:h-[480px] scale-75 md:scale-100 origin-center md:origin-top">
 
                   {/* Orange background shape - Layer 1 */}
@@ -480,7 +496,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   />
 
                   {/* Star decoration - bottom left */}
-                  <img
+                  <motion.img
+                    animate={{ y: [-3, 3, -3], rotate: [0, 5, 0, -5, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
                     src="/images/star_decoration.png"
                     alt=""
                     className="absolute z-20 w-[27%] object-contain"
@@ -491,7 +509,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   />
 
                   {/* Star decoration - top right */}
-                  <img
+                  <motion.img
+                    animate={{ y: [2, -2, 2], rotate: [0, -4, 0, 4, 0] }}
+                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                     src="/images/star_decoration.png"
                     alt=""
                     className="absolute z-20 w-[25%] object-contain"
@@ -514,6 +534,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     <img src="/images/SYSTEM.World (search).png" alt="SYSTEM.World" className="h-3 object-contain opacity-70 scale-75 md:scale-100 origin-left" />
                   </div>
                 </div>
+                </ScrollReveal>
               </div>
             </div>
           </div>
@@ -527,6 +548,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
         >
           {/* Scaled Container - Responsive Scaling */}
           <div className="relative w-full h-full md:origin-top-left md:w-[111.111%] md:scale-90">
+            <ParticleSystem particleCount={15} speed="slow" size="small" colors={['#10b981', '#DF6D0A', '#34d399']} className="z-0 opacity-40" />
 
             <img
               src="/images/sucai3/右侧栏.png"
@@ -544,12 +566,15 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               }}
             />
 
-            {/* Grid Background - Adjusted height */}
+            {/* Grid Background - Animated RetroGrid */}
             <div className="absolute bottom-0 md:-bottom-[10%] left-0 right-0 h-[25%] md:h-[33%] pointer-events-none z-0">
-              <img
-                src="/images/sucai3/透视网格背景.png"
-                alt=""
-                className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
+              <RetroGrid
+                className="w-full h-full"
+                angle={65}
+                cellSize={60}
+                opacity={0.8}
+                lightLineColor="rgba(156, 163, 175, 0.3)"
+                darkLineColor="rgba(156, 163, 175, 0.3)"
               />
             </div>
 
@@ -558,37 +583,41 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               key="guest-committee-container"
               className="absolute left-1/2 -translate-x-1/2 top-[14%] md:left-auto md:translate-x-0 md:right-[5%] md:top-[33%] flex flex-col items-center md:items-start gap-1 z-20 pointer-events-none scale-100 md:scale-100 origin-top"
             >
-              {/* Top: Large Title "嘉宾委员会" (Restored) */}
-              <img
-                src="/images/sucai3/嘉宾委员会.png"
-                alt="Guest Committee"
-                className="h-24 md:h-20 object-contain w-auto min-w-[240px] md:min-w-0 md:w-[220px]"
-              />
+              <ScrollReveal direction="up" delay={0.1}>
+                {/* Top: Large Title "嘉宾委员会" (Restored) */}
+                <img
+                  src="/images/sucai3/嘉宾委员会.png"
+                  alt="Guest Committee"
+                  className="h-24 md:h-20 object-contain w-auto min-w-[240px] md:min-w-0 md:w-[220px]"
+                />
+              </ScrollReveal>
 
-              <div className="hidden md:flex items-start gap-1.5 mt-1 pl-1">
-                <div className="flex flex-col gap-1.5">
-                  {/* Square (Guest Committee 2) - Larger */}
+              <ScrollReveal direction="up" delay={0.25}>
+                <div className="hidden md:flex items-start gap-1.5 mt-1 pl-1">
+                  <div className="flex flex-col gap-1.5">
+                    {/* Square (Guest Committee 2) - Larger */}
+                    <img
+                      src="/images/sucai3/嘉宾委员会2.png"
+                      alt=""
+                      className="w-16 h-16 object-contain"
+                    />
+
+                    {/* Text (Guest Committee 4) - Below Square */}
+                    <img
+                      src="/images/sucai3/嘉宾委员会4.png"
+                      alt="ALL PAWS ON DECK"
+                      className="w-16 h-auto object-contain opacity-60"
+                    />
+                  </div>
+
+                  {/* Shapes (Guest Committee 3) - Right of 2, Same Height */}
                   <img
-                    src="/images/sucai3/嘉宾委员会2.png"
+                    src="/images/sucai3/嘉宾委员会3.png"
                     alt=""
-                    className="w-16 h-16 object-contain"
-                  />
-
-                  {/* Text (Guest Committee 4) - Below Square */}
-                  <img
-                    src="/images/sucai3/嘉宾委员会4.png"
-                    alt="ALL PAWS ON DECK"
-                    className="w-16 h-auto object-contain opacity-60"
+                    className="h-16 w-auto object-contain"
                   />
                 </div>
-
-                {/* Shapes (Guest Committee 3) - Right of 2, Same Height */}
-                <img
-                  src="/images/sucai3/嘉宾委员会3.png"
-                  alt=""
-                  className="h-16 w-auto object-contain"
-                />
-              </div>
+              </ScrollReveal>
             </div>
 
             {/* Bottom Right Decoration (Decoration.png) */}
@@ -632,7 +661,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     return <CarouselInner guests={displayGuests} />;
                   })()}
                 </div>
-                {!hasGuests && (
+                {!hasGuests && dataLoaded && (
                   <div className="absolute inset-0 flex items-center justify-center text-lifurry-black/50 text-xs md:text-sm tracking-[0.3em] uppercase">
                     请在后台「主页模块」添加嘉宾
                   </div>
@@ -644,12 +673,15 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
         {/* Entry Pass Section - Full Screen Page 4 */}
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex-shrink-0">
-          {/* Grid Background - Same as Page 3 */}
+          {/* Grid Background - Animated RetroGrid */}
           <div className="absolute bottom-0 left-0 right-0 h-[33%] pointer-events-none z-0">
-            <img
-              src="/images/sucai3/透视网格背景.png"
-              alt=""
-              className="w-full h-full object-fill object-bottom opacity-80 brightness-90 saturate-200"
+            <RetroGrid
+              className="w-full h-full"
+              angle={65}
+              cellSize={60}
+              opacity={0.8}
+              lightLineColor="rgba(156, 163, 175, 0.3)"
+              darkLineColor="rgba(156, 163, 175, 0.3)"
             />
           </div>
 
@@ -658,48 +690,50 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
             {/* Header Area - HIDDEN on Mobile */}
             <div className="hidden md:flex absolute md:top-[20%] md:left-[18%] md:flex-row md:w-auto gap-4 z-20">
-
-              {/* Title Group */}
-              <div className="flex items-center gap-2 md:gap-4 scale-75 md:scale-100 origin-center md:origin-left">
-                {/* Title */}
-                <img
-                  src="/images/sucai4/入城通行证.png"
-                  alt="Entry Pass Banner"
-                  className="h-14 md:h-18 object-contain"
-                />
-                {/* Title Right Decoration */}
-                <img
-                  src="/images/sucai4/入城通行证2.png"
-                  alt="Decoration"
-                  className="h-10 md:h-14 object-contain"
-                />
-              </div>
+              <ScrollReveal direction="up" delay={0.1}>
+                {/* Title Group */}
+                <div className="flex items-center gap-2 md:gap-4 scale-75 md:scale-100 origin-center md:origin-left">
+                  {/* Title */}
+                  <img
+                    src="/images/sucai4/入城通行证.png"
+                    alt="Entry Pass Banner"
+                    className="h-14 md:h-18 object-contain"
+                  />
+                  {/* Title Right Decoration */}
+                  <img
+                    src="/images/sucai4/入城通行证2.png"
+                    alt="Decoration"
+                    className="h-10 md:h-14 object-contain"
+                  />
+                </div>
+              </ScrollReveal>
 
               {/* Ticket Center Button */}
-              <div className="ml-auto pointer-events-auto">
-                <button
-                  className="hover:scale-105 transition-transform"
-                  onClick={() => setView('tickets')}
-                >
-                  <img
-                    src="/images/sucai4/前往票务中心按钮.png"
-                    alt="Ticket Center"
-                    className="h-14 object-contain"
-                  />
-                </button>
-              </div>
+              <ScrollReveal direction="right" delay={0.3}>
+                <div className="ml-auto pointer-events-auto">
+                  <button
+                    className="hover:scale-105 transition-transform"
+                    onClick={() => setView('tickets')}
+                  >
+                    <img
+                      src="/images/sucai4/前往票务中心按钮.png"
+                      alt="Ticket Center"
+                      className="h-14 object-contain"
+                    />
+                  </button>
+                </div>
+              </ScrollReveal>
             </div>
 
             {/* Center Cards - Vertical column on Mobile, fits screen */}
-            {/* Center Cards - Vertical column on Mobile, fits screen */}
-            <div className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto">
+            <StaggerContainer staggerDelay={0.15} className="absolute top-[54%] -translate-y-1/2 md:top-[55%] lg:top-[58%] left-1/2 -translate-x-1/2 md:-translate-y-1/2 flex flex-col md:flex-row flex-nowrap items-center justify-center gap-2 md:gap-16 z-30 w-full px-4 md:px-0 scale-75 md:scale-100 origin-center h-auto">
               {hasTickets ? (
                 displayTickets.map((item, index) => {
                   const isSelected = hoveredPass === index;
                   return (
+                    <StaggerItem key={index} className="flex-shrink-0">
                     <div
-                      key={index}
-                      className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer flex-shrink-0 group origin-center"
+                      className="relative flex flex-col items-center gap-2 md:gap-6 cursor-pointer group origin-center"
                       onMouseEnter={() => setHoveredPass(index)}
                       onMouseLeave={() => setHoveredPass(null)}
                       onClick={() => setView('tickets')}
@@ -768,14 +802,15 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     `}
                       />
                     </div>
+                    </StaggerItem>
                   );
                 })
-              ) : (
+              ) : dataLoaded ? (
                 <div className="text-lifurry-black/50 text-xs md:text-sm tracking-[0.3em] uppercase">
                   请在后台「主页模块」配置主页票务
                 </div>
-              )}
-            </div>
+              ) : null}
+            </StaggerContainer>
 
             {/* Decorations */}
 
@@ -816,28 +851,30 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
         <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start bg-white overflow-hidden flex flex-col justify-center flex-shrink-0">
           <div className="relative w-full h-full max-w-[1600px] mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-4 md:pb-12 flex flex-col">
             {/* Header Row - Responsive - Centered on Mobile */}
-            <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 mb-4 md:mb-8 relative z-20">
-              {/* Title Group - Centered, hide extras on mobile */}
-              <div className="flex items-center justify-center gap-2 md:gap-4 h-auto md:h-16 shrink-0">
-                <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-12 md:h-full w-auto object-contain" />
-                <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-2" />
-                <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[58px] w-auto object-contain self-center" />
-              </div>
+            <ScrollReveal direction="up" delay={0.1} className="mb-4 md:mb-8 relative z-20">
+              <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6">
+                {/* Title Group - Centered, hide extras on mobile */}
+                <div className="flex items-center justify-center gap-2 md:gap-4 h-auto md:h-16 shrink-0">
+                  <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-12 md:h-full w-auto object-contain" />
+                  <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-2" />
+                  <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[58px] w-auto object-contain self-center" />
+                </div>
 
-              {/* Read All Button - Below Title on Mobile */}
-              <div className="md:ml-auto static mt-2 md:mt-0">
-                <button
-                  className="hover:scale-105 transition-transform"
-                  onClick={() => setView('news')}
-                >
-                  <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
-                </button>
+                {/* Read All Button - Below Title on Mobile */}
+                <div className="md:ml-auto static mt-2 md:mt-0">
+                  <button
+                    className="hover:scale-105 transition-transform"
+                    onClick={() => setView('news')}
+                  >
+                    <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
+                  </button>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             <div className="flex flex-col md:flex-row gap-4 md:gap-16 flex-grow relative z-20 overflow-y-auto md:overflow-visible">
               {/* Left Column - Featured Content (Visible Image on Mobile) */}
-              <div className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0">
+              <ScrollReveal direction="left" delay={0.2} className="flex w-full md:w-[60%] relative h-[240px] md:h-[660px] items-center md:pl-[29px] md:pr-[29px] md:-ml-4 md:-mr-4 mt-0 md:mt-[-26px] mb-0 md:mb-[-26px] scale-100 md:scale-100 origin-top shrink-0">
 
                 {/* Layer 1: The L-Shape Border Image (Hidden on small mobile if needed, or scaled) */}
                 <div className="relative h-[85%] z-0 hidden md:block">
@@ -874,11 +911,11 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                         alt="News Featured"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 mx-0 md:mx-[3px] my-0"
                       />
-                    ) : (
+                    ) : dataLoaded ? (
                       <div className="w-full h-full flex items-center justify-center text-lifurry-black/40 text-xs md:text-sm tracking-[0.3em] uppercase">
                         请在后台「城中快报」发布新闻
                       </div>
-                    )}
+                    ) : null}
                   </div>
 
                   {/* Controls & Title Area - "Embedded" - HIDDEN on Mobile per user request */}
@@ -910,57 +947,58 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                         <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
                           {/* Title - Responsive width/height removal */}
                           <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
-                            {activeHomeNews?.title || '暂无可展示的新闻标题'}
+                            {activeHomeNews?.title || (dataLoaded ? '暂无可展示的新闻标题' : '\u00A0')}
                           </h3>
 
                           {/* Description */}
                           <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
-                            {activeHomeNews?.excerpt || '请在后台「城中快报」添加新闻正文'}
+                            {activeHomeNews?.excerpt || (dataLoaded ? '请在后台「城中快报」添加新闻正文' : '\u00A0')}
                           </p>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Right Column - News List (Responsive Width) */}
-              <div className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
+              <StaggerContainer staggerDelay={0.1} className="w-full md:w-[40%] flex flex-col gap-3 md:gap-5 pt-0 md:pt-8 relative z-20 pb-20 md:pb-0">
                 {hasHomeNews ? (
                   homeNews.map((item, idx) => {
                     const newsItem = item;
 
                     return (
-                      <div
-                        key={idx}
-                        className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
-                        onClick={() => setActiveNewsIndex(idx)}
-                      >
-                        <img
-                          src="/images/sucai5/快报条条背景.png"
-                          alt="Background"
-                          className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
-                        />
-                        <div className="relative z-10 pl-6 pr-4 md:px-8 py-3 md:py-5 flex flex-col justify-center h-full">
-                          <h4 className="font-bold text-sm md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-full">
-                            {newsItem.title}
-                          </h4>
-                          <p className="text-[11px] md:text-xs text-gray-400 mt-0.5 md:mt-1 truncate w-full">
-                            {newsItem.excerpt}
-                          </p>
+                      <StaggerItem key={idx}>
+                        <div
+                          className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
+                          onClick={() => setActiveNewsIndex(idx)}
+                        >
+                          <img
+                            src="/images/sucai5/快报条条背景.png"
+                            alt="Background"
+                            className="absolute inset-0 w-full h-full object-fill drop-shadow-sm"
+                          />
+                          <div className="relative z-10 pl-6 pr-4 md:px-8 py-3 md:py-5 flex flex-col justify-center h-full">
+                            <h4 className="font-bold text-sm md:text-lg text-lifurry-black group-hover:text-lifurry-orange transition-colors truncate w-full">
+                              {newsItem.title}
+                            </h4>
+                            <p className="text-[11px] md:text-xs text-gray-400 mt-0.5 md:mt-1 truncate w-full">
+                              {newsItem.excerpt}
+                            </p>
+                          </div>
+                          {idx === activeNewsIndex && (
+                            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
+                          )}
                         </div>
-                        {idx === activeNewsIndex && (
-                          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-lifurry-orange z-20" />
-                        )}
-                      </div>
+                      </StaggerItem>
                     );
                   })
-                ) : (
+                ) : dataLoaded ? (
                   <div className="relative w-full h-[80px] md:h-[100px] flex items-center justify-center text-lifurry-black/40 text-xs md:text-sm tracking-[0.3em] uppercase">
                     暂无新闻
                   </div>
-                )}
-              </div>
+                ) : null}
+              </StaggerContainer>
             </div>
 
             {/* Bottom Right Decor - Hidden on Mobile */}
