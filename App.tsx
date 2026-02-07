@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FluidBackground from './components/FluidBackground';
 import AIChat from './components/AIChat';
@@ -36,12 +36,27 @@ const App: React.FC = () => {
   const [chatLoginPromptOpen, setChatLoginPromptOpen] = useState(false);
   const [isOAuthCallbackProcessing, setIsOAuthCallbackProcessing] = useState(false);
   const [oauthToken, setOauthToken] = useState<string | null>(null);
+  const [bgReady, setBgReady] = useState(false);
+  const bgTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const authMode = getAuthMode();
   const authEnabled = isAuthEnabled();
   const oauthMode = isOAuthMode();
 
   const t = translations[lang];
   const loginPromptText = '请先登录后再使用客服功能';
+
+  // Delay background decorations until content transition finishes
+  useEffect(() => {
+    clearTimeout(bgTimerRef.current);
+    const needsBg = view !== 'home' && view !== 'tickets' && view !== 'news';
+    if (needsBg) {
+      setBgReady(false);
+      bgTimerRef.current = setTimeout(() => setBgReady(true), 450);
+    } else {
+      setBgReady(false);
+    }
+    return () => clearTimeout(bgTimerRef.current);
+  }, [view]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -112,8 +127,8 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const root = document.getElementById('root');
-    if (view === 'home') {
-      // Home uses PageFlipContainer — disable native scrolling
+    if (view === 'home' || view === 'story') {
+      // Home & Story use their own scroll handling — disable native scrolling
       document.documentElement.style.overflow = 'hidden';
       document.documentElement.style.height = '100%';
       document.body.style.overflow = 'hidden';
@@ -312,32 +327,39 @@ const App: React.FC = () => {
     <div className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden">
       <FluidBackground />
 
-      {/* 动态背景装饰 - not on home or tickets */}
-      {view !== 'home' && view !== 'tickets' && view !== 'news' && (
-        <>
-          <RetroGrid
-            className="fixed inset-0 z-0"
-            angle={65}
-            cellSize={80}
-            opacity={0.15}
-            lightLineColor="#10b981"
-          />
-          <GlowOrb
-            color="#10b981"
-            size="large"
-            position={{ x: 80, y: 20 }}
-            intensity={0.3}
-            className="fixed z-0"
-          />
-          <GlowOrb
-            color="#DF6D0A"
-            size="medium"
-            position={{ x: 15, y: 70 }}
-            intensity={0.25}
-            className="fixed z-0"
-          />
-        </>
-      )}
+      {/* 动态背景装饰 - not on home or tickets, delayed until content ready */}
+      <AnimatePresence>
+        {bgReady && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <RetroGrid
+              className="fixed inset-0 z-0"
+              angle={65}
+              cellSize={80}
+              opacity={0.15}
+              lightLineColor="#10b981"
+            />
+            <GlowOrb
+              color="#10b981"
+              size="large"
+              position={{ x: 80, y: 20 }}
+              intensity={0.3}
+              className="fixed z-0"
+            />
+            <GlowOrb
+              color="#DF6D0A"
+              size="medium"
+              position={{ x: 15, y: 70 }}
+              intensity={0.25}
+              className="fixed z-0"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Navbar
         t={t}
@@ -364,18 +386,21 @@ const App: React.FC = () => {
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <main className={`min-h-screen transition-all duration-500 ${view === 'home' ? '' : 'pt-[80px]'}`}>
+      <main className={`min-h-screen transition-all duration-500 bg-[#fdfdf9] ${view === 'home' ? '' : 'pt-[80px]'}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={view}
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={view === 'story'
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 20, scale: 0.98 }
+            }
             animate={{
               opacity: 1,
               y: 0,
               scale: 1,
               transition: {
                 duration: 0.6,
-                ease: [0.25, 0.46, 0.45, 0.94], // Custom cubic-bezier for smooth motion
+                ease: [0.25, 0.46, 0.45, 0.94],
                 opacity: { duration: 0.4 },
                 y: { duration: 0.5 },
                 scale: { duration: 0.6, delay: 0.1 }
@@ -387,7 +412,7 @@ const App: React.FC = () => {
               scale: 1.02,
               transition: {
                 duration: 0.4,
-                ease: [0.55, 0.055, 0.675, 0.19], // Smooth exit
+                ease: [0.55, 0.055, 0.675, 0.19],
                 opacity: { duration: 0.3 },
                 y: { duration: 0.4 },
                 scale: { duration: 0.3 }
@@ -420,7 +445,7 @@ const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      {view !== 'home' && <Footer t={t} />}
+      {view !== 'home' && view !== 'story' && view !== 'profile' && <Footer t={t} />}
 
       <AnimatePresence>
         {chatLoginPromptOpen && (

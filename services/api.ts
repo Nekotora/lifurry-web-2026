@@ -603,6 +603,67 @@ export const publicApi = {
   getPageConfig: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
     return publicApi.getContentBySlug(slug);
   },
+
+  /** 获取世界观标签页配置 */
+  getWorldviewConfig: async (): Promise<{ success: boolean; data?: Record<string, unknown> }> => {
+    try {
+      const result = await publicApi.getContentBySlug('worldview-tabs-config');
+      if (result.success && result.data?.metadata) {
+        try {
+          const parsed = JSON.parse(result.data.metadata);
+          return { success: true, data: parsed };
+        } catch {
+          return { success: false };
+        }
+      }
+      return { success: false };
+    } catch (error) {
+      console.error('获取世界观配置失败:', error);
+      return { success: false };
+    }
+  },
+
+  /** 获取城中快报页面配置 */
+  getNewsPageConfig: async (): Promise<{ success: boolean; data?: Record<string, unknown> }> => {
+    try {
+      const result = await publicApi.getContentBySlug('news-page-config');
+      if (result.success && result.data?.metadata) {
+        try {
+          const parsed = JSON.parse(result.data.metadata);
+          return { success: true, data: parsed };
+        } catch {
+          return { success: false };
+        }
+      }
+      return { success: false };
+    } catch (error) {
+      console.error('获取新闻页面配置失败:', error);
+      return { success: false };
+    }
+  },
+
+  /** 获取票务大厅展会须知新闻 */
+  getTicketNotices: async (limit = 10): Promise<{ success: boolean; data: Content[] }> => {
+    try {
+      const result = await publicApi.getNews(limit);
+      if (result.success && result.data) {
+        // 过滤出标记为展会须知的新闻
+        const notices = result.data.filter((item) => {
+          try {
+            const metadata = JSON.parse(item.metadata || '{}');
+            return metadata.showInTicketNotice === true;
+          } catch {
+            return false;
+          }
+        });
+        return { success: true, data: notices };
+      }
+      return { success: false, data: [] };
+    } catch (error) {
+      console.error('获取展会须知失败:', error);
+      return { success: false, data: [] };
+    }
+  },
 };
 
 

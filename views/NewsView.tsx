@@ -5,6 +5,8 @@ import { Translations } from '../i18n';
 import { NewsItem } from '../types';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
+import type { NewsPageConfig, NewsCategoryConfig } from './admin/pages/types';
+import { getDefaultNewsPageConfig } from './admin/pages/types';
 
 interface NewsViewProps {
   t: Translations;
@@ -12,10 +14,14 @@ interface NewsViewProps {
 
 function contentToNews(content: Content): NewsItem {
   const metadata = safeParseJsonObject(content.metadata);
+  // 统一日期格式为点号分隔 (2026.01.12)
+  let dateStr = metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN');
+  // 将斜杠和横杠统一替换为点号
+  dateStr = dateStr.replace(/[\/\-]/g, '.');
   return {
     id: content.id,
     category: metadata.category || '公告',
-    date: metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN').replace(/\//g, '.'),
+    date: dateStr,
     title: content.titleCn,
     excerpt: content.contentCn || '',
     image: content.image || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
@@ -34,13 +40,15 @@ function parseNewsDate(value: string): number {
   return Number.isNaN(fallback) ? 0 : fallback;
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
+// 默认分类颜色（后备）
+const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
   '公告': '#df6d0a',
   '活动': '#df0a43',
   '新闻': '#7de8d2',
+  '回顾': '#ac9b75',
+  '市集': '#5c5e48',
+  '社区': '#6b7280',
 };
-
-const TABS = ['最新', '公告', '活动', '新闻'] as const;
 
 const NewsView: React.FC<NewsViewProps> = ({ t }) => {
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -49,24 +57,61 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<string>('最新');
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
-  const pageSize = 10;
+  const [pageConfig, setPageConfig] = useState<NewsPageConfig>(getDefaultNewsPageConfig());
+
+  // 从配置生成颜色映射
+  const categoryColors = useMemo(() => {
+    const colors: Record<string, string> = { ...DEFAULT_CATEGORY_COLORS };
+    pageConfig.categories.forEach((cat) => {
+      colors[cat.name] = cat.color;
+    });
+    return colors;
+  }, [pageConfig.categories]);
+
+  // 生成标签栏（最新 + 配置中 showInTabs 的分类）
+  const tabs = useMemo(() => {
+    const tabNames = ['最新'];
+    pageConfig.categories
+      .filter((cat) => cat.showInTabs)
+      .forEach((cat) => tabNames.push(cat.name));
+    return tabNames;
+  }, [pageConfig.categories]);
+
+  const pageSize = pageConfig.pageSize || 10;
 
   useEffect(() => {
-    const loadNews = async () => {
+    const loadData = async () => {
       setLoading(true);
       setLoadError(null);
+
       try {
-        const response = await publicApi.getNews(20);
-        if (response.success) {
-          const loaded = (response.data || []).map(contentToNews);
+        // 并行加载配置和新闻
+        const [configResult, newsResult] = await Promise.all([
+          publicApi.getNewsPageConfig(),
+          publicApi.getNews(50),
+        ]);
+
+        // 处理配置
+        if (configResult.success && configResult.data) {
+          const defaultConfig = getDefaultNewsPageConfig();
+          setPageConfig({
+            ...defaultConfig,
+            ...configResult.data,
+            categories: (configResult.data as any).categories || defaultConfig.categories,
+          } as NewsPageConfig);
+        }
+
+        // 处理新闻
+        if (newsResult.success) {
+          const loaded = (newsResult.data || []).map(contentToNews);
           loaded.sort((a, b) => parseNewsDate(b.date) - parseNewsDate(a.date));
           setNews(loaded);
-          return;
+        } else {
+          setNews([]);
+          setLoadError('获取新闻失败');
         }
-        setNews([]);
-        setLoadError('获取新闻失败');
       } catch (error) {
-        console.error('加载新闻失败:', error);
+        console.error('加载数据失败:', error);
         setNews([]);
         setLoadError(error instanceof Error ? error.message : '加载新闻失败');
       } finally {
@@ -74,7 +119,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
       }
     };
 
-    loadNews();
+    loadData();
   }, []);
 
   const filteredNews = useMemo(() => {
@@ -86,7 +131,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
   const currentPage = Math.min(page, totalPages);
   const currentNews = useMemo(
     () => filteredNews.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [filteredNews, currentPage]
+    [filteredNews, currentPage, pageSize]
   );
 
   useEffect(() => {
@@ -175,7 +220,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
                 <span
                   className="text-white text-base font-medium flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: CATEGORY_COLORS[selectedNews.category] || '#df6d0a',
+                    backgroundColor: categoryColors[selectedNews.category] || '#df6d0a',
                     borderRadius: '12px 0 12px 0',
                     padding: '0 16px',
                     lineHeight: '28px',
@@ -213,14 +258,9 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
         ) : (
           /* List View */
           <>
-            {/* Added Image 90 - Absolute Positioned (Keep visible in list view, or hide? 
-                User said "inside needs to be same content", implying complete view switch. 
-                Let's keep the image and tabs ONLY for List View as per standard master-detail resource structure) 
-            */}
-
             {/* Tab bar */}
             <div className="flex items-center">
-              {TABS.map(tab => (
+              {tabs.map(tab => (
                 <button
                   key={tab}
                   onClick={() => { setActiveTab(tab); setPage(1); }}
@@ -310,7 +350,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
                           <span
                             className="text-white text-base font-medium flex items-center justify-center shrink-0"
                             style={{
-                              backgroundColor: CATEGORY_COLORS[item.category] || '#df6d0a',
+                              backgroundColor: categoryColors[item.category] || '#df6d0a',
                               borderRadius: '12px 0 12px 0',
                               padding: '0 16px',
                               lineHeight: '28px',

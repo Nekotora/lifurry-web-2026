@@ -17,6 +17,7 @@ interface TicketCardData {
   price: string;
   originalPrice?: string;
   image?: string;
+  benefits: BenefitDisplay[];
 }
 
 interface BenefitDisplay {
@@ -31,6 +32,14 @@ const TIER_BADGE_COLORS = ['#45c4ea', '#e059f8', '#fa9020'];
 const TIER_BG_IMAGES = ['/images/98.png', '/images/99.png', '/images/100.png'];
 const TIER_COVER_IMAGES = ['/images/93.png', '/images/94.png', '/images/95.png'];
 
+/** Map API color names to hex values */
+const BENEFIT_COLOR_MAP: Record<string, string> = {
+  blue: '#45c3ea',
+  purple: '#e059f8',
+  orange: '#fa9020',
+};
+const BENEFIT_COLOR_ORDER: Record<string, number> = { '#45c3ea': 0, '#e059f8': 1, '#fa9020': 2 };
+
 /** Benefits grouped by tier, matching the Pencil design exactly */
 const TIER_BENEFITS: string[][] = [
   // Tier 0 — Basic (blue #45c3ea)
@@ -42,9 +51,9 @@ const TIER_BENEFITS: string[][] = [
 ];
 
 const DEFAULT_TICKETS: TicketCardData[] = [
-  { name: '普通票权益包', price: '￥298', originalPrice: '￥338' },
-  { name: '赞助专属权益包', price: '￥688' },
-  { name: '顶赞专属权益包', price: '￥998' },
+  { name: '普通票权益包', price: '￥298', originalPrice: '￥338', benefits: buildBenefitsForTier(0) },
+  { name: '赞助专属权益包', price: '￥688', benefits: buildBenefitsForTier(1) },
+  { name: '顶赞专属权益包', price: '￥998', benefits: buildBenefitsForTier(2) },
 ];
 
 const DEFAULT_EVENT = {
@@ -56,18 +65,35 @@ const DEFAULT_EVENT = {
   quote: '一起 ， 走向那次遇见。',
 };
 
-const DEFAULT_NOTICES = [
+interface NoticeData {
+  title: string;
+  date: string;
+  desc: string;
+  category?: string;
+  image?: string;
+}
+
+const DEFAULT_NOTICES: NoticeData[] = [
   {
     title: '狸想城福瑞主题展会・购票须知',
     date: '2026-01-16',
     desc: '亲爱的福瑞同好们：\n欢迎选购狸想城福瑞主题展会门票！为保障大家的购票体验和权益……',
+    category: '公告',
   },
   {
     title: '狸想城福瑞主题展会・摊主参展须知',
     date: '2026-01-15',
     desc: '尊敬的摊主 / 创作者：\n欢迎加入狸想城福瑞主题展会！为保障展会顺利开展……',
+    category: '公告',
   },
 ];
+
+/** 分类颜色映射 */
+const CATEGORY_COLORS: Record<string, string> = {
+  '公告': '#df6d0a',
+  '活动': '#df0a43',
+  '新闻': '#7de8d2',
+};
 
 /* ─── Helpers ────────────────────────────────────────── */
 
@@ -83,14 +109,29 @@ function buildBenefitsForTier(tierIndex: number): BenefitDisplay[] {
   return result;
 }
 
+/** Normalize API benefits to BenefitDisplay[], sorted by color */
+function normalizeBenefitsFromApi(raw: any[]): BenefitDisplay[] {
+  return raw.map((b: any) => {
+    if (typeof b === 'string') return { text: b, color: '#45c3ea' };
+    if (b.color && BENEFIT_COLOR_MAP[b.color]) {
+      return { text: b.text || '', color: BENEFIT_COLOR_MAP[b.color] };
+    }
+    // Legacy format
+    if (b.type === 'premium') return { text: b.text || '', color: '#e059f8' };
+    return { text: b.text || '', color: '#45c3ea' };
+  }).sort((a, b) => (BENEFIT_COLOR_ORDER[a.color] ?? 0) - (BENEFIT_COLOR_ORDER[b.color] ?? 0));
+}
+
 /** Map API content to card data */
-function contentToCard(content: Content): TicketCardData {
+function contentToCard(content: Content, tierIndex: number): TicketCardData {
   const metadata = safeParseJsonObject(content.metadata);
+  const rawBenefits = Array.isArray(metadata.benefits) ? metadata.benefits : [];
   return {
     name: content.titleCn,
     price: metadata.price || '¥0',
     originalPrice: metadata.originalPrice,
     image: content.image,
+    benefits: rawBenefits.length > 0 ? normalizeBenefitsFromApi(rawBenefits) : buildBenefitsForTier(tierIndex),
   };
 }
 
@@ -159,7 +200,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
   delay,
   onBuy,
 }) => {
-  const benefits = buildBenefitsForTier(tierIndex);
+  const benefits = ticket.benefits;
   const badgeColor = TIER_BADGE_COLORS[tierIndex];
   const badgeImage = TIER_BG_IMAGES[tierIndex];
   const coverImage = TIER_COVER_IMAGES[tierIndex];
@@ -170,7 +211,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay }}
-      className="relative cursor-pointer group"
+      className="relative cursor-pointer group flex flex-col"
       onClick={onBuy}
     >
       {/* Corner Badge — Replaced colored div with Image. z-0 to be behind card body */}
@@ -181,7 +222,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
       />
 
       {/* Card Body — [128,0,0,0] corner radius. z-10 to sit ON TOP of badge */}
-      <div className="relative z-10 w-[280px] sm:w-[350px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-white overflow-hidden shadow-[0_3.5px_14px_rgba(0,0,0,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.18)] transition-shadow duration-300">
+      <div className="relative z-10 w-[280px] sm:w-[350px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-white overflow-hidden shadow-[0_3.5px_14px_rgba(0,0,0,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.18)] transition-shadow duration-300 flex-1 flex flex-col">
         {/* Cover Image Area — 324×180 at (13,15) */}
         <div className="mx-[13px] mt-[15px] h-[140px] sm:h-[180px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-gray-100 overflow-hidden relative">
           <img
@@ -192,7 +233,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
         </div>
 
         {/* Content Area — starts at y:211, px:25 */}
-        <div className="px-[25px] pt-4 pb-6">
+        <div className="px-[25px] pt-4 pb-6 flex-1">
           {/* Price + Name — vertical, gap 8 */}
           <div className="flex flex-col gap-2 mb-2">
             <div className="flex items-end gap-[10px]">
@@ -211,14 +252,14 @@ const TicketCard: React.FC<TicketCardProps> = ({
           </div>
 
           {/* Benefits Grid — 2 columns, items positioned at x:0 and x:150, row gap ~27px */}
-          <div className="grid grid-cols-2 gap-x-0 gap-y-[11px]">
+          <div className="flex flex-wrap gap-y-[11px] gap-x-0">
             {benefits.map((benefit, bi) => (
-              <div key={bi} className="flex items-center gap-[10px] py-0 px-2">
+              <div key={bi} className="flex items-center gap-[10px] py-0 px-2 w-1/2 shrink-0" style={{ minWidth: 'fit-content' }}>
                 <div
                   className="w-[3px] h-[16px] rounded-sm flex-shrink-0"
                   style={{ backgroundColor: benefit.color }}
                 />
-                <span className="text-[#212121] text-sm sm:text-base leading-tight">
+                <span className="text-[#212121] text-xs sm:text-sm leading-tight whitespace-nowrap">
                   {benefit.text}
                 </span>
               </div>
@@ -232,7 +273,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
 
 /** A single notice card — image left, content right */
 interface NoticeCardProps {
-  notice: { title: string; date: string; desc: string };
+  notice: NoticeData;
   delay: number;
 }
 
@@ -240,6 +281,9 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
   notice,
   delay,
 }) => {
+  const categoryColor = CATEGORY_COLORS[notice.category || '公告'] || '#df6d0a';
+  const coverImage = notice.image || '/images/96.png';
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -250,16 +294,19 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
     >
       {/* Cover Image — width 360, height stretching */}
       <div className="sm:w-[360px] min-h-[180px] bg-gray-100 flex-shrink-0 relative">
-        <img src="/images/96.png" alt="Notice Cover" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={coverImage} alt="Notice Cover" className="absolute inset-0 w-full h-full object-cover" />
       </div>
 
       {/* Content — at (386, 23) */}
       <div className="flex-1 p-6">
         <div className="flex items-center gap-3 mb-2">
-          {/* Orange category badge — cornerRadius [12,0,12,0] */}
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#df6d0a] px-4 py-1" style={{ borderRadius: '12px 0 12px 0' }}>
+          {/* Category badge — cornerRadius [12,0,12,0] */}
+          <span
+            className="inline-flex items-center gap-1 text-xs font-bold text-white px-4 py-1"
+            style={{ borderRadius: '12px 0 12px 0', backgroundColor: categoryColor }}
+          >
             <FileText className="w-3.5 h-3.5" />
-            公告
+            {notice.category || '公告'}
           </span>
           <span className="text-base font-bold text-[#212121]">
             {notice.date}
@@ -278,8 +325,24 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
 
 /* ─── Main Component ─────────────────────────────────── */
 
+/** 将 API Content 转换为 NoticeData */
+function contentToNotice(content: Content): NoticeData {
+  const metadata = safeParseJsonObject(content.metadata);
+  // 统一日期格式为横杠分隔
+  let dateStr = metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN');
+  dateStr = dateStr.replace(/[\/\.]/g, '-');
+  return {
+    title: content.titleCn,
+    date: dateStr,
+    desc: content.contentCn || '',
+    category: metadata.category || '公告',
+    image: content.image,
+  };
+}
+
 const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
   const [tickets, setTickets] = useState<TicketCardData[]>(DEFAULT_TICKETS);
+  const [notices, setNotices] = useState<NoticeData[]>(DEFAULT_NOTICES);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -288,10 +351,16 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
       setLoading(true);
       setLoadError(null);
       try {
-        const res = await publicApi.getTickets();
-        if (res.success && res.data?.length > 0) {
-          const loaded = res.data
-            .map(contentToCard)
+        // 并行加载票务和展会须知
+        const [ticketRes, noticeRes] = await Promise.all([
+          publicApi.getTickets(),
+          publicApi.getTicketNotices(10),
+        ]);
+
+        // 处理票务数据
+        if (ticketRes.success && ticketRes.data?.length > 0) {
+          const loaded = ticketRes.data
+            .map((c, i) => contentToCard(c, i))
             .sort((a, b) => {
               const pa = parseInt(a.price.replace(/[^\d]/g, '')) || 0;
               const pb = parseInt(b.price.replace(/[^\d]/g, '')) || 0;
@@ -299,6 +368,13 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
             });
           if (loaded.length > 0) setTickets(loaded);
         }
+
+        // 处理展会须知数据
+        if (noticeRes.success && noticeRes.data?.length > 0) {
+          const loadedNotices = noticeRes.data.map(contentToNotice);
+          setNotices(loadedNotices);
+        }
+        // 如果没有配置展会须知，保持默认值
       } catch (err) {
         console.error('加载票务数据失败:', err);
         setLoadError(err instanceof Error ? err.message : '加载票务数据失败');
@@ -420,7 +496,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
         {/* Removed SectionTitle "票务选购" as requested */}
 
         {/* Ticket Cards — 3 cards, 350px each. Reduced gap to ensure they fit in 1200px row */}
-        <div className="flex flex-wrap justify-center gap-6 xl:gap-8">
+        <div className="flex flex-wrap justify-center gap-6 xl:gap-8 items-stretch">
           {tickets.map((ticket, i) => (
             <TicketCard
               key={i}
@@ -443,7 +519,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
         </div>
 
         <div className="flex flex-col gap-4 max-w-[1024px]">
-          {DEFAULT_NOTICES.map((notice, i) => (
+          {notices.map((notice, i) => (
             <NoticeCard key={i} notice={notice} delay={i * 0.1} />
           ))}
         </div>

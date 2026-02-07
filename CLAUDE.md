@@ -85,9 +85,14 @@ lifurry/
 │       ├── MediaView.tsx
 │       ├── PageConfigView.tsx
 │       ├── SettingsView.tsx
+│       ├── StoryPageView.tsx      # Worldview config editor
 │       ├── TicketManageView.tsx
 │       ├── UsersView.tsx
-│       └── ...
+│       └── pages/
+│           ├── types.ts           # WorldviewTabsConfig + NewsPageConfig types
+│           └── components/
+│               ├── WorldviewTabsSection.tsx  # Worldview tab editor
+│               └── NewsPageConfigSection.tsx # News page config editor
 │
 ├── services/                  # API layer
 │   ├── api.ts                 # All REST API calls (auth, content, upload, config, oauth)
@@ -312,6 +317,123 @@ Image paths in code use absolute paths from public root: `/images/sucai3/嘉宾�
 
 ---
 
+## Worldview Module (世界观模块)
+
+The worldview/story page has 5 tabs with configurable content managed through the admin panel.
+
+### Tab Structure
+
+| Tab | Key | Configurable Content |
+|-----|-----|---------------------|
+| 理想城 | `idealCity` | Main content text (supports `\n` for line breaks) |
+| 流星雨 | `meteorShower` | Multiple paragraphs (array of strings) |
+| 居民 | `resident` | Intro text |
+| 通行证 | `passport` | Main content text |
+| 地理 | `geography` | Intro text + 3 locations (name, thumbnail, mainImage) |
+
+### Data Types (views/admin/pages/types.ts)
+
+```typescript
+interface WorldviewTabsConfig {
+  intro: StoryIntroConfig;      // Page header intro text
+  idealCity: IdealCityConfig;   // Tab 1
+  meteorShower: MeteorShowerConfig; // Tab 2
+  resident: ResidentPageConfig;  // Tab 3
+  passport: PassportConfig;      // Tab 4
+  geography: GeographyConfig;    // Tab 5
+}
+
+interface GeographyLocation {
+  id: string;
+  name: string;       // Location name
+  thumbnail: string;  // Small image path
+  mainImage: string;  // Large image path
+}
+```
+
+### API Endpoints
+
+- **Save config (admin):** `PUT /api/contents/:id` with `slug: 'worldview-tabs-config'`, `type: 'CONFIG'`, `metadata: JSON.stringify(config)`
+- **Fetch config (public):** `GET /api/public/contents/worldview-tabs-config` → parses `metadata` field as JSON
+- **Frontend helper:** `publicApi.getWorldviewConfig()` in `services/api.ts`
+
+### Admin Editor
+
+Location: `views/admin/StoryPageView.tsx` + `views/admin/pages/components/WorldviewTabsSection.tsx`
+
+Features:
+- Tab navigation for each section
+- Text areas for content editing
+- Geography editor with 3 location cards (name/thumbnail/mainImage inputs)
+- Pre-populated defaults from `getDefaultWorldviewConfig()`
+
+### Frontend Integration
+
+`views/StoryView.tsx` fetches config on mount:
+1. Calls `publicApi.getWorldviewConfig()`
+2. Merges with `getDefaultWorldviewConfig()` to ensure all fields exist
+3. Falls back to hardcoded defaults if backend returns no data
+
+---
+
+## News Module (城中快报模块)
+
+The news page has configurable categories and settings managed through the admin panel.
+
+### Data Types (views/admin/pages/types.ts)
+
+```typescript
+interface NewsCategoryConfig {
+  id: string;
+  name: string;           // Category name
+  color: string;          // Category color (hex)
+  showInTabs: boolean;    // Show in frontend tab bar
+}
+
+interface NewsPageConfig {
+  categories: NewsCategoryConfig[];  // Category list
+  defaultCategory: string;           // Default category for new news
+  pageSize: number;                  // Items per page
+}
+```
+
+### Default Categories
+
+| ID | Name | Color | Show in Tabs |
+|----|------|-------|--------------|
+| announcement | 公告 | #df6d0a | ✓ |
+| event | 活动 | #df0a43 | ✓ |
+| news | 新闻 | #7de8d2 | ✓ |
+| review | 回顾 | #ac9b75 | ✗ |
+| market | 市集 | #5c5e48 | ✗ |
+| community | 社区 | #6b7280 | ✗ |
+
+### API Endpoints
+
+- **Save config (admin):** `PUT /api/contents/:id` with `slug: 'news-page-config'`, `type: 'CONFIG'`, `metadata: JSON.stringify(config)`
+- **Fetch config (public):** `GET /api/public/contents/news-page-config` → parses `metadata` field as JSON
+- **Frontend helper:** `publicApi.getNewsPageConfig()` in `services/api.ts`
+
+### Admin Editor
+
+Location: `views/admin/NewsManageView.tsx` (combined with news CRUD)
+
+Features:
+- Two-tab interface: "新闻管理" (news CRUD) and "页面配置" (config)
+- Category editor with color picker and showInTabs toggle
+- Live preview of category badges
+- Page size and default category settings
+
+### Frontend Integration
+
+`views/NewsView.tsx` fetches config on mount:
+1. Parallel loads `publicApi.getNewsPageConfig()` and `publicApi.getNews(50)`
+2. Merges config with `getDefaultNewsPageConfig()` to ensure all fields exist
+3. Generates tabs dynamically from categories where `showInTabs: true`
+4. Uses category colors from config for badges
+
+---
+
 ## Internationalization
 
 Currently Chinese-only (`cn` locale). All UI text in `i18n/locales/cn.ts`.
@@ -345,3 +467,5 @@ When modifying this project:
 - **Adding images:** Place in `public/images/`, reference as `/images/filename.png`
 - **Adding translations:** Add keys to `i18n/locales/cn.ts`, update `i18n/types.ts` for type safety
 - **Modifying styles:** Use Tailwind classes; custom tokens defined in `index.css` @theme block and `tailwind.config.cjs`
+- **Modifying worldview content:** Edit defaults in `getDefaultWorldviewConfig()` in `views/admin/pages/types.ts`, or use admin panel at `/` → 世界观模块
+- **Modifying news categories:** Edit defaults in `getDefaultNewsPageConfig()` in `views/admin/pages/types.ts`, or use admin panel at 新闻管理 → 页面配置 tab

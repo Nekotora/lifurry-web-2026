@@ -176,7 +176,30 @@ write_nginx_config() {
     conf_path="/etc/nginx/conf.d/${SERVICE_NAME}.conf"
   fi
 
+  # Derive the bare domain from DOMAIN_FRONT for non-www redirect
+  local BARE_DOMAIN=""
+  if [[ "$DOMAIN_FRONT" == www.* ]]; then
+    BARE_DOMAIN="${DOMAIN_FRONT#www.}"
+  fi
+
   cat > "$conf_path" <<EOF
+# Redirect bare domain to www (both HTTP and HTTPS)
+$(if [[ -n "$BARE_DOMAIN" ]]; then cat <<REDIR
+server {
+  listen 80;
+  listen 443 ssl;
+  server_name ${BARE_DOMAIN};
+
+  # SSL certs will be filled by certbot; these lines are placeholders
+  # that certbot --nginx will replace. If running without certbot on
+  # port 443 Nginx will warn but the port-80 redirect still works.
+  ssl_reject_handshake on;
+
+  return 301 \$scheme://${DOMAIN_FRONT}\$request_uri;
+}
+REDIR
+fi)
+
 server {
   listen 80;
   server_name ${DOMAIN_FRONT};

@@ -4,81 +4,86 @@ import { motion } from 'framer-motion';
 import { contentApi } from '../../services/api';
 import { useToast } from '../../components/admin/ToastProvider';
 import { safeParseJsonObject } from './shared/json';
-import type { StoryConfig, StoryIntroConfig } from './pages/types';
-import StoryConfigSection from './pages/components/StoryConfigSection';
-import StoryIntroSection from './pages/components/StoryIntroSection';
-
-const STORY_PAGE_KEYS = ['blocks'] as const;
-const STORY_INTRO_KEYS = ['titleCn', 'contentCn'] as const;
-
-function pickKeys<T extends Record<string, any>, K extends readonly (keyof T)[]>(
-  obj: Record<string, any>,
-  keys: K
-): Pick<T, K[number]> {
-  const out: Record<string, any> = {};
-  keys.forEach((k) => {
-    if (obj[k as string] !== undefined) out[k as string] = obj[k as string];
-  });
-  return out as Pick<T, K[number]>;
-}
+import type { WorldviewTabsConfig } from './pages/types';
+import { getDefaultWorldviewConfig, WORLDVIEW_TABS_KEYS } from './pages/types';
+import WorldviewTabsSection from './pages/components/WorldviewTabsSection';
 
 const StoryPageView: React.FC = () => {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [introSaving, setIntroSaving] = useState(false);
-  const [storyPageConfig, setStoryPageConfig] = useState<StoryConfig>({
-    blocks: [],
-  });
-  const [storyIntroConfig, setStoryIntroConfig] = useState<StoryIntroConfig>({
-    titleCn: '',
-    contentCn: '',
-  });
+  const [worldviewConfig, setWorldviewConfig] = useState<WorldviewTabsConfig>(
+    getDefaultWorldviewConfig()
+  );
 
   const fetchConfig = async () => {
     setLoading(true);
     try {
+      // 获取世界观标签页配置
       const response = await contentApi.getContents({
         type: 'CONFIG',
-        search: 'story-config',
+        search: 'worldview-tabs-config',
         limit: 1,
       });
+
       if (response.success && response.data.items.length > 0) {
         const config = response.data.items[0];
         if (config.metadata) {
           const parsed = safeParseJsonObject(config.metadata);
-          setStoryPageConfig((prev) => ({ ...prev, ...pickKeys<StoryConfig, typeof STORY_PAGE_KEYS>(parsed, STORY_PAGE_KEYS) }));
+          // 合并默认值，确保新增的字段也有初始值
+          const defaultConfig = getDefaultWorldviewConfig();
+          setWorldviewConfig({
+            ...defaultConfig,
+            ...parsed,
+            // 深度合并各个标签页配置
+            intro: { ...defaultConfig.intro, ...parsed.intro },
+            idealCity: { ...defaultConfig.idealCity, ...parsed.idealCity },
+            meteorShower: { ...defaultConfig.meteorShower, ...parsed.meteorShower },
+            resident: { ...defaultConfig.resident, ...parsed.resident },
+            passport: { ...defaultConfig.passport, ...parsed.passport },
+            geography: { ...defaultConfig.geography, ...parsed.geography },
+          });
         }
+      } else {
+        // 尝试从旧的配置格式迁移数据
+        await migrateOldConfig();
       }
+    } catch (error) {
+      console.error('加载世界观配置失败:', error);
+      toast.error('加载世界观配置失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 迁移旧配置格式
+  const migrateOldConfig = async () => {
+    try {
+      // 尝试获取旧的 story-page-intro-config
       const introResponse = await contentApi.getContents({
         type: 'CONFIG',
         search: 'story-page-intro-config',
         limit: 1,
       });
+
+      const defaultConfig = getDefaultWorldviewConfig();
+
       if (introResponse.success && introResponse.data.items.length > 0) {
-        const config = introResponse.data.items[0];
-        if (config.metadata) {
-          const parsed = safeParseJsonObject(config.metadata);
-          setStoryIntroConfig((prev) => ({ ...prev, ...pickKeys<StoryIntroConfig, typeof STORY_INTRO_KEYS>(parsed, STORY_INTRO_KEYS) }));
-        }
-      } else {
-        const fallbackResponse = await contentApi.getContents({
-          type: 'CONFIG',
-          search: 'story-intro-config',
-          limit: 1,
-        });
-        if (fallbackResponse.success && fallbackResponse.data.items.length > 0) {
-          const config = fallbackResponse.data.items[0];
-          if (config.metadata) {
-            const parsed = safeParseJsonObject(config.metadata);
-            setStoryIntroConfig((prev) => ({ ...prev, ...pickKeys<StoryIntroConfig, typeof STORY_INTRO_KEYS>(parsed, STORY_INTRO_KEYS) }));
+        const introConfig = introResponse.data.items[0];
+        if (introConfig.metadata) {
+          const parsed = safeParseJsonObject(introConfig.metadata);
+          if (parsed.contentCn) {
+            defaultConfig.intro.contentCn = parsed.contentCn;
+          }
+          if (parsed.titleCn) {
+            defaultConfig.intro.titleCn = parsed.titleCn;
           }
         }
       }
+
+      setWorldviewConfig(defaultConfig);
     } catch (error) {
-      toast.error('加载世界观配置失败');
-    } finally {
-      setLoading(false);
+      console.error('迁移旧配置失败:', error);
     }
   };
 
@@ -86,54 +91,38 @@ const StoryPageView: React.FC = () => {
     fetchConfig();
   }, []);
 
-  const saveConfig = async (slug: string, data: unknown) => {
-    const response = await contentApi.getContents({
-      type: 'CONFIG',
-      search: slug,
-      limit: 1,
-    });
-
-    const configData = {
-      type: 'CONFIG' as const,
-      slug,
-      titleCn: slug,
-      metadata: JSON.stringify(data),
-      status: 'PUBLISHED' as const,
-    };
-
-    if (response.success && response.data.items.length > 0) {
-      await contentApi.updateContent(response.data.items[0].id, {
-        ...configData,
-        status: 'PUBLISHED',
-      });
-    } else {
-      await contentApi.createContent(configData);
-    }
-  };
-
-  const handleSave = async () => {
+  const saveConfig = async () => {
     setSaving(true);
     try {
-      const clean = pickKeys<StoryConfig, typeof STORY_PAGE_KEYS>(storyPageConfig as any, STORY_PAGE_KEYS);
-      await saveConfig('story-config', clean);
-      toast.success('世界观页面内容已保存');
+      const slug = 'worldview-tabs-config';
+
+      // 检查是否已存在配置
+      const response = await contentApi.getContents({
+        type: 'CONFIG',
+        search: slug,
+        limit: 1,
+      });
+
+      const configData = {
+        type: 'CONFIG' as const,
+        slug,
+        titleCn: '世界观标签页配置',
+        metadata: JSON.stringify(worldviewConfig),
+        status: 'PUBLISHED' as const,
+      };
+
+      if (response.success && response.data.items.length > 0) {
+        await contentApi.updateContent(response.data.items[0].id, configData);
+      } else {
+        await contentApi.createContent(configData);
+      }
+
+      toast.success('世界观配置已保存');
     } catch (error) {
+      console.error('保存世界观配置失败:', error);
       toast.error('保存失败');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleSaveIntro = async () => {
-    setIntroSaving(true);
-    try {
-      const clean = pickKeys<StoryIntroConfig, typeof STORY_INTRO_KEYS>(storyIntroConfig as any, STORY_INTRO_KEYS);
-      await saveConfig('story-page-intro-config', clean);
-      toast.success('世界观头部内容已保存');
-    } catch (error) {
-      toast.error('保存失败');
-    } finally {
-      setIntroSaving(false);
     }
   };
 
@@ -142,7 +131,7 @@ const StoryPageView: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">世界观模块</h1>
-          <p className="text-slate-500 mt-1">配置世界观页的模块化内容</p>
+          <p className="text-slate-500 mt-1">配置世界观页面的5个标签页内容（理想城、流星雨、居民、通行证、地理）</p>
         </div>
         <button
           onClick={fetchConfig}
@@ -158,38 +147,24 @@ const StoryPageView: React.FC = () => {
           <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin" />
         </div>
       ) : (
-        <div className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl border border-slate-100 shadow-sm"
-          >
-            <StoryIntroSection
-              value={storyIntroConfig}
-              onChange={setStoryIntroConfig}
-              saving={introSaving}
-              onSave={handleSaveIntro}
-            />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl border border-slate-100 shadow-sm"
-          >
-            <StoryConfigSection
-              value={storyPageConfig}
-              onChange={setStoryPageConfig}
-              saving={saving}
-              onSave={handleSave}
-            />
-          </motion.div>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-2xl border border-slate-100 shadow-sm"
+        >
+          <WorldviewTabsSection
+            value={worldviewConfig}
+            onChange={setWorldviewConfig}
+            saving={saving}
+            onSave={saveConfig}
+          />
+        </motion.div>
       )}
 
-      {!loading && storyPageConfig.blocks.length === 0 && (
+      {!loading && (
         <div className="flex items-center gap-2 text-slate-400 text-sm">
           <BookOpen className="w-4 h-4" />
-          你可以添加文字或海报区块来构建世界观页面
+          配置保存后，前台世界观页面将自动更新显示
         </div>
       )}
     </div>

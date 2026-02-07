@@ -215,8 +215,10 @@ export const cn: Translations = {
       'SkyDancer', 'DreamWeaver', 'EchoFinder', 'LightKeeper',
       'ForestSpirit', 'MistTraveler', 'TimeWanderer', 'VoidExplorer'
     ],
-    icpNumber: '京ICP备xxxxxxxx号',
-    icpLink: 'https://beian.miit.gov.cn/'
+    icpNumber: '沪ICP备2026000757号',
+    icpLink: 'https://beian.miit.gov.cn/',
+    policeNumber: '沪公网安备31011502405082号',
+    policeLink: 'http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31011502405082'
   },
   auth: {
     title: '次元同步',

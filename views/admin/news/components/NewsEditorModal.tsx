@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, Tag, X } from 'lucide-react';
+import { Calendar, Tag, X, Ticket } from 'lucide-react';
 import ImageUpload from '../../../../components/admin/ImageUpload';
 import type { Content } from '../../../../services/api';
 
@@ -11,6 +11,7 @@ export interface NewsFormData {
   image: string;
   category: string;
   date: string;
+  showInTicketNotice: boolean;
 }
 
 interface NewsEditorModalProps {
@@ -100,6 +101,21 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
                     className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200"
                   />
                 </div>
+              </div>
+
+              {/* 展会须知勾选框 */}
+              <div className="flex items-center gap-3 p-4 bg-orange-50 rounded-xl border border-orange-100">
+                <input
+                  type="checkbox"
+                  id="showInTicketNotice"
+                  checked={formData.showInTicketNotice}
+                  onChange={(e) => onFormChange({ ...formData, showInTicketNotice: e.target.checked })}
+                  className="w-5 h-5 text-orange-500 border-slate-300 rounded focus:ring-orange-200"
+                />
+                <label htmlFor="showInTicketNotice" className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                  <Ticket className="w-4 h-4 text-orange-500" />
+                  显示在票务大厅「展会须知」板块
+                </label>
               </div>
 
               <div>

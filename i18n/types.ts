@@ -180,6 +180,8 @@ export interface FooterTranslations {
   thanksList?: string[];
   icpNumber?: string;
   icpLink?: string;
+  policeNumber?: string;
+  policeLink?: string;
 }
 
 export interface AuthTranslations {
