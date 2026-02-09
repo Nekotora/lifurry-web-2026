@@ -37,7 +37,7 @@ const UsersView: React.FC<UsersViewProps> = ({ currentUserRole }) => {
   const [showActionMenu, setShowActionMenu] = useState<string | null>(null);
 
   const fetchUsers = async () => {
-    setLoading(true);
+    if (!users) setLoading(true);
     try {
       const response = await userApi.getUsers({
         page,

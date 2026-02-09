@@ -79,9 +79,9 @@ const TicketManageView: React.FC = () => {
 
   
   const fetchData = async () => {
-    setLoading(true);
+    if (tiers.length === 0) setLoading(true);
     try {
-      
+
       const eventResponse = await contentApi.getContents({
         type: 'CONFIG',
         search: 'event-info',

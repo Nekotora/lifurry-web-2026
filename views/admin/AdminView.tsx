@@ -2,7 +2,7 @@
 
 
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import AdminLayout from './AdminLayout';
 import NewsManageView from './NewsManageView';
 import HomeTicketView from './HomeTicketView';
@@ -23,38 +23,45 @@ interface AdminViewProps {
 
 const AdminView: React.FC<AdminViewProps> = ({ user, onLogout, onExit }) => {
   const [currentView, setCurrentView] = useState('home');
+  const mountedViews = useRef(new Set<string>(['home']));
+
+  const handleNavigate = (view: string) => {
+    mountedViews.current.add(view);
+    setCurrentView(view);
+  };
 
   const handleLogout = () => {
     onLogout();
     onExit();
   };
 
-  
-  const renderView = () => {
-    switch (currentView) {
-      case 'home':
-        return <HomeManageView />;
-      case 'story':
-        return <StoryPageView />;
-      case 'news':
-        return <NewsManageView />;
-      case 'tickets':
-        return <HomeTicketView />;
-      default:
-        return <HomeManageView />;
-    }
-  };
-
   return (
     <ToastProvider>
       <AdminLayout
         currentView={currentView}
-        onNavigate={setCurrentView}
+        onNavigate={handleNavigate}
         user={user}
         onLogout={handleLogout}
         onExit={onExit}
       >
-        {renderView()}
+        <div style={{ display: currentView === 'home' ? 'block' : 'none' }}>
+          <HomeManageView />
+        </div>
+        {mountedViews.current.has('story') && (
+          <div style={{ display: currentView === 'story' ? 'block' : 'none' }}>
+            <StoryPageView />
+          </div>
+        )}
+        {mountedViews.current.has('news') && (
+          <div style={{ display: currentView === 'news' ? 'block' : 'none' }}>
+            <NewsManageView />
+          </div>
+        )}
+        {mountedViews.current.has('tickets') && (
+          <div style={{ display: currentView === 'tickets' ? 'block' : 'none' }}>
+            <HomeTicketView />
+          </div>
+        )}
       </AdminLayout>
     </ToastProvider>
   );

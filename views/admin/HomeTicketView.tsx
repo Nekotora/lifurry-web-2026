@@ -79,7 +79,7 @@ const HomeTicketView: React.FC = () => {
 
   /* Load */
   const fetchData = async () => {
-    setLoading(true);
+    if (cards.length === 0) setLoading(true);
     try {
       const resp = await contentApi.getContents({ type: 'TICKET', limit: 100 });
       if (resp.success) {

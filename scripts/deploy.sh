@@ -8,6 +8,7 @@ TARGET_ROOT="${TARGET_ROOT:-/var/www/${SERVICE_NAME}}"
 DOMAIN_FRONT="${DOMAIN_FRONT:-}"
 DOMAIN_ADMIN="${DOMAIN_ADMIN:-}"
 API_PORT="${API_PORT:-3001}"
+API_UPSTREAM="${API_UPSTREAM:-}"
 ADMIN_ALLOW_REMOTE="${ADMIN_ALLOW_REMOTE:-true}"
 ENV_FILE="${ENV_FILE:-$ROOT_DIR/.env.production}"
 SERVICE_USER="${SERVICE_USER:-}"
@@ -25,6 +26,7 @@ Optional env:
   SERVICE_NAME=lifurry
   TARGET_ROOT=/var/www/lifurry
   API_PORT=3001
+  API_UPSTREAM=https://api.lifurry.com   (external API for /api/v0/ routes)
   ADMIN_ALLOW_REMOTE=true|false
   SERVICE_USER=www-data
   ENV_FILE=/path/to/.env.production
@@ -212,6 +214,20 @@ server {
     try_files \$uri /index.html;
   }
 
+$(if [[ -n "$API_UPSTREAM" ]]; then cat <<UPSTREAM
+  # External API (OAuth, user accounts)
+  location /api/v0/ {
+    proxy_pass ${API_UPSTREAM}/api/v0/;
+    proxy_set_header Host \$proxy_host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_ssl_server_name on;
+  }
+
+UPSTREAM
+fi)
+  # Local CMS API
   location /api/ {
     proxy_pass http://127.0.0.1:${API_PORT};
     proxy_set_header Host \$host;
@@ -221,11 +237,10 @@ server {
   }
 
   location /uploads/ {
-    proxy_pass http://127.0.0.1:${API_PORT};
-    proxy_set_header Host \$host;
-    proxy_set_header X-Real-IP \$remote_addr;
-    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto \$scheme;
+    alias ${TARGET_ROOT}/server/uploads/;
+    expires 30d;
+    add_header Cache-Control "public, immutable";
+    try_files \$uri =404;
   }
 }
 
@@ -241,6 +256,20 @@ server {
     try_files \$uri /index.html;
   }
 
+$(if [[ -n "$API_UPSTREAM" ]]; then cat <<UPSTREAM
+  # External API (OAuth, user accounts)
+  location /api/v0/ {
+    proxy_pass ${API_UPSTREAM}/api/v0/;
+    proxy_set_header Host \$proxy_host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_ssl_server_name on;
+  }
+
+UPSTREAM
+fi)
+  # Local CMS API
   location /api/ {
     proxy_pass http://127.0.0.1:${API_PORT};
     proxy_set_header Host \$host;
@@ -250,11 +279,10 @@ server {
   }
 
   location /uploads/ {
-    proxy_pass http://127.0.0.1:${API_PORT};
-    proxy_set_header Host \$host;
-    proxy_set_header X-Real-IP \$remote_addr;
-    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto \$scheme;
+    alias ${TARGET_ROOT}/server/uploads/;
+    expires 30d;
+    add_header Cache-Control "public, immutable";
+    try_files \$uri =404;
   }
 }
 EOF

@@ -54,7 +54,6 @@ const PageConfigView: React.FC = () => {
 
   
   const fetchConfigs = async () => {
-    setLoading(true);
     try {
       
       const heroResponse = await contentApi.getContents({

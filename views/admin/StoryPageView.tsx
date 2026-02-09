@@ -17,7 +17,6 @@ const StoryPageView: React.FC = () => {
   );
 
   const fetchConfig = async () => {
-    setLoading(true);
     try {
       // 获取世界观标签页配置
       const response = await contentApi.getContents({

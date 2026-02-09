@@ -50,7 +50,7 @@ const NewsManageView: React.FC = () => {
   const categories = newsConfig.categories.map(c => c.name);
 
   const fetchNews = async () => {
-    setLoading(true);
+    if (!news) setLoading(true);
     try {
       const response = await contentApi.getContents({
         type: 'NEWS',

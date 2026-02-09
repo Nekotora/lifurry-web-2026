@@ -147,8 +147,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
         <div className="flex-1 bg-white relative" style={{ minHeight: 659, marginLeft: 15 }}>
 
           {/* === 个人信息 Tab === */}
-          {activeTab === 'info' && (
-            <div>
+          <div style={{ display: activeTab === 'info' ? 'block' : 'none' }}>
               {/* Avatar with hover overlay */}
               <div className="flex justify-center" style={{ marginTop: 66 }}>
                 <div
@@ -225,12 +224,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   {t.profile.infoForm.save}
                 </button>
               </div>
-            </div>
-          )}
+          </div>
 
           {/* === 狸想城身份证 Tab === */}
-          {activeTab === 'id' && (
-            <div style={{ padding: '38px 40px', overflow: 'hidden' }}>
+          <div style={{ display: activeTab === 'id' ? 'block' : 'none', padding: '38px 40px', overflow: 'hidden' }}>
               <div className="flex flex-wrap" style={{ gap: 30 }}>
                 {MOCK_ID_CARDS.map(card => (
                   <div key={card.id} className="flex flex-col items-center" style={{ width: 'calc((100% - 60px) / 3)', minWidth: 0, gap: 12 }}>
@@ -287,12 +284,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+          </div>
 
           {/* === 我的票夹 Tab === */}
-          {activeTab === 'tickets' && (
-            <div style={{ padding: '38px 40px' }}>
+          <div style={{ display: activeTab === 'tickets' ? 'block' : 'none', padding: '38px 40px' }}>
               {MOCK_TICKETS.map(ticket => (
                 <div
                   key={ticket.id}
@@ -337,12 +332,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               >
                 {t.profile.tickets.history}
               </button>
-            </div>
-          )}
+          </div>
 
           {/* === 申请通道 Tab === */}
-          {activeTab === 'apps' && (
-            <div style={{ padding: '38px 40px' }}>
+          <div style={{ display: activeTab === 'apps' ? 'block' : 'none', padding: '38px 40px' }}>
               {[
                 { id: 'market', icon: Store, bg: '#fef3e7' },
                 { id: 'kol', icon: Megaphone, bg: '#e8f5e9' },
@@ -382,8 +375,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   </div>
                 );
               })}
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, RefreshCw, FileText } from 'lucide-react';
+import { Calendar, MapPin, RefreshCw, FileText, ChevronLeft } from 'lucide-react';
 import { Translations } from '../i18n';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
@@ -66,6 +66,7 @@ const DEFAULT_EVENT = {
 };
 
 interface NoticeData {
+  id: string;
   title: string;
   date: string;
   desc: string;
@@ -75,12 +76,14 @@ interface NoticeData {
 
 const DEFAULT_NOTICES: NoticeData[] = [
   {
+    id: 'default-notice-1',
     title: '狸想城福瑞主题展会・购票须知',
     date: '2026-01-16',
     desc: '亲爱的福瑞同好们：\n欢迎选购狸想城福瑞主题展会门票！为保障大家的购票体验和权益……',
     category: '公告',
   },
   {
+    id: 'default-notice-2',
     title: '狸想城福瑞主题展会・摊主参展须知',
     date: '2026-01-15',
     desc: '尊敬的摊主 / 创作者：\n欢迎加入狸想城福瑞主题展会！为保障展会顺利开展……',
@@ -275,11 +278,13 @@ const TicketCard: React.FC<TicketCardProps> = ({
 interface NoticeCardProps {
   notice: NoticeData;
   delay: number;
+  onClick?: () => void;
 }
 
 const NoticeCard: React.FC<NoticeCardProps> = ({
   notice,
   delay,
+  onClick,
 }) => {
   const categoryColor = CATEGORY_COLORS[notice.category || '公告'] || '#df6d0a';
   const coverImage = notice.image || '/images/96.png';
@@ -291,6 +296,7 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay }}
       className="flex flex-col sm:flex-row border-2 border-[#f0f0f0] overflow-hidden bg-white hover:shadow-md transition-shadow cursor-pointer"
+      onClick={onClick}
     >
       {/* Cover Image — width 360, height stretching */}
       <div className="sm:w-[360px] min-h-[180px] bg-gray-100 flex-shrink-0 relative">
@@ -332,6 +338,7 @@ function contentToNotice(content: Content): NoticeData {
   let dateStr = metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN');
   dateStr = dateStr.replace(/[\/\.]/g, '-');
   return {
+    id: content.id,
     title: content.titleCn,
     date: dateStr,
     desc: content.contentCn || '',
@@ -345,6 +352,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
   const [notices, setNotices] = useState<NoticeData[]>(DEFAULT_NOTICES);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedNotice, setSelectedNotice] = useState<NoticeData | null>(null);
 
   useEffect(() => {
     const loadData = async () => {
@@ -513,16 +521,78 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
           Exhibition Notice Section
           ═══════════════════════════════════════════════════ */}
       <section className="max-w-[1200px] mx-auto px-6 mb-16">
-        {/* Replace SectionTitle "展会须知" with 898.png */}
-        <div className="mb-8 md:mb-10">
-          <img src="/images/898.png" alt="Exhibition Notice" className="max-w-full h-auto" />
-        </div>
+        {selectedNotice ? (
+          /* Notice Detail View — same style as 城中快报 */
+          <div className="max-w-[1024px] animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Back Action */}
+            <button
+              onClick={() => setSelectedNotice(null)}
+              className="mb-8 flex items-center gap-2 text-gray-500 hover:text-[#df6d0a] transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+              <span>返回列表</span>
+            </button>
 
-        <div className="flex flex-col gap-4 max-w-[1024px]">
-          {notices.map((notice, i) => (
-            <NoticeCard key={i} notice={notice} delay={i * 0.1} />
-          ))}
-        </div>
+            {/* Article Container */}
+            <div className="bg-white p-12 border border-gray-100 shadow-sm min-h-[600px]">
+              {/* Header: Title + Badge */}
+              <div className="flex justify-center items-center gap-4 mb-8">
+                <h1 className="text-3xl font-black text-[#212121] tracking-wide">
+                  {selectedNotice.title}
+                </h1>
+                <span
+                  className="text-white text-base font-medium flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: CATEGORY_COLORS[selectedNotice.category || '公告'] || '#df6d0a',
+                    borderRadius: '12px 0 12px 0',
+                    padding: '0 16px',
+                    lineHeight: '28px',
+                  }}
+                >
+                  {selectedNotice.category || '公告'}
+                </span>
+              </div>
+
+              {/* Meta Line */}
+              <div className="flex justify-between items-end border-b border-gray-200 pb-3 mb-8">
+                <span className="text-lg font-bold text-gray-700">展会须知</span>
+                <span className="font-mono text-gray-500 font-medium tracking-wide">
+                  EDI {selectedNotice.date}
+                </span>
+              </div>
+
+              {/* Content Body */}
+              <div className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-lg">
+                {selectedNotice.desc}
+              </div>
+
+              {/* Image */}
+              {selectedNotice.image && (
+                <div className="mt-12 flex justify-center">
+                  <img
+                    src={selectedNotice.image}
+                    alt={selectedNotice.title}
+                    className="max-w-full h-auto rounded-sm shadow-sm max-h-[500px] object-contain"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Notice List View */
+          <>
+            {/* Replace SectionTitle "展会须知" with 898.png */}
+            <div className="mb-8 md:mb-10">
+              <img src="/images/898.png" alt="Exhibition Notice" className="max-w-full h-auto" />
+            </div>
+
+            <div className="flex flex-col gap-4 max-w-[1024px]">
+              {notices.map((notice, i) => (
+                <NoticeCard key={notice.id} notice={notice} delay={i * 0.1} onClick={() => setSelectedNotice(notice)} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
     </div>
   );

@@ -42,7 +42,7 @@ const GuestManageView: React.FC = () => {
   ];
 
   const fetchGuests = async () => {
-    setLoading(true);
+    if (!guests) setLoading(true);
     try {
       const response = await contentApi.getContents({
         type: 'RESIDENT',

@@ -20,6 +20,7 @@ import {
   Folder,
 } from 'lucide-react';
 import { uploadApi, Upload as UploadType, PaginatedResponse } from '../../services/api';
+import { normalizeImageUrl } from './shared/image';
 
 const MediaView: React.FC = () => {
   const [uploads, setUploads] = useState<PaginatedResponse<UploadType> | null>(null);
@@ -34,7 +35,7 @@ const MediaView: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchUploads = async () => {
-    setLoading(true);
+    if (!uploads) setLoading(true);
     try {
       const response = await uploadApi.getUploads({
         page,
@@ -245,9 +246,7 @@ const MediaView: React.FC = () => {
                 }`}
               >
                 <img
-                  src={file.url.startsWith('http') || file.url.startsWith('/') 
-                    ? file.url 
-                    : `/${file.url}`}
+                  src={normalizeImageUrl(file.url)}
                   alt={file.alt || file.filename}
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -270,9 +269,7 @@ const MediaView: React.FC = () => {
               >
                 <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0">
                   <img
-                    src={file.url.startsWith('http') || file.url.startsWith('/') 
-                      ? file.url 
-                      : `/${file.url}`}
+                    src={normalizeImageUrl(file.url)}
                     alt={file.alt || file.filename}
                     className="w-full h-full object-cover"
                     onError={(e) => {
@@ -360,7 +357,7 @@ const MediaView: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               <div className="aspect-video rounded-xl overflow-hidden bg-slate-100">
                 <img
-                  src={selectedFile.url}
+                  src={normalizeImageUrl(selectedFile.url)}
                   alt=""
                   className="w-full h-full object-contain"
                 />

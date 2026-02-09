@@ -408,14 +408,12 @@ const App: React.FC = () => {
             }}
             exit={{
               opacity: 0,
-              y: -15,
-              scale: 1.02,
+              y: 0,
+              scale: 1,
               transition: {
-                duration: 0.4,
-                ease: [0.55, 0.055, 0.675, 0.19],
-                opacity: { duration: 0.3 },
-                y: { duration: 0.4 },
-                scale: { duration: 0.3 }
+                duration: 0.15,
+                ease: 'easeOut',
+                opacity: { duration: 0.12 },
               }
             }}
           >

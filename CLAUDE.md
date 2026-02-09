@@ -453,6 +453,8 @@ Key sections: `nav`, `hero`, `home`, `story` (extensive worldbuilding lore), `ne
 7. **Mock server is standalone** - Has its own `package.json` in `server/`
 8. **Content system** - Everything is a "Content" with type discrimination
 9. **Path alias** - `@/*` resolves to project root in both configs
+10. **View persistence via CSS display** - Both frontend (ProfileView) and admin (AdminView) use `display: none/block` instead of conditional rendering to preserve internal state (tab, scroll, form data) when switching views. Admin uses lazy mounting via `useRef(Set)` to only mount views on first visit.
+11. **Minimal exit animations** - App.tsx exit animations use short durations (0.12-0.15s) with no scale/y offset to prevent white flash between view transitions.
 
 ---
 
@@ -463,9 +465,26 @@ When modifying this project:
 - **Adding a new page:** Add to `ViewState` type in `types.ts`, create `views/NewView.tsx`, add nav entry in `Navbar.tsx` and `i18n/locales/cn.ts`, add render case in `App.tsx`
 - **Adding a new component:** Create in `components/`, import in the relevant view
 - **Adding API endpoints:** Add to `services/api.ts` following existing patterns, add mock endpoint in `server/server.js`
-- **Adding admin features:** Add view in `views/admin/`, register in admin routing
+- **Adding admin features:** Add view in `views/admin/`, register in `AdminView.tsx` with lazy mount pattern (add to `mountedViews` ref and display toggle)
 - **Adding images:** Place in `public/images/`, reference as `/images/filename.png`
 - **Adding translations:** Add keys to `i18n/locales/cn.ts`, update `i18n/types.ts` for type safety
 - **Modifying styles:** Use Tailwind classes; custom tokens defined in `index.css` @theme block and `tailwind.config.cjs`
 - **Modifying worldview content:** Edit defaults in `getDefaultWorldviewConfig()` in `views/admin/pages/types.ts`, or use admin panel at `/` → 世界观模块
 - **Modifying news categories:** Edit defaults in `getDefaultNewsPageConfig()` in `views/admin/pages/types.ts`, or use admin panel at 新闻管理 → 页面配置 tab
+- **Avoiding view flash:** Use CSS `display: none/block` pattern instead of conditional rendering (`{condition && <Component/>}`) for tabbed/switched content. This keeps components mounted and preserves their state.
+
+---
+
+## Ticket Hall - Exhibition Notices (展会须知)
+
+Exhibition notices in `TicketView.tsx` are NEWS-type content items filtered by `metadata.showInTicketNotice === true`. They support click-to-detail view matching the same pattern as the city express (NewsView) detail view, with back button, title+category badge, "展会须知" meta line, and whitespace-pre-line content body.
+
+---
+
+## Proxy Configuration
+
+Both Vite configs proxy `/api` and `/uploads` to the backend server (port 3001):
+- `vite.config.ts` (frontend, port 3000): proxies to `http://127.0.0.1:3001`
+- `vite.admin.config.ts` (admin, port 7001): proxies to `http://localhost:3001`
+
+**Important:** Both configs must proxy `/uploads` for image display to work. The admin config was missing this initially.

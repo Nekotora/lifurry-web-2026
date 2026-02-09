@@ -32,7 +32,6 @@ const SettingsView: React.FC = () => {
   const [hasChanges, setHasChanges] = useState(false);
 
   const fetchSettings = async () => {
-    setLoading(true);
     try {
       const response = await contentApi.getContents({
         type: 'CONFIG',
