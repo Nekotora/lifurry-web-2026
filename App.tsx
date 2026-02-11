@@ -272,11 +272,7 @@ const App: React.FC = () => {
   };
 
   const handlePurchase = () => {
-    if (authEnabled && !isLoggedIn) {
-      setShowAuth(true);
-    } else {
-      setView('profile');
-    }
+    window.open('https://shop1682322041.v.weidian.com/?userid=1682322041&pid=1769925268282&urlIntercept=0&pageType=0&wfr=decoration-qrcode&vc_h5QrCode=1&spider_token=c319', '_blank');
   };
   const handleOpenChat = () => {
     if (authEnabled && !isLoggedIn) {
