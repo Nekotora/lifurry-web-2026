@@ -144,7 +144,24 @@ export function getDefaultWorldviewConfig(): WorldviewTabsConfig {
       titleImage: '/sucai/904.png',
       date: 'EDI 2026-01-29',
       introCn: '比起喧闹的环境，雾狸更倾向于独处的环境。\n他的工作通常都在幕后进行，包括调查人类的居住环境、为整个城市规划、策展、确保接触季和庆典可以正常举行。',
-      profiles: [],
+      profiles: [
+        {
+          id: 'resident-wuli',
+          name: '雾狸',
+          role: '策展人',
+          image: '/sucai/909.png',
+          description: '比起喧闹的环境，雾狸更倾向于独处的环境。\n他的工作通常都在幕后进行，包括调查人类的居住环境、为整个城市规划、策展、确保接触季和庆典可以正常举行。',
+          tag: 'PROJECT_FOG',
+        },
+        {
+          id: 'resident-yunli',
+          name: '云狸',
+          role: '外交官',
+          image: '/images/云狸 1.png',
+          description: '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n她性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。',
+          tag: 'PROJECT_CLOUD',
+        },
+      ],
       currentProfileIndex: 0,
     },
     passport: {

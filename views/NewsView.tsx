@@ -7,9 +7,15 @@ import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 import type { NewsPageConfig, NewsCategoryConfig } from './admin/pages/types';
 import { getDefaultNewsPageConfig } from './admin/pages/types';
+import {
+  parseContentBlocks,
+  extractTextPreview,
+  ContentBlock,
+} from '../components/admin/RichContentEditor';
 
 interface NewsViewProps {
   t: Translations;
+  initialSelectedNewsId?: string | null;
 }
 
 function contentToNews(content: Content): NewsItem {
@@ -24,6 +30,7 @@ function contentToNews(content: Content): NewsItem {
     date: dateStr,
     title: content.titleCn,
     excerpt: content.contentCn || '',
+    // excerpt for list is text-only preview; full contentCn kept in excerpt for detail parsing
     image: content.image || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
   };
 }
@@ -50,7 +57,63 @@ const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
   '社区': '#6b7280',
 };
 
-const NewsView: React.FC<NewsViewProps> = ({ t }) => {
+/** Renders rich content blocks (text + images) in the detail view */
+const NewsContentBody: React.FC<{
+  rawContent: string;
+  coverImage: string;
+  title: string;
+}> = ({ rawContent, coverImage, title }) => {
+  const blocks = useMemo(() => parseContentBlocks(rawContent), [rawContent]);
+  const hasImageBlocks = blocks.some((b) => b.type === 'image');
+
+  return (
+    <div className="space-y-6">
+      {blocks.map((block, i) =>
+        block.type === 'text' ? (
+          block.value.trim() ? (
+            <div
+              key={i}
+              className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-lg"
+            >
+              {block.value}
+            </div>
+          ) : null
+        ) : (
+          <figure key={i} className="my-6">
+            <div className="flex justify-center">
+              <img
+                src={
+                  block.value.startsWith('http') || block.value.startsWith('/')
+                    ? block.value
+                    : `/${block.value}`
+                }
+                alt={block.caption || title}
+                className="w-full h-auto rounded-sm shadow-sm"
+              />
+            </div>
+            {block.caption && (
+              <figcaption className="text-center text-sm text-gray-400 mt-2">
+                {block.caption}
+              </figcaption>
+            )}
+          </figure>
+        )
+      )}
+      {/* Fallback: show cover image at bottom if no inline images */}
+      {!hasImageBlocks && coverImage && (
+        <div className="mt-12 flex justify-center">
+          <img
+            src={coverImage}
+            alt={title}
+            className="max-w-full h-auto rounded-sm shadow-sm max-h-[500px] object-contain"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -137,6 +200,14 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
   useEffect(() => {
     setPage(1);
   }, [news.length, activeTab]);
+
+  // Auto-select news item when navigated from homepage
+  useEffect(() => {
+    if (initialSelectedNewsId && news.length > 0 && !selectedNews) {
+      const target = news.find((n) => n.id === initialSelectedNewsId);
+      if (target) setSelectedNews(target);
+    }
+  }, [initialSelectedNewsId, news]);
 
   return (
     <div
@@ -238,21 +309,8 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
                 </span>
               </div>
 
-              {/* Content Body */}
-              <div className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-lg">
-                {selectedNews.excerpt}
-              </div>
-
-              {/* Image */}
-              {selectedNews.image && (
-                <div className="mt-12 flex justify-center">
-                  <img
-                    src={selectedNews.image}
-                    alt={selectedNews.title}
-                    className="max-w-full h-auto rounded-sm shadow-sm max-h-[500px] object-contain"
-                  />
-                </div>
-              )}
+              {/* Content Body — renders text + inline images */}
+              <NewsContentBody rawContent={selectedNews.excerpt} coverImage={selectedNews.image} title={selectedNews.title} />
             </div>
           </div>
         ) : (
@@ -374,7 +432,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
                           {item.title}
                         </h3>
 
-                        {/* Excerpt / description */}
+                        {/* Excerpt / description (text-only preview) */}
                         <p
                           className="text-base font-normal leading-relaxed"
                           style={{
@@ -386,7 +444,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t }) => {
                             overflow: 'hidden',
                           }}
                         >
-                          {item.excerpt}
+                          {extractTextPreview(item.excerpt, 200)}
                         </p>
                       </div>
                     </motion.div>

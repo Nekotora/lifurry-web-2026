@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, Tag, X, Ticket } from 'lucide-react';
 import ImageUpload from '../../../../components/admin/ImageUpload';
+import RichContentEditor, {
+  ContentBlock,
+  parseContentBlocks,
+  serializeContentBlocks,
+} from '../../../../components/admin/RichContentEditor';
 import type { Content } from '../../../../services/api';
 
 export interface NewsFormData {
@@ -130,13 +135,11 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">新闻内容</label>
-                <textarea
-                  value={formData.contentCn}
-                  onChange={(e) => onFormChange({ ...formData, contentCn: e.target.value })}
-                  rows={6}
-                  placeholder="新闻正文内容..."
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none"
+                <label className="block text-sm font-medium text-slate-700 mb-2">新闻内容（支持图文混排）</label>
+                <RichContentEditorWrapper
+                  contentCn={formData.contentCn}
+                  onChange={(val) => onFormChange({ ...formData, contentCn: val })}
+                  category="新闻"
                 />
               </div>
             </div>
@@ -161,6 +164,23 @@ const NewsEditorModal: React.FC<NewsEditorModalProps> = ({
         </motion.div>
       )}
     </AnimatePresence>
+  );
+};
+
+/** Bridges string-based formData.contentCn ↔ ContentBlock[] for the editor */
+const RichContentEditorWrapper: React.FC<{
+  contentCn: string;
+  onChange: (raw: string) => void;
+  category?: string;
+}> = ({ contentCn, onChange, category }) => {
+  const blocks = useMemo(() => parseContentBlocks(contentCn), [contentCn]);
+
+  const handleChange = (next: ContentBlock[]) => {
+    onChange(serializeContentBlocks(next));
+  };
+
+  return (
+    <RichContentEditor value={blocks} onChange={handleChange} category={category} />
   );
 };
 

@@ -214,7 +214,7 @@ export const oauthApi = {
   // 获取当前 OAuth 登录用户信息（使用 token）
   getCurrentUser: async (token: string): Promise<{ success: boolean; data?: User }> => {
     try {
-      const response = await fetch(`${API_BASE}/v0/account/me`, {
+      const response = await fetch(`${API_BASE}/v0/account`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -9,7 +9,6 @@ import AuthModal from './components/AuthModal';
 import ResidentModal from './components/ResidentModal';
 import OAuthCallback, {
   isOAuthCallback,
-  getOAuthCode,
   getStoredOAuthToken,
   getStoredOAuthAccount,
   clearOAuthStorage,
@@ -33,6 +32,7 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [selectedNewsId, setSelectedNewsId] = useState<string | null>(null);
   const [chatLoginPromptOpen, setChatLoginPromptOpen] = useState(false);
   const [isOAuthCallbackProcessing, setIsOAuthCallbackProcessing] = useState(false);
   const [oauthToken, setOauthToken] = useState<string | null>(null);
@@ -166,6 +166,36 @@ const App: React.FC = () => {
   const isAdmin = authEnabled && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
   const adminUrl = (import.meta as any).env?.VITE_ADMIN_URL || 'http://localhost:7001';
 
+  // In OAuth mode, skip the auth modal and directly redirect to 次元箱
+  const triggerAuth = useCallback((show: boolean) => {
+    if (show && oauthMode) {
+      oauthApi.getAuthorizeUrl().then((response) => {
+        if (response.message === 'success' && response.data?.url) {
+          window.location.href = response.data.url;
+        }
+      }).catch(() => {});
+      return;
+    }
+    setShowAuth(show);
+  }, [oauthMode]);
+
+  // Guard profile view behind login - redirect to home and show auth modal
+  const guardedSetView = useCallback((v: ViewState, newsId?: string) => {
+    if (v === 'profile' && authEnabled && !user) {
+      triggerAuth(true);
+      return;
+    }
+    setSelectedNewsId(v === 'news' && newsId ? newsId : null);
+    setView(v);
+  }, [authEnabled, user]);
+
+  // If user logs out while on profile, redirect to home
+  useEffect(() => {
+    if (view === 'profile' && authEnabled && !user && !isLoading) {
+      setView('home');
+    }
+  }, [view, authEnabled, user, isLoading]);
+
   // OAuth 登录成功处理
   const handleOAuthSuccess = useCallback((token: string, account: OAuthAccount) => {
     setOauthToken(token);
@@ -284,7 +314,7 @@ const App: React.FC = () => {
 
   const handleChatLogin = () => {
     setChatLoginPromptOpen(false);
-    setShowAuth(true);
+    triggerAuth(true);
   };
   const profileUser = authEnabled && user
     ? { uid: user.id, name: user.name, race: user.race || 'Human', bio: user.bio || '', qq: (user as any).qq || '', email: user.email || '' }
@@ -360,9 +390,9 @@ const App: React.FC = () => {
       <Navbar
         t={t}
         view={view}
-        setView={setView}
+        setView={guardedSetView}
         isLoggedIn={isLoggedIn}
-        setShowAuth={setShowAuth}
+        setShowAuth={triggerAuth}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         isAdmin={isAdmin}
@@ -378,61 +408,56 @@ const App: React.FC = () => {
         t={t}
         isOpen={mobileMenuOpen}
         view={view}
-        setView={setView}
+        setView={guardedSetView}
         onClose={() => setMobileMenuOpen(false)}
       />
 
       <main className={`min-h-screen transition-all duration-500 bg-[#fdfdf9] ${view === 'home' ? '' : 'pt-[80px]'}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
             initial={view === 'story'
               ? { opacity: 1, y: 0, scale: 1 }
-              : { opacity: 0, y: 20, scale: 0.98 }
+              : { opacity: 0, y: 12 }
             }
             animate={{
               opacity: 1,
               y: 0,
               scale: 1,
               transition: {
-                duration: 0.6,
+                duration: 0.35,
                 ease: [0.25, 0.46, 0.45, 0.94],
-                opacity: { duration: 0.4 },
-                y: { duration: 0.5 },
-                scale: { duration: 0.6, delay: 0.1 }
+                opacity: { duration: 0.25 },
+                y: { duration: 0.3 },
               }
             }}
             exit={{
               opacity: 0,
-              y: 0,
-              scale: 1,
               transition: {
-                duration: 0.15,
+                duration: 0.1,
                 ease: 'easeOut',
-                opacity: { duration: 0.12 },
               }
             }}
           >
             {(() => {
               switch (view) {
                 case 'home':
-                  return <HomeView t={t} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={handleOpenChat} />;
+                  return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
                 case 'story':
                   return <StoryView t={t} />;
                 case 'news':
-                  return <NewsView t={t} />;
+                  return <NewsView t={t} initialSelectedNewsId={selectedNewsId} />;
                 case 'profile':
-                  /* DEBUG: 临时跳过登录拦截，调试完毕后恢复原逻辑 */
                   return <ProfileView
                       t={t}
                       user={profileUser}
                       setUser={handleProfileUpdate}
-                      setView={setView}
+                      setView={guardedSetView}
                     />;
                 case 'tickets':
                   return <TicketView t={t} onBuy={handlePurchase} />;
                 default:
-                  return <HomeView t={t} setView={setView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? setShowAuth : undefined} onOpenChat={handleOpenChat} />;
+                  return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
               }
             })()}
           </motion.div>

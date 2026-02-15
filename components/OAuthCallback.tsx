@@ -16,11 +16,11 @@ const OAuthCallback: React.FC<OAuthCallbackProps> = ({ onSuccess, onError }) => 
 
   useEffect(() => {
     const handleCallback = async () => {
-      // 从 URL 获取 code 参数
       const urlParams = new URLSearchParams(window.location.search);
       const code = urlParams.get('code');
+      const urlToken = urlParams.get('token');
 
-      if (!code) {
+      if (!code && !urlToken) {
         setStatus('error');
         setMessage('缺少授权码，请重新登录');
         onError('缺少授权码');
@@ -30,15 +30,26 @@ const OAuthCallback: React.FC<OAuthCallbackProps> = ({ onSuccess, onError }) => 
       try {
         setMessage('正在验证授权...');
 
-        // 用 code 换取 token
-        const response = await oauthApi.exchangeCodeForToken(code);
+        let token: string;
+        let account: OAuthAccount;
 
-        // 检查响应是否成功
-        if (response.message !== 'success' || !response.data?.token) {
-          throw new Error(response.message || '换取 token 失败');
+        if (urlToken) {
+          // 后端已完成 code 换取，直接用 token 获取用户信息
+          token = urlToken;
+          const userResp = await oauthApi.getCurrentUser(token);
+          if (!userResp.success || !userResp.data) {
+            throw new Error('获取用户信息失败');
+          }
+          account = userResp.data as unknown as OAuthAccount;
+        } else {
+          // 用 code 换取 token
+          const response = await oauthApi.exchangeCodeForToken(code!);
+          if (response.message !== 'success' || !response.data?.token) {
+            throw new Error(response.message || '换取 token 失败');
+          }
+          token = response.data.token;
+          account = response.data.account;
         }
-
-        const { token, account } = response.data;
 
         // 保存 token 到 localStorage
         localStorage.setItem('oauth_token', token);
@@ -130,7 +141,7 @@ export function isOAuthCallback(): boolean {
   const isCallbackPath = path.includes('/api/v0/auth/oauth/ocbox/callback') ||
                           path.includes('/oauth/callback') ||
                           path === '/';
-  const hasCode = search.includes('code=');
+  const hasCode = search.includes('code=') || search.includes('token=');
 
   return hasCode && (isCallbackPath || path === '/');
 }

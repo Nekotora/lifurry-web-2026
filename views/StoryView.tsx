@@ -253,20 +253,51 @@ const MeteorShowerPage: React.FC<{ config: MeteorShowerConfig }> = ({ config }) 
 
 /** Page 3 - 居民 */
 const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
-  const currentProfile = config.profiles?.[config.currentProfileIndex || 0];
+  const profiles = config.profiles || [];
+  const [profileIndex, setProfileIndex] = useState(config.currentProfileIndex || 0);
+  const currentProfile = profiles[profileIndex];
+  const nextProfile = profiles.length > 1 ? profiles[(profileIndex + 1) % profiles.length] : null;
   // 优先使用 profile 描述，其次使用 introCn，最后使用默认值
   const description = currentProfile?.description || config.introCn || DEFAULT_RESIDENT_INTRO;
   const image = currentProfile?.image || '/sucai/909.png';
+
+  const handleCycleProfile = () => {
+    if (profiles.length > 1) {
+      setProfileIndex((prev) => (prev + 1) % profiles.length);
+    }
+  };
 
   return (
     <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
       {/* Character illustration */}
       <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486 }}>
-        <img
-          src={image}
-          alt={currentProfile?.name || '雾狸'}
-          className="w-full h-full object-contain"
-        />
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={profileIndex}
+            src={image}
+            alt={currentProfile?.name || '雾狸'}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+            className="w-full h-full object-contain"
+          />
+        </AnimatePresence>
+
+        {/* Next character thumbnail - bottom right */}
+        {nextProfile && (
+          <button
+            onClick={handleCycleProfile}
+            className="absolute bottom-2 right-2 w-16 h-16 rounded-lg overflow-hidden border-2 border-white shadow-lg cursor-pointer hover:scale-110 transition-transform z-10"
+            title={`切换到 ${nextProfile.name}`}
+          >
+            <img
+              src={nextProfile.image || '/sucai/909.png'}
+              alt={nextProfile.name}
+              className="w-full h-full object-cover"
+            />
+          </button>
+        )}
       </div>
 
       {/* Info panel */}
@@ -278,12 +309,19 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
           </span>
         </div>
         <OrangeDivider width={350} />
-        <p
-          className="text-lifurry-dark text-base leading-relaxed whitespace-pre-line"
-          style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
-        >
-          {description}
-        </p>
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={profileIndex}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="text-lifurry-dark text-base leading-relaxed whitespace-pre-line"
+            style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
+          >
+            {description}
+          </motion.p>
+        </AnimatePresence>
       </div>
     </div>
   );

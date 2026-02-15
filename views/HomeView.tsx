@@ -6,6 +6,7 @@ import { Translations } from '../i18n';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
 import { fetchPageConfig } from '../services/pageConfig';
+import { extractTextPreview } from '../components/admin/RichContentEditor';
 import CarouselInner from './CarouselInner';
 import { PageFlipContainer } from '../components/PageFlipContainer';
 import { ScrollReveal, StaggerContainer, StaggerItem, FloatingElement } from '../components/ScrollAnimations';
@@ -17,7 +18,7 @@ const SECTION_COUNT = 5;
 
 interface HomeViewProps {
   t: Translations;
-  setView: (v: ViewState) => void;
+  setView: (v: ViewState, newsId?: string) => void;
   setSelectedResident: (r: Resident) => void;
   setShowAuth?: (show: boolean) => void;
   onOpenChat?: () => void;
@@ -922,13 +923,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   <div className="hidden md:flex bg-white/0 rounded-xl p-2 ml-0 md:ml-[12px] mr-0 md:mr-[12px] my-[10px] w-full">
                     <div className="flex flex-col gap-2 md:gap-4 w-full">
 
-                      <div className="flex flex-col md:flex-row items-start gap-4">
+                      <div className="flex flex-col md:flex-row items-start gap-2">
                         {/* Toggle Button */}
-                        <div className="flex-shrink-0 relative w-[182px] h-[49px] hover:scale-105 transition-transform cursor-pointer mt-0 md:mt-[-20px] mb-0 md:mb-[-20px] self-start">
+                        <div className="flex-shrink-0 relative w-[154px] h-[37px] hover:scale-105 transition-transform cursor-pointer self-start">
                           <img
                             src="/images/sucai5/左右条目切换按钮.png"
                             alt="Toggle"
-                            className="w-[154px] h-full object-contain object-left px-[5px] mt-[6px] mb-[6px] ml-[-13px] mr-[-13px]"
+                            className="w-full h-full object-contain object-left"
                           />
                           <div
                             className="absolute left-0 top-0 w-1/2 h-full"
@@ -944,15 +945,15 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                           ></div>
                         </div>
 
-                        <div className="flex-1 min-w-0 w-full pl-4 md:pl-0">
-                          {/* Title - Responsive width/height removal */}
-                          <h3 className="text-xl md:text-3xl font-black text-lifurry-orange leading-tight md:leading-none w-full md:w-[439px] h-auto md:h-[45px] ml-0 md:ml-[-55px] mr-0 md:mr-[-55px]">
+                        <div className="flex-1 min-w-0 w-full">
+                          {/* Title */}
+                          <h3 className="text-xl md:text-2xl font-black text-lifurry-orange leading-tight line-clamp-2">
                             {activeHomeNews?.title || (dataLoaded ? '暂无可展示的新闻标题' : '\u00A0')}
                           </h3>
 
                           {/* Description */}
-                          <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 md:line-clamp-2 mt-2 ml-0 md:ml-[-58px] mr-0 md:mr-[-16px]">
-                            {activeHomeNews?.excerpt || (dataLoaded ? '请在后台「城中快报」添加新闻正文' : '\u00A0')}
+                          <p className="text-gray-500 text-xs leading-relaxed line-clamp-2 mt-1">
+                            {activeHomeNews ? extractTextPreview(activeHomeNews.excerpt, 200) : (dataLoaded ? '请在后台「城中快报」添加新闻正文' : '\u00A0')}
                           </p>
                         </div>
                       </div>
@@ -971,7 +972,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                       <StaggerItem key={idx}>
                         <div
                           className={`relative w-full h-[80px] md:h-[100px] group cursor-pointer flex-shrink-0 ${idx > 1 ? 'hidden md:block' : ''}`}
-                          onClick={() => setActiveNewsIndex(idx)}
+                          onClick={() => setView('news', newsItem.id)}
                         >
                           <img
                             src="/images/sucai5/快报条条背景.png"
@@ -983,7 +984,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                               {newsItem.title}
                             </h4>
                             <p className="text-[11px] md:text-xs text-gray-400 mt-0.5 md:mt-1 truncate w-full">
-                              {newsItem.excerpt}
+                              {extractTextPreview(newsItem.excerpt, 100)}
                             </p>
                           </div>
                           {idx === activeNewsIndex && (

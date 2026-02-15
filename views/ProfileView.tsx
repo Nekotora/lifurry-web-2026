@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { User, Ticket, FileText, Store, Megaphone, Brush, HeartHandshake, CreditCard, Camera } from 'lucide-react';
 import { ViewState } from '../types';
 import { Translations } from '../i18n';
@@ -9,15 +9,6 @@ interface ProfileViewProps {
   setUser: (user: { name: string; race: string; bio: string; qq: string; email: string }) => void;
   setView: (v: ViewState) => void;
 }
-
-const MOCK_USER = {
-  uid: '114514',
-  name: '喵喵亲亲超可爱',
-  race: 'Raccoon',
-  bio: '在狸想城寻找属于自己的故事',
-  qq: '1234567890',
-  email: 'meow@lifurry.com',
-};
 
 /* Mock: 身份证卡片 */
 const MOCK_ID_CARDS = [
@@ -35,10 +26,8 @@ const MOCK_TICKETS = [
 
 const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'id' | 'tickets' | 'apps'>('info');
-  const [debugLoggedIn, setDebugLoggedIn] = useState(false);
-
-  const displayUser = debugLoggedIn ? MOCK_USER : user;
-  const [tempUser, setTempUser] = useState(displayUser);
+  const initialUserRef = useRef(user);
+  const [tempUser, setTempUser] = useState(initialUserRef.current);
 
   const sidebarTabs = [
     { id: 'info' as const, icon: User, label: t.profile.tabs.info },
@@ -52,37 +41,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
     setUser(rest);
   };
 
-  const handleDebugToggle = () => {
-    const next = !debugLoggedIn;
-    setDebugLoggedIn(next);
-    const nextUser = next ? MOCK_USER : user;
-    setTempUser(nextUser);
-  };
-
   return (
-    <div className="min-h-screen bg-[#fafafa] pt-24 pb-16 relative">
-      {/* DEBUG: 临时登录模拟按钮 */}
-      <button
-        onClick={handleDebugToggle}
-        style={{
-          position: 'fixed',
-          top: 18,
-          right: 24,
-          zIndex: 9999,
-          padding: '8px 20px',
-          backgroundColor: debugLoggedIn ? '#e53935' : '#5c5e48',
-          color: '#fff',
-          fontSize: 13,
-          fontWeight: 700,
-          borderRadius: 4,
-          border: 'none',
-          cursor: 'pointer',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-        }}
-      >
-        {debugLoggedIn ? '[ DEBUG ] 退出登录' : '[ DEBUG ] 模拟登录'}
-      </button>
-
+    <div className="min-h-screen bg-[#fdfdf9] pt-24 pb-16 relative">
       <div className="flex mx-auto" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
 
         {/* ===== Left Sidebar ===== */}
@@ -98,10 +58,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
             </div>
             <div className="flex flex-col" style={{ gap: 4 }}>
               <span className="font-bold" style={{ fontSize: 16, color: '#212121' }}>
-                {displayUser.name}
+                {user.name}
               </span>
               <span style={{ fontSize: 12, color: '#bdbdbd' }}>
-                UID{displayUser.uid || '000000'}
+                UID{user.uid || '000000'}
               </span>
             </div>
           </div>
