@@ -306,7 +306,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 </div>
 
                 {/* 头像上传 */}
-                <div className="flex items-center gap-4 mb-6">
+                <div className="flex items-center justify-center gap-4 mb-6">
                   <div
                     className="relative shrink-0 overflow-hidden cursor-pointer group"
                     style={{

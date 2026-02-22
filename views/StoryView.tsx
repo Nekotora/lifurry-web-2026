@@ -291,7 +291,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
   const nextProfile = profiles.length > 1 ? profiles[(profileIndex + 1) % profiles.length] : null;
   // 优先使用 profile 描述，其次使用 introCn，最后使用默认值
   const description = currentProfile?.description || config.introCn || DEFAULT_RESIDENT_INTRO;
-  const image = currentProfile?.image || '/images/云狸 1.png';
+  const image = currentProfile?.image || '/images/yunli1.png';
 
   const handleCycleProfile = () => {
     if (profiles.length > 1) {
@@ -305,7 +305,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
       <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486, overflow: 'visible' }}>
         {/* Background decoration frame */}
         <img
-          src="/sucai/人物展示.png"
+          src="/sucai/renwuzhanshi.png"
           alt=""
           className="absolute pointer-events-none"
           style={{ left: 0, top: 69, width: 446, height: 417, objectFit: 'contain' }}
@@ -341,7 +341,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
             title={`切换到 ${nextProfile.name}`}
           >
             <img
-              src={nextProfile.image || '/images/云狸 2.png'}
+              src={nextProfile.image || '/images/yunli2.png'}
               alt={nextProfile.name}
               className="w-full h-full object-cover"
             />
@@ -406,7 +406,7 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
           w={264}
           h={341}
           src={config.photo}
-          style={{ position: 'absolute', top: 0, left: 71 }}
+          style={{ position: 'absolute', top: 35, left: 71 }}
         />
       </div>
     )}

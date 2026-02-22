@@ -486,7 +486,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
                   {/* Character overlay - Layer 2 */}
                   <img
-                    src="/images/云狸 1.png"
+                    src="/images/yunli1.png"
                     alt="云狸"
                     className="absolute z-[2] object-contain"
                     style={{
