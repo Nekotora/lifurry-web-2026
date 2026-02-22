@@ -42,16 +42,17 @@ const DEFAULT_METEOR_PARAGRAPHS = [
   '宝瓶座η流星雨发生在每年5月，活跃期大致从4月中旬持续到5月下旬，极大期多出现在5月5日前后。它同样源自哈雷彗星留下的尘埃带，流星的辐射点位于宝瓶座η星附近。与猎户座流星雨一样，这些流星进入大气层时的速度也接近每秒66公里，因此亮度高、轨迹长，火流星出现的比例较大。在北半球，宝瓶座η流星雨在极大期的理论流量通常为每小时20到30颗，而在南半球，由于辐射点高度更高，观测条件更好，流量可达到每小时40到60颗。它的最佳观测时间集中在黎明前的几个小时，往往伴随着天空逐渐泛白的过程，因此常被描述为"在晨光中划过夜空"的流星雨，给人一种苏醒、启程和希望将至的感觉。',
 ];
 
-const DEFAULT_RESIDENT_INTRO = '比起喧闹的环境，雾狸更倾向于独处的环境。\n他的工作通常都在幕后进行，包括调查人类的居住环境、为整个城市规划、策展、确保接触季和庆典可以正常举行。';
+const DEFAULT_RESIDENT_INTRO = '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n她性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。';
 
 const DEFAULT_PASSPORT_CONTENT = '通行证是进入狸想城的必要证件，参与接触季与庆典季的人类需要佩戴证件进入会场。任何美术风格和设定完善度达标的作品都可以在lifury.com上申请成为狸想城居民，成为居民后即可通过网站购买狸想城通行证。';
 
-const DEFAULT_GEOGRAPHY_INTRO = '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。';
 
 const DEFAULT_LOCATIONS: GeographyLocation[] = [
-  { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png' },
-  { id: 'loc-2', name: '登岛中心', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png' },
-  { id: 'loc-3', name: '石桥城电梯', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png' },
+  { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
+  { id: 'loc-2', name: '石桥城区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },
+  { id: 'loc-3', name: '石桥下区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '是狸想城历史最悠久的区域，位于巨大石桥的正下方，这里有着全城最为古老，最为神秘的文化。据说这里还有些不为人知的狸想城的古老秘密。' },
+  { id: 'loc-4', name: '主城区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '主城区有着全城最高大的建筑和最繁华的街道，也有着全市最令人心旷神怡的绿地和公园，街道旁，建筑上还有令人兴奋的空中轨道。' },
+  { id: 'loc-5', name: '多巴胺区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '位于狸想城的最上层，这里是狸想城最新形成的城区，五彩缤纷的建筑和街道，穿梭于楼宇间的浮空车。这里是狸想城最年轻，最有活力，最有创造力的城区。' },
 ];
 
 const TRANSITION = { duration: 0.35, ease: 'easeInOut' } as const;
@@ -76,6 +77,37 @@ const OrangeDivider: React.FC<{ width?: number | string }> = ({ width = 425 }) =
     className="h-1 bg-lifurry-orange"
     style={{ width: typeof width === 'number' ? width : width }}
   />
+);
+
+/** Tab section title — replaces the old PNG title images (902–906) */
+const TabTitle: React.FC<{ number: string; title: string }> = ({ number, title }) => (
+  <div className="flex flex-col" style={{ gap: 2 }}>
+    <div className="flex items-center" style={{ gap: 8 }}>
+      <div style={{ width: 60, height: 22, backgroundColor: '#df6d0a', borderRadius: 2 }} />
+      <span
+        style={{
+          fontFamily: '"Montserrat", sans-serif',
+          fontWeight: 700,
+          fontSize: 18,
+          color: '#df6d0a',
+          lineHeight: 1,
+        }}
+      >
+        NO_{number}
+      </span>
+    </div>
+    <span
+      style={{
+        fontFamily: '"NanoByongGyeHei", sans-serif',
+        fontWeight: 'normal',
+        fontSize: 42,
+        color: '#df6d0a',
+        lineHeight: 1,
+      }}
+    >
+      {title}
+    </span>
+  </div>
 );
 
 /** Tilted polaroid photo frame */
@@ -186,16 +218,16 @@ const SidebarItem: React.FC<{
 /** Page 1 - 理想城 */
 const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
   <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
-    <div className="space-y-3 flex-shrink-0 max-w-full md:max-w-[425px]">
+    <div className="space-y-1 flex-shrink-0 max-w-full md:max-w-[425px]">
       <div className="flex items-end justify-between">
-        <img src={config.titleImage || '/sucai/902.png'} alt="Ideal City" className="h-[68px] w-auto object-contain" />
-        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+        <TabTitle number="01" title="理想城" />
+        <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
           {config.date || 'EDI 2026-01-29'}
         </span>
       </div>
       <OrangeDivider width={425} />
       <p
-        className="text-lifurry-dark text-sm leading-relaxed whitespace-pre-line"
+        className="mt-3 text-lifurry-dark text-sm leading-relaxed whitespace-pre-line"
         style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
       >
         {config.contentCn || DEFAULT_IDEAL_CITY_CONTENT}
@@ -211,14 +243,14 @@ const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
         rotation={15}
         w={264}
         h={341}
-        src={config.photos?.image1}
+        src={config.photos?.image1 || '/sucai/93.png'}
         style={{ position: 'absolute', top: 68, left: 0 }}
       />
       <TiltedPhoto
         rotation={0}
         w={258}
         h={345}
-        src={config.photos?.image2}
+        src={config.photos?.image2 || '/sucai/94.png'}
         style={{ position: 'absolute', top: 24, left: 27 }}
       />
     </div>
@@ -230,10 +262,10 @@ const MeteorShowerPage: React.FC<{ config: MeteorShowerConfig }> = ({ config }) 
   const paragraphs = config.paragraphs?.length > 0 ? config.paragraphs : DEFAULT_METEOR_PARAGRAPHS;
 
   return (
-    <div className="space-y-3" style={{ maxWidth: 941 }}>
+    <div className="space-y-1" style={{ maxWidth: 941 }}>
       <div className="flex items-end justify-between" style={{ maxWidth: 941 }}>
-        <img src={config.titleImage || '/sucai/903.png'} alt="Meteor Shower" className="h-[68px] w-auto object-contain" />
-        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+        <TabTitle number="02" title="流星雨" />
+        <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
           {config.date || 'EDI 2026-01-29'}
         </span>
       </div>
@@ -241,7 +273,7 @@ const MeteorShowerPage: React.FC<{ config: MeteorShowerConfig }> = ({ config }) 
       {paragraphs.map((para, index) => (
         <p
           key={index}
-          className="text-lifurry-dark text-base leading-relaxed"
+          className={`text-lifurry-dark text-base leading-relaxed${index === 0 ? ' mt-3' : ''}`}
           style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
         >
           {para}
@@ -259,7 +291,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
   const nextProfile = profiles.length > 1 ? profiles[(profileIndex + 1) % profiles.length] : null;
   // 优先使用 profile 描述，其次使用 introCn，最后使用默认值
   const description = currentProfile?.description || config.introCn || DEFAULT_RESIDENT_INTRO;
-  const image = currentProfile?.image || '/sucai/909.png';
+  const image = currentProfile?.image || '/images/云狸 1.png';
 
   const handleCycleProfile = () => {
     if (profiles.length > 1) {
@@ -270,29 +302,46 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
   return (
     <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
       {/* Character illustration */}
-      <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486 }}>
+      <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486, overflow: 'visible' }}>
+        {/* Background decoration frame */}
+        <img
+          src="/sucai/人物展示.png"
+          alt=""
+          className="absolute pointer-events-none"
+          style={{ left: 0, top: 69, width: 446, height: 417, objectFit: 'contain' }}
+        />
+
         <AnimatePresence mode="wait">
           <motion.img
             key={profileIndex}
             src={image}
-            alt={currentProfile?.name || '雾狸'}
+            alt={currentProfile?.name || '云狸'}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain relative z-[1]"
           />
         </AnimatePresence>
 
-        {/* Next character thumbnail - bottom right */}
+        {/* Next character thumbnail */}
         {nextProfile && (
           <button
             onClick={handleCycleProfile}
-            className="absolute bottom-2 right-2 w-16 h-16 rounded-lg overflow-hidden border-2 border-white shadow-lg cursor-pointer hover:scale-110 transition-transform z-10"
+            className="absolute overflow-hidden cursor-pointer hover:scale-105 transition-transform z-10"
+            style={{
+              right: -30,
+              bottom: 11,
+              width: 105,
+              height: 105,
+              borderRadius: '0 32px 0 32px',
+              border: '4px solid #bdbdbd',
+              backgroundColor: '#fff7e5',
+            }}
             title={`切换到 ${nextProfile.name}`}
           >
             <img
-              src={nextProfile.image || '/sucai/909.png'}
+              src={nextProfile.image || '/images/云狸 2.png'}
               alt={nextProfile.name}
               className="w-full h-full object-cover"
             />
@@ -301,10 +350,10 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
       </div>
 
       {/* Info panel */}
-      <div className="space-y-3 max-w-full md:max-w-[350px]">
+      <div className="space-y-1 max-w-full md:max-w-[350px]">
         <div className="flex items-end justify-between">
-          <img src={config.titleImage || '/sucai/904.png'} alt="Residents" className="h-[68px] w-auto object-contain" />
-          <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+          <TabTitle number="03" title={currentProfile?.name || '雾狸'} />
+          <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
             {config.date || 'EDI 2026-01-29'}
           </span>
         </div>
@@ -316,7 +365,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="text-lifurry-dark text-base leading-relaxed whitespace-pre-line"
+            className="mt-3 text-lifurry-dark text-base leading-relaxed whitespace-pre-line"
             style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
           >
             {description}
@@ -330,16 +379,16 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
 /** Page 4 - 通行证 */
 const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
   <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
-    <div className="space-y-3 flex-shrink-0 max-w-full md:max-w-[425px]">
+    <div className="space-y-1 flex-shrink-0 max-w-full md:max-w-[425px]">
       <div className="flex items-end justify-between">
-        <img src={config.titleImage || '/sucai/905.png'} alt="Passport" className="h-[68px] w-auto object-contain" />
-        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+        <TabTitle number="04" title="通行证" />
+        <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
           {config.date || 'EDI 2026-01-29'}
         </span>
       </div>
       <OrangeDivider width={425} />
       <p
-        className="text-lifurry-dark text-sm leading-relaxed"
+        className="mt-3 text-lifurry-dark text-sm leading-relaxed"
         style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
       >
         {config.contentCn || DEFAULT_PASSPORT_CONTENT}
@@ -350,7 +399,7 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
     {config.photo && (
       <div
         className="relative hidden md:block flex-shrink-0"
-        style={{ width: 320, height: 400, marginLeft: 40 }}
+        style={{ width: 320, height: 400, marginLeft: 40, overflow: 'visible' }}
       >
         <TiltedPhoto
           rotation={-12}
@@ -365,97 +414,117 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
 );
 
 /** Page 5 - 地理 */
+const VISIBLE_THUMBS = 3; // 最多同时显示3个缩略图
+
 const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const locations = config.locations?.length > 0 ? config.locations : DEFAULT_LOCATIONS;
+  const activeLoc = locations[activeIndex] || locations[0];
+
+  // 计算可见缩略图的起始索引（保持 activeIndex 尽量在中间）
+  const thumbStart = Math.max(0, Math.min(activeIndex - 1, locations.length - VISIBLE_THUMBS));
+  const visibleLocations = locations.slice(thumbStart, thumbStart + VISIBLE_THUMBS);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-end justify-between" style={{ maxWidth: 505 }}>
-        <img src={config.titleImage || '/sucai/906.png'} alt="Geography" className="h-[68px] w-auto object-contain" />
-        <span className="text-lifurry-orange text-sm font-medium pb-1" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-          {config.date || 'EDI 2026-01-29'}
-        </span>
-      </div>
-      <OrangeDivider width={505} />
+    <div className="flex flex-col md:flex-row" style={{ gap: 80 }}>
+      {/* Left column: title, description, thumbnails */}
+      <div className="flex flex-col justify-between flex-shrink-0" style={{ width: 505 }}>
+        <div>
+          {/* 标题：跟随当前选中地区切换 */}
+          <div className="flex items-end justify-between">
+            <TabTitle number="05" title={activeLoc.name} />
+            <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+              {config.date || 'EDI 2026-01-29'}
+            </span>
+          </div>
+          <div style={{ height: 11 }} />
+          <OrangeDivider width={505} />
+          <div style={{ height: 17 }} />
 
-      <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
-        <div className="flex-shrink-0 space-y-6 max-w-full md:max-w-[505px]">
-          <p
-            className="text-lifurry-dark text-sm leading-relaxed"
-            style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
-          >
-            {config.introCn || DEFAULT_GEOGRAPHY_INTRO}
-          </p>
-
-          {/* Location carousel */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setActiveIndex(prev => (prev - 1 + locations.length) % locations.length)}
-              className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0"
+          {/* 正文描述：橙色线下方，跟随选中地区切换 */}
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={activeIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="text-lifurry-dark text-sm leading-relaxed"
+              style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
             >
-              <ChevronLeft className="w-4 h-4 text-gray-400" />
-            </button>
+              {activeLoc.description || ''}
+            </motion.p>
+          </AnimatePresence>
+        </div>
 
-            <div className="flex gap-4 overflow-hidden">
-              {locations.map((loc, i) => (
+        {/* 缩略图轮播：最多显示3个 */}
+        <div className="flex items-center gap-4 mt-8 md:mt-0">
+          <button
+            onClick={() => setActiveIndex(prev => (prev - 1 + locations.length) % locations.length)}
+            className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4 text-gray-400" />
+          </button>
+
+          <div className="flex gap-4 overflow-hidden">
+            {visibleLocations.map((loc) => {
+              const realIndex = locations.indexOf(loc);
+              return (
                 <button
-                  key={loc.id || i}
-                  onClick={() => setActiveIndex(i)}
-                  className="flex-shrink-0 bg-[#fff7e5] overflow-hidden transition-all duration-300 transform hover:scale-105"
+                  key={loc.id}
+                  onClick={() => setActiveIndex(realIndex)}
+                  className="flex-shrink-0 bg-[#fff7e5] overflow-hidden transition-all duration-300 transform hover:scale-105 cursor-pointer"
                   style={{
                     width: 105,
                     height: 105,
                     borderRadius: '0 32px 0 32px',
-                    border: i === activeIndex ? '4px solid #df6d0a' : '4px solid #bdbdbd',
-                    opacity: i === activeIndex ? 1 : 0.7
+                    border: realIndex === activeIndex ? '4px solid #df6d0a' : '4px solid #bdbdbd',
+                    opacity: realIndex === activeIndex ? 1 : 0.7,
                   }}
                 >
                   <img src={loc.thumbnail} alt={loc.name} className="w-full h-full object-cover" />
                 </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setActiveIndex(prev => (prev + 1) % locations.length)}
-              className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0"
-            >
-              <ChevronRight className="w-4 h-4 text-gray-400" />
-            </button>
+              );
+            })}
           </div>
+
+          <button
+            onClick={() => setActiveIndex(prev => (prev + 1) % locations.length)}
+            className="w-[42px] h-[42px] rounded-full border-4 border-gray-300 bg-white flex items-center justify-center hover:border-lifurry-orange transition-colors flex-shrink-0 cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4 text-gray-400" />
+          </button>
+        </div>
+      </div>
+
+      {/* Right column: Photo + Label */}
+      <div className="hidden md:flex flex-col items-center" style={{ paddingTop: 43 }}>
+        <div
+          className="relative flex-shrink-0 overflow-hidden"
+          style={{ width: 258, height: 345 }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={activeIndex}
+              src={activeLoc.mainImage}
+              alt={activeLoc.name}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="w-full h-full object-contain absolute inset-0"
+            />
+          </AnimatePresence>
         </div>
 
-        {/* Right side: Photo + Label */}
-        <div className="flex flex-col gap-4 items-center">
-          {/* Photo container */}
-          <div
-            className="relative hidden md:block flex-shrink-0 overflow-hidden"
-            style={{ width: 280, height: 370 }}
+        <div className="flex items-center gap-2" style={{ marginTop: 11 }}>
+          <div className="w-[3px] bg-lifurry-orange" style={{ height: 15 }} />
+          <span
+            className="text-lifurry-orange font-medium"
+            style={{ fontFamily: '"Space Grotesk", sans-serif', fontSize: 12 }}
           >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeIndex}
-                src={locations[activeIndex]?.mainImage}
-                alt={locations[activeIndex]?.name}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3 }}
-                className="w-full h-full object-contain absolute inset-0"
-              />
-            </AnimatePresence>
-          </div>
-
-          {/* Location label */}
-          <div className="hidden md:flex items-center gap-2">
-            <div className="w-[3px] bg-lifurry-orange" style={{ height: 20 }} />
-            <span
-              className="text-lifurry-orange text-xs font-medium"
-              style={{ fontFamily: '"Space Grotesk", sans-serif' }}
-            >
-              {locations[activeIndex]?.name || '纪念碑区'}
-            </span>
-          </div>
+            {activeLoc.name}
+          </span>
         </div>
       </div>
     </div>
@@ -635,7 +704,7 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
     >
       <div className="max-w-[1440px] mx-auto relative h-full flex flex-col">
         {/* ── Intro text (fixed across all tabs) ── */}
-        <div className="px-4 pt-16 md:pt-[83px] flex-shrink-0">
+        <div className="px-4 md:px-0 pt-16 md:pt-[83px] flex-shrink-0">
           <p
             className="md:ml-[338px] max-w-full md:max-w-[764px] text-[#8b8b8b] text-base leading-relaxed"
             style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
@@ -678,7 +747,7 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
           </div>
 
           {/* Content area */}
-          <div className="flex-1 min-w-0 px-4 md:px-0 md:pr-12 overflow-hidden">
+          <div className="flex-1 min-w-0 px-4 md:px-0 md:pr-12 overflow-x-hidden overflow-y-visible">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}

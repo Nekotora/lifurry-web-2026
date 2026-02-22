@@ -73,7 +73,7 @@ const NewsContentBody: React.FC<{
           block.value.trim() ? (
             <div
               key={i}
-              className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-lg"
+              className="prose max-w-none text-gray-600 leading-relaxed whitespace-pre-line text-base md:text-lg"
             >
               {block.value}
             </div>
@@ -214,9 +214,9 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
       className="relative w-full max-w-[1440px] mx-auto min-h-[calc(100vh-80px)]"
       style={{ fontFamily: '"Noto Sans SC", "Source Han Sans SC", sans-serif' }}
     >
-      {/* "NEWS" watermark text */}
+      {/* "NEWS" watermark text - hidden on mobile */}
       <div
-        className="absolute pointer-events-none select-none"
+        className="absolute pointer-events-none select-none hidden md:block"
         style={{
           left: '1066px',
           top: '95px',
@@ -230,8 +230,8 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         NEWS
       </div>
 
-      {/* Orange L-shape corner decoration */}
-      <div className="absolute" style={{ left: '187px', top: '68px' }}>
+      {/* Orange L-shape corner decoration - hidden on mobile */}
+      <div className="absolute hidden md:block" style={{ left: '187px', top: '68px' }}>
         <div style={{ width: '57px', height: '16px', backgroundColor: '#df6d0a' }} />
         <div
           className="absolute top-0 left-0"
@@ -239,9 +239,9 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         />
       </div>
 
-      {/* Orange vertical line */}
+      {/* Orange vertical line - hidden on mobile */}
       <div
-        className="absolute"
+        className="absolute hidden md:block"
         style={{
           left: '187px',
           top: '96px',
@@ -251,11 +251,11 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         }}
       />
 
-      {/* Added Image 90 - Absolute Positioned */}
+      {/* Added Image 90 - hidden on mobile */}
       <img
         src="/images/sucai/90.png"
         alt=""
-        className="absolute"
+        className="absolute hidden md:block"
         style={{
           left: '260px',
           top: '68px',
@@ -266,35 +266,35 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         }}
       />
 
-      {/* Main content area */}
-      <div style={{ marginLeft: '220px', paddingTop: '103px', paddingBottom: '80px' }}>
+      {/* Main content area - responsive padding */}
+      <div className="px-4 pt-6 pb-16 md:px-0 md:pt-[103px] md:pb-[80px] md:ml-[220px]">
 
         {selectedNews ? (
           /* Detail View */
-          <div className="max-w-[1024px] pr-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="max-w-[1024px] md:pr-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Back Action */}
             <button
               onClick={() => setSelectedNews(null)}
-              className="mb-8 flex items-center gap-2 text-gray-500 hover:text-[#df6d0a] transition-colors"
+              className="mb-4 md:mb-8 flex items-center gap-2 text-gray-500 hover:text-[#df6d0a] transition-colors"
             >
               <ChevronLeft className="w-5 h-5" />
               <span>返回列表</span>
             </button>
 
             {/* Article Container */}
-            <div className="bg-white p-12 border border-gray-100 shadow-sm min-h-[600px]">
+            <div className="bg-white p-4 sm:p-6 md:p-12 border border-gray-100 shadow-sm min-h-[300px] md:min-h-[600px]">
               {/* Header: Title + Badge */}
-              <div className="flex justify-center items-center gap-4 mb-8">
-                <h1 className="text-3xl font-black text-[#212121] tracking-wide">
+              <div className="flex flex-col sm:flex-row justify-center items-start sm:items-center gap-2 sm:gap-4 mb-4 md:mb-8">
+                <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-[#212121] tracking-wide break-words">
                   {selectedNews.title}
                 </h1>
                 <span
-                  className="text-white text-base font-medium flex items-center justify-center shrink-0"
+                  className="text-white text-sm sm:text-base font-medium flex items-center justify-center shrink-0"
                   style={{
                     backgroundColor: categoryColors[selectedNews.category] || '#df6d0a',
                     borderRadius: '12px 0 12px 0',
-                    padding: '0 16px',
-                    lineHeight: '28px',
+                    padding: '0 12px',
+                    lineHeight: '26px',
                   }}
                 >
                   {selectedNews.category}
@@ -302,9 +302,9 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
               </div>
 
               {/* Meta Line */}
-              <div className="flex justify-between items-end border-b border-gray-200 pb-3 mb-8">
-                <span className="text-lg font-bold text-gray-700">城中快报</span>
-                <span className="font-mono text-gray-500 font-medium tracking-wide">
+              <div className="flex justify-between items-end border-b border-gray-200 pb-2 sm:pb-3 mb-4 md:mb-8">
+                <span className="text-sm sm:text-base md:text-lg font-bold text-gray-700">城中快报</span>
+                <span className="font-mono text-xs sm:text-sm md:text-base text-gray-500 font-medium tracking-wide">
                   EDI {selectedNews.date.replace(/\./g, '-')}
                 </span>
               </div>
@@ -316,15 +316,15 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         ) : (
           /* List View */
           <>
-            {/* Tab bar */}
-            <div className="flex items-center">
+            {/* Tab bar - scrollable on mobile */}
+            <div className="flex items-center overflow-x-auto hide-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
               {tabs.map(tab => (
                 <button
                   key={tab}
                   onClick={() => { setActiveTab(tab); setPage(1); }}
-                  className="text-base font-bold transition-colors cursor-pointer"
+                  className="text-sm sm:text-base font-bold transition-colors cursor-pointer whitespace-nowrap"
                   style={{
-                    padding: '4px 48px 4px 12px',
+                    padding: '4px 16px 4px 10px',
                     backgroundColor: activeTab === tab ? '#df6d0a' : 'transparent',
                     color: activeTab === tab ? '#ffffff' : '#212121',
                     border: 'none',
@@ -338,8 +338,8 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
 
             {/* Horizontal divider */}
             <div
+              className="w-full max-w-full md:max-w-[369px]"
               style={{
-                width: '369px',
                 height: '2px',
                 backgroundColor: '#dfdedc',
                 marginTop: '15px',
@@ -348,8 +348,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
 
             {/* News list */}
             <div
-              className="flex flex-col"
-              style={{ gap: '38px', marginTop: '16px', maxWidth: '1024px' }}
+              className="flex flex-col gap-4 sm:gap-6 md:gap-[38px] mt-4 max-w-[1024px]"
             >
               {loading ? (
                 <div className="flex items-center justify-center py-20">
@@ -378,46 +377,43 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.1 }}
                       onClick={() => setSelectedNews(item)}
-                      className="relative overflow-hidden cursor-pointer transition-shadow hover:shadow-lg"
+                      className="relative overflow-hidden cursor-pointer transition-shadow hover:shadow-lg w-full md:w-[1024px] md:h-[240px]"
                       style={{
-                        width: '1024px',
-                        height: '240px',
                         backgroundColor: '#ffffff',
                         border: '2px solid #f0f0f0',
                       }}
                     >
+                      {/* Mobile: horizontal compact card / Desktop: horizontal card with absolute positioning */}
+
                       {/* Cover image */}
-                      <div
-                        className="absolute left-0 top-0 overflow-hidden"
-                        style={{ width: '360px', height: '240px' }}
-                      >
+                      <div className="w-full aspect-[2.5/1] sm:aspect-[2/1] md:absolute md:left-0 md:top-0 md:w-[360px] md:h-[240px] overflow-hidden">
                         <img
                           src={item.image}
                           alt={item.title}
                           className="w-full h-full object-cover"
+                          loading="lazy"
                         />
                       </div>
 
                       {/* Content area */}
                       <div
-                        className="absolute flex flex-col"
-                        style={{ left: '386px', top: '23px', width: '425px', gap: '8px' }}
+                        className="flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-5 md:absolute md:p-0 md:left-[386px] md:top-[23px] md:w-[425px]"
                       >
                         {/* Category badge + date */}
-                        <div className="flex items-center" style={{ gap: '12px' }}>
+                        <div className="flex items-center gap-3">
                           <span
-                            className="text-white text-base font-medium flex items-center justify-center shrink-0"
+                            className="text-white text-sm sm:text-base font-medium flex items-center justify-center shrink-0"
                             style={{
                               backgroundColor: categoryColors[item.category] || '#df6d0a',
                               borderRadius: '12px 0 12px 0',
-                              padding: '0 16px',
-                              lineHeight: '28px',
+                              padding: '0 12px',
+                              lineHeight: '26px',
                             }}
                           >
                             {item.category}
                           </span>
                           <span
-                            className="text-base font-bold"
+                            className="text-sm sm:text-base font-bold"
                             style={{ color: '#212121' }}
                           >
                             {item.date}
@@ -426,7 +422,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
 
                         {/* Title */}
                         <h3
-                          className="text-xl font-bold leading-tight"
+                          className="text-base sm:text-lg md:text-xl font-bold leading-tight"
                           style={{ color: '#212121', margin: 0 }}
                         >
                           {item.title}
@@ -434,12 +430,12 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
 
                         {/* Excerpt / description (text-only preview) */}
                         <p
-                          className="text-base font-normal leading-relaxed"
+                          className="text-xs sm:text-sm md:text-base font-normal leading-relaxed"
                           style={{
                             color: '#5c5e48',
                             margin: 0,
                             display: '-webkit-box',
-                            WebkitLineClamp: 3,
+                            WebkitLineClamp: 2,
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden',
                           }}
@@ -452,11 +448,11 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
 
                   {/* Pagination */}
                   {filteredNews.length > pageSize && (
-                    <div className="flex items-center justify-center gap-4 pt-4">
+                    <div className="flex items-center justify-center gap-3 sm:gap-4 pt-4">
                       <button
                         onClick={(e) => { e.stopPropagation(); setPage(prev => Math.max(1, prev - 1)); }}
                         disabled={currentPage === 1}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-colors disabled:opacity-40 cursor-pointer"
+                        className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition-colors disabled:opacity-40 cursor-pointer"
                         style={{
                           border: '1px solid rgba(223, 109, 10, 0.4)',
                           color: '#5c5e48',
@@ -475,7 +471,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
                       <button
                         onClick={(e) => { e.stopPropagation(); setPage(prev => Math.min(totalPages, prev + 1)); }}
                         disabled={currentPage === totalPages}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full text-sm transition-colors disabled:opacity-40 cursor-pointer"
+                        className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition-colors disabled:opacity-40 cursor-pointer"
                         style={{
                           border: '1px solid rgba(223, 109, 10, 0.4)',
                           color: '#5c5e48',

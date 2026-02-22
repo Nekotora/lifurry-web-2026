@@ -346,6 +346,14 @@ export const userApi = {
       body: JSON.stringify({ currentPassword, newPassword }),
     });
   },
+
+  getIdCards: async (): Promise<{ success: boolean; data?: any[] }> => {
+    try { return await request('/users/id-cards'); } catch { return { success: false, data: [] }; }
+  },
+
+  getTickets: async (): Promise<{ success: boolean; data?: any[] }> => {
+    try { return await request('/users/tickets'); } catch { return { success: false, data: [] }; }
+  },
 };
 
 

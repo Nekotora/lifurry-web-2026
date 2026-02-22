@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
 // 粒子背景系统
@@ -29,7 +29,7 @@ export const ParticleSystem: React.FC<ParticleSystemProps> = ({
     large: { min: 4, max: 10 }
   };
 
-  const particles = Array.from({ length: particleCount }).map((_, i) => {
+  const particles = useMemo(() => Array.from({ length: particleCount }).map((_, i) => {
     const color = colors[Math.floor(Math.random() * colors.length)];
     const particleSize = Math.random() * (sizeMap[size].max - sizeMap[size].min) + sizeMap[size].min;
     const duration = Math.random() * (speedMap[speed].max - speedMap[speed].min) + speedMap[speed].min;
@@ -43,7 +43,7 @@ export const ParticleSystem: React.FC<ParticleSystemProps> = ({
       initialY: Math.random() * 100,
       delay: Math.random() * 5
     };
-  });
+  }), [particleCount, size, speed]);
 
   return (
     <div className={`absolute inset-0 pointer-events-none overflow-hidden ${className}`}>

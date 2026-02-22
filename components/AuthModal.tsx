@@ -234,14 +234,14 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, onLogin, onRe
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className={`w-full max-w-4xl bg-[#FFFDF5] rounded-[3rem] relative overflow-hidden shadow-2xl flex flex-col ${isExternal ? '' : 'md:flex-row'} border-[8px] border-white`}
+            className={`w-full max-w-4xl bg-[#FFFDF5] rounded-2xl sm:rounded-[3rem] relative overflow-hidden shadow-2xl flex flex-col ${isExternal ? '' : 'md:flex-row'} border-4 sm:border-[8px] border-white`}
             onClick={(e) => e.stopPropagation()}
           >
             <button onClick={handleClose} className="absolute top-6 right-6 z-20 text-yellow-900/40 hover:text-orange-500 transition-colors" aria-label="Close">
               <X className="w-6 h-6" />
             </button>
 
-            <div className={`w-full ${isExternal ? '' : 'md:w-1/2 md:border-r'} p-10 md:p-14 flex flex-col relative border-yellow-100`}>
+            <div className={`w-full ${isExternal ? '' : 'md:w-1/2 md:border-r'} p-6 sm:p-10 md:p-14 flex flex-col relative border-yellow-100`}>
               <div className="mb-8">
                 <div className="flex gap-4 mb-6">
                   <button
@@ -443,7 +443,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, t, onLogin, onRe
             </div>
 
             {!isExternal && (
-            <div className="w-full md:w-1/2 bg-yellow-50/50 p-10 flex flex-col items-center justify-center border-t md:border-t-0 border-yellow-100">
+            <div className="w-full md:w-1/2 bg-yellow-50/50 p-6 sm:p-10 flex flex-col items-center justify-center border-t md:border-t-0 border-yellow-100">
                <div 
                  className="bg-white p-6 rounded-3xl shadow-lg mb-6 border-4 border-yellow-200 cursor-pointer group"
                  onClick={handleRefreshQR}

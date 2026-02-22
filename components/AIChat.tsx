@@ -80,7 +80,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
               className="relative w-[800px] max-w-[90vw] h-[600px] max-h-[85vh] bg-white rounded-xl overflow-hidden shadow-2xl flex flex-col"
             >
               {/* Header */}
-              <div className="bg-[#FDB933] h-[100px] relative flex items-center px-8 justify-between flex-shrink-0">
+              <div className="bg-[#FDB933] h-[100px] relative flex items-center px-4 sm:px-8 justify-between flex-shrink-0">
                 {/* Dots Pattern Overlay */}
                 <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)', backgroundSize: '12px 12px' }}></div>
 
@@ -101,7 +101,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
               </div>
 
               {/* Chat Body */}
-              <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-8 space-y-6 bg-white">
+              <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-4 sm:space-y-6 bg-white">
                 {messages.map((msg, idx) => (
                   <div key={idx} className={`flex items-start gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                     <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex-shrink-0 border border-gray-100">
@@ -111,7 +111,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
                         <div className="w-full h-full bg-gray-300 flex items-center justify-center text-gray-500 font-bold text-xs">U</div>
                       )}
                     </div>
-                    <div className={`max-w-[70%] p-4 rounded-xl text-[15px] leading-relaxed relative ${msg.role === 'user'
+                    <div className={`max-w-[80%] sm:max-w-[70%] p-3 sm:p-4 rounded-xl text-[14px] sm:text-[15px] leading-relaxed relative ${msg.role === 'user'
                       ? 'bg-white border border-gray-200 text-gray-800' // User bubble per design screenshot seems simple
                       : 'bg-white border border-gray-200 text-gray-800'
                       }`}>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FluidBackground from './components/FluidBackground';
 import AIChat from './components/AIChat';
@@ -15,11 +15,17 @@ import OAuthCallback, {
 } from './components/OAuthCallback';
 import { RetroGrid } from './components/RetroGrid';
 import { GlowOrb } from './components/AdvancedDecorations';
-import { HomeView, StoryView, NewsView, TicketView, ProfileView } from './views';
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
 import { authApi, oauthApi, User, OAuthAccount } from './services/api';
 import { buildExternalAuthUrl, getAuthMode, isAuthEnabled, isOAuthMode } from './utils/localAccess';
+
+// Lazy load views for code splitting
+const HomeView = lazy(() => import('./views/HomeView'));
+const StoryView = lazy(() => import('./views/StoryView'));
+const NewsView = lazy(() => import('./views/NewsView'));
+const TicketView = lazy(() => import('./views/TicketView'));
+const ProfileView = lazy(() => import('./views/ProfileView'));
 
 const App: React.FC = () => {
   const lang: Language = 'cn';
@@ -439,27 +445,29 @@ const App: React.FC = () => {
               }
             }}
           >
-            {(() => {
-              switch (view) {
-                case 'home':
-                  return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
-                case 'story':
-                  return <StoryView t={t} />;
-                case 'news':
-                  return <NewsView t={t} initialSelectedNewsId={selectedNewsId} />;
-                case 'profile':
-                  return <ProfileView
-                      t={t}
-                      user={profileUser}
-                      setUser={handleProfileUpdate}
-                      setView={guardedSetView}
-                    />;
-                case 'tickets':
-                  return <TicketView t={t} onBuy={handlePurchase} />;
-                default:
-                  return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
-              }
-            })()}
+            <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#df6d0a] border-t-transparent rounded-full animate-spin" /></div>}>
+              {(() => {
+                switch (view) {
+                  case 'home':
+                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
+                  case 'story':
+                    return <StoryView t={t} />;
+                  case 'news':
+                    return <NewsView t={t} initialSelectedNewsId={selectedNewsId} />;
+                  case 'profile':
+                    return <ProfileView
+                        t={t}
+                        user={profileUser}
+                        setUser={handleProfileUpdate}
+                        setView={guardedSetView}
+                      />;
+                  case 'tickets':
+                    return <TicketView t={t} onBuy={handlePurchase} />;
+                  default:
+                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
+                }
+              })()}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

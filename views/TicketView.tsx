@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, RefreshCw, FileText, ChevronLeft } from 'lucide-react';
 import { Translations } from '../i18n';
@@ -197,7 +197,7 @@ interface TicketCardProps {
   onBuy: () => void;
 }
 
-const TicketCard: React.FC<TicketCardProps> = ({
+const TicketCard: React.FC<TicketCardProps> = React.memo(({
   ticket,
   tierIndex,
   delay,
@@ -225,7 +225,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
       />
 
       {/* Card Body — [128,0,0,0] corner radius. z-10 to sit ON TOP of badge */}
-      <div className="relative z-10 w-[280px] sm:w-[350px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-white overflow-hidden shadow-[0_3.5px_14px_rgba(0,0,0,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.18)] transition-shadow duration-300 flex-1 flex flex-col">
+      <div className="relative z-10 w-full max-w-[350px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-white overflow-hidden shadow-[0_3.5px_14px_rgba(0,0,0,0.25)] group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.18)] transition-shadow duration-300 flex-1 flex flex-col">
         {/* Cover Image Area — 324×180 at (13,15) */}
         <div className="mx-[13px] mt-[15px] h-[140px] sm:h-[180px] rounded-tl-[100px] sm:rounded-tl-[128px] bg-gray-100 overflow-hidden relative">
           <img
@@ -272,7 +272,7 @@ const TicketCard: React.FC<TicketCardProps> = ({
       </div>
     </motion.div>
   );
-};
+});
 
 /** A single notice card — image left, content right */
 interface NoticeCardProps {
@@ -281,7 +281,7 @@ interface NoticeCardProps {
   onClick?: () => void;
 }
 
-const NoticeCard: React.FC<NoticeCardProps> = ({
+const NoticeCard: React.FC<NoticeCardProps> = React.memo(({
   notice,
   delay,
   onClick,
@@ -299,7 +299,7 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
       onClick={onClick}
     >
       {/* Cover Image — width 360, height stretching */}
-      <div className="sm:w-[360px] min-h-[180px] bg-gray-100 flex-shrink-0 relative">
+      <div className="sm:w-[45%] md:w-[360px] min-h-[180px] bg-gray-100 flex-shrink-0 relative">
         <img src={coverImage} alt="Notice Cover" className="absolute inset-0 w-full h-full object-cover" />
       </div>
 
@@ -327,7 +327,7 @@ const NoticeCard: React.FC<NoticeCardProps> = ({
       </div>
     </motion.div>
   );
-};
+});
 
 /* ─── Main Component ─────────────────────────────────── */
 
@@ -504,10 +504,10 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
         {/* Removed SectionTitle "票务选购" as requested */}
 
         {/* Ticket Cards — 3 cards, 350px each. Reduced gap to ensure they fit in 1200px row */}
-        <div className="flex flex-wrap justify-center gap-6 xl:gap-8 items-stretch">
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6 xl:gap-8 items-stretch">
           {tickets.map((ticket, i) => (
             <TicketCard
-              key={i}
+              key={ticket.name || i}
               ticket={ticket}
               tierIndex={Math.min(i, 2)}
               delay={i * 0.15}
@@ -534,10 +534,10 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
             </button>
 
             {/* Article Container */}
-            <div className="bg-white p-12 border border-gray-100 shadow-sm min-h-[600px]">
+            <div className="bg-white p-4 sm:p-6 md:p-12 border border-gray-100 shadow-sm min-h-[400px] md:min-h-[600px]">
               {/* Header: Title + Badge */}
-              <div className="flex justify-center items-center gap-4 mb-8">
-                <h1 className="text-3xl font-black text-[#212121] tracking-wide">
+              <div className="flex flex-col sm:flex-row justify-center items-start sm:items-center gap-2 sm:gap-4 mb-6 md:mb-8">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-[#212121] tracking-wide">
                   {selectedNotice.title}
                 </h1>
                 <span
