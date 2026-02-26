@@ -356,6 +356,46 @@ export const userApi = {
   },
 };
 
+export interface WalletTicket {
+  id: string;
+  eventName?: string;
+  verified: boolean;
+  qrCodeUrl?: string;
+  qrCodePayload?: string;
+}
+
+export interface TicketQrCodeData {
+  ticketId: string;
+  qrCodeUrl: string;
+  qrCodePayload?: string;
+  expiresAt?: string;
+}
+
+export const ticketApi = {
+  /** 票夹列表（预留接口） */
+  getMyTickets: async (): Promise<{ success: boolean; data: WalletTicket[] }> => {
+    return request('/tickets/my');
+  },
+
+  /** 获取票据二维码（预留接口） */
+  getTicketQrCode: async (ticketId: string): Promise<{ success: boolean; data?: TicketQrCodeData }> => {
+    return request(`/tickets/${ticketId}/qr`);
+  },
+
+  /** 刷新二维码（预留接口） */
+  refreshTicketQrCode: async (ticketId: string): Promise<{ success: boolean; data?: TicketQrCodeData }> => {
+    return request(`/tickets/${ticketId}/qr/refresh`, { method: 'POST' });
+  },
+
+  /** 票据核验（预留接口） */
+  verifyTicket: async (ticketId: string, verifyCode: string): Promise<{ success: boolean }> => {
+    return request(`/tickets/${ticketId}/verify`, {
+      method: 'POST',
+      body: JSON.stringify({ verifyCode }),
+    });
+  },
+};
+
 
 
 export interface Content {

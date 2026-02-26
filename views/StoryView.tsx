@@ -225,7 +225,7 @@ const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
           {config.date || 'EDI 2026-01-29'}
         </span>
       </div>
-      <OrangeDivider width={425} />
+      <OrangeDivider width="100%" />
       <p
         className="mt-3 text-lifurry-dark text-sm leading-relaxed whitespace-pre-line"
         style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
@@ -252,6 +252,27 @@ const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
         h={345}
         src={config.photos?.image2 || '/sucai/94.png'}
         style={{ position: 'absolute', top: 24, left: 27 }}
+      />
+    </div>
+
+    {/* Mobile photos: show below content */}
+    <div
+      className="relative md:hidden mx-auto"
+      style={{ width: 270, height: 320 }}
+    >
+      <TiltedPhoto
+        rotation={12}
+        w={180}
+        h={240}
+        src={config.photos?.image1 || '/sucai/93.png'}
+        style={{ position: 'absolute', top: 58, left: 0 }}
+      />
+      <TiltedPhoto
+        rotation={0}
+        w={176}
+        h={236}
+        src={config.photos?.image2 || '/sucai/94.png'}
+        style={{ position: 'absolute', top: 24, left: 78 }}
       />
     </div>
   </div>
@@ -357,7 +378,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
             {config.date || 'EDI 2026-01-29'}
           </span>
         </div>
-        <OrangeDivider width={350} />
+        <OrangeDivider width="100%" />
         <AnimatePresence mode="wait">
           <motion.p
             key={profileIndex}
@@ -371,6 +392,52 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
             {description}
           </motion.p>
         </AnimatePresence>
+      </div>
+
+      {/* Mobile character area: show below info */}
+      <div className="relative flex-shrink-0 md:hidden mx-auto" style={{ width: 280, height: 320, overflow: 'visible' }}>
+        <img
+          src="/sucai/renwuzhanshi.png"
+          alt=""
+          className="absolute pointer-events-none"
+          style={{ left: 0, top: 48, width: 280, height: 262, objectFit: 'contain' }}
+        />
+
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={profileIndex}
+            src={image}
+            alt={currentProfile?.name || '云狸'}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+            className="w-full h-full object-contain relative z-[1]"
+          />
+        </AnimatePresence>
+
+        {nextProfile && (
+          <button
+            onClick={handleCycleProfile}
+            className="absolute overflow-hidden cursor-pointer hover:scale-105 transition-transform z-10"
+            style={{
+              right: -6,
+              bottom: 14,
+              width: 82,
+              height: 82,
+              borderRadius: '0 24px 0 24px',
+              border: '3px solid #bdbdbd',
+              backgroundColor: '#fff7e5',
+            }}
+            title={`切换到 ${nextProfile.name}`}
+          >
+            <img
+              src={nextProfile.image || '/images/yunli2.png'}
+              alt={nextProfile.name}
+              className="w-full h-full object-cover"
+            />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -386,7 +453,7 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
           {config.date || 'EDI 2026-01-29'}
         </span>
       </div>
-      <OrangeDivider width={425} />
+      <OrangeDivider width="100%" />
       <p
         className="mt-3 text-lifurry-dark text-sm leading-relaxed"
         style={{ fontFamily: '"Noto Sans SC", sans-serif' }}
@@ -410,6 +477,18 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
         />
       </div>
     )}
+
+    {/* Mobile photo: show below content */}
+    {config.photo && (
+      <div className="md:hidden mx-auto">
+        <TiltedPhoto
+          rotation={-8}
+          w={190}
+          h={245}
+          src={config.photo}
+        />
+      </div>
+    )}
   </div>
 );
 
@@ -428,7 +507,7 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
   return (
     <div className="flex flex-col md:flex-row" style={{ gap: 80 }}>
       {/* Left column: title, description, thumbnails */}
-      <div className="flex flex-col justify-between flex-shrink-0" style={{ width: 505 }}>
+      <div className="flex flex-col justify-between flex-shrink-0 w-full md:w-[505px]">
         <div>
           {/* 标题：跟随当前选中地区切换 */}
           <div className="flex items-end justify-between">
@@ -438,7 +517,7 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
             </span>
           </div>
           <div style={{ height: 11 }} />
-          <OrangeDivider width={505} />
+          <OrangeDivider width="100%" />
           <div style={{ height: 17 }} />
 
           {/* 正文描述：橙色线下方，跟随选中地区切换 */}
@@ -519,6 +598,37 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
 
         <div className="flex items-center gap-2" style={{ marginTop: 11 }}>
           <div className="w-[3px] bg-lifurry-orange" style={{ height: 15 }} />
+          <span
+            className="text-lifurry-orange font-medium"
+            style={{ fontFamily: '"Space Grotesk", sans-serif', fontSize: 12 }}
+          >
+            {activeLoc.name}
+          </span>
+        </div>
+      </div>
+
+      {/* Mobile right resource: show below content */}
+      <div className="md:hidden flex flex-col items-center mt-6">
+        <div
+          className="relative flex-shrink-0 overflow-hidden"
+          style={{ width: 220, height: 294 }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={activeIndex}
+              src={activeLoc.mainImage}
+              alt={activeLoc.name}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="w-full h-full object-contain absolute inset-0"
+            />
+          </AnimatePresence>
+        </div>
+
+        <div className="flex items-center gap-2 mt-2">
+          <div className="w-[3px] bg-lifurry-orange h-[14px]" />
           <span
             className="text-lifurry-orange font-medium"
             style={{ fontFamily: '"Space Grotesk", sans-serif', fontSize: 12 }}

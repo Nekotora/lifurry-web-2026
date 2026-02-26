@@ -1,9 +1,9 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { User, Ticket, FileText, Store, Megaphone, Brush, HeartHandshake, CreditCard, Camera, X } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { ViewState } from '../types';
 import { Translations } from '../i18n';
-import { userApi, uploadApi } from '../services/api';
+import { userApi, ticketApi, type WalletTicket } from '../services/api';
 
 /** 从裁剪区域生成裁剪后的图片 Blob */
 async function getCroppedBlob(
@@ -34,14 +34,20 @@ interface ProfileViewProps {
   setView: (v: ViewState) => void;
 }
 
-/* 通行证卡片模板 */
+/* 身份证卡片模板 */
 const CARD_TEMPLATES = [
-  { id: 'tpl-1', image: '/images/tongxingcard 1.png', label: '通行证' },
+  { id: 'vertical', image: '/sucai/id_card_vertical_bg.png', thumb: '/sucai/id_selector_vertical.png', label: '居民登记' },
+  { id: 'horizontal', image: '/sucai/id_card_horizontal_bg.png', thumb: '/sucai/HENGWEIXUAN.png', label: '身份证' },
 ];
 
-/* Mock: 票夹 */
-const MOCK_TICKETS = [
-  { id: 't1', name: '接触季·2026 标准通行证', status: '有效', date: '2026-05-01 ~ 2026-05-04', code: 'LFC-2026-00421' },
+/* Mock: 票夹（接口不可用时兜底） */
+const MOCK_WALLET_TICKETS: WalletTicket[] = [
+  {
+    id: 't1',
+    eventName: '2026 接触季',
+    verified: false,
+    qrCodePayload: 'LIFURRY-TICKET-T1',
+  },
 ];
 
 const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) => {
@@ -49,13 +55,20 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
   const initialUserRef = useRef(user);
   const [tempUser, setTempUser] = useState(initialUserRef.current);
   // 居民登记表单
-  const [regName, setRegName] = useState(user.name || '');
-  const [regRace, setRegRace] = useState(user.race || '');
-  const [regBio, setRegBio] = useState(user.bio || '');
-  const [regAvatar, setRegAvatar] = useState(user.avatar || '');
+  const [regName, setRegName] = useState('');
+  const [regRace, setRegRace] = useState('');
+  const [regBio, setRegBio] = useState('');
+  const [regAvatar, setRegAvatar] = useState('');
   const [regSaving, setRegSaving] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(CARD_TEMPLATES[0].id);
+  const [walletTickets, setWalletTickets] = useState<WalletTicket[]>([]);
+  const [loadingTickets, setLoadingTickets] = useState(false);
+  const [showTicketQrModal, setShowTicketQrModal] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState<WalletTicket | null>(null);
+  const [ticketQrUrl, setTicketQrUrl] = useState('');
+  const [loadingTicketQr, setLoadingTicketQr] = useState(false);
+  const mobileTabsRef = useRef<HTMLDivElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   // 图片裁剪
   const [cropModalOpen, setCropModalOpen] = useState(false);
@@ -99,14 +112,19 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
     if (!croppedAreaPixels) return;
     try {
       const blob = await getCroppedBlob(cropImageSrc, croppedAreaPixels);
-      const file = new File([blob], 'avatar.png', { type: 'image/png' });
-      const result = await uploadApi.uploadFile(file, '头像', 'avatar');
-      if (result.success && result.data) {
-        setRegAvatar(result.data.url);
-      }
+      // 本地预览：转成 dataURL，不上传服务器
+      const reader = new FileReader();
+      reader.onload = () => {
+        setRegAvatar(reader.result as string);
+        setCropModalOpen(false);
+      };
+      reader.onerror = () => {
+        console.error('头像处理失败');
+        setCropModalOpen(false);
+      };
+      reader.readAsDataURL(blob);
     } catch (err) {
-      console.error('头像上传失败:', err);
-    } finally {
+      console.error('头像处理失败:', err);
       setCropModalOpen(false);
     }
   };
@@ -128,6 +146,68 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
     } finally {
       setRegSaving(false);
     }
+  };
+
+  const buildFallbackQrUrl = (payload: string) =>
+    `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(payload)}`;
+
+  useEffect(() => {
+    if (activeTab !== 'tickets') return;
+    let cancelled = false;
+
+    const loadTickets = async () => {
+      setLoadingTickets(true);
+      try {
+        const result = await ticketApi.getMyTickets();
+        if (!cancelled && result.success) {
+          setWalletTickets(Array.isArray(result.data) ? result.data : []);
+        }
+      } catch {
+        if (!cancelled) {
+          setWalletTickets(MOCK_WALLET_TICKETS);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingTickets(false);
+        }
+      }
+    };
+
+    loadTickets();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab]);
+
+  const handleOpenTicketQr = async (ticket: WalletTicket) => {
+    setSelectedTicket(ticket);
+    setTicketQrUrl(ticket.qrCodeUrl || '');
+    setShowTicketQrModal(true);
+    setLoadingTicketQr(true);
+
+    try {
+      const result = await ticketApi.getTicketQrCode(ticket.id);
+      if (result.success && result.data?.qrCodeUrl) {
+        setTicketQrUrl(result.data.qrCodeUrl);
+        return;
+      }
+    } catch {
+      // ignore and fallback below
+    } finally {
+      setLoadingTicketQr(false);
+    }
+
+    const fallbackPayload = ticket.qrCodePayload || ticket.id;
+    setTicketQrUrl(buildFallbackQrUrl(fallbackPayload));
+  };
+
+  const scrollMobileTabs = (direction: 'left' | 'right') => {
+    if (!mobileTabsRef.current) return;
+    mobileTabsRef.current.scrollBy({
+      left: direction === 'left' ? -180 : 180,
+      behavior: 'smooth',
+    });
   };
 
   return (
@@ -156,14 +236,34 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
           </div>
 
           {/* Tab Navigation - horizontal scroll on mobile, vertical on desktop */}
-          <div className="flex md:flex-col gap-0 md:gap-3 overflow-x-auto md:overflow-x-visible px-4 md:px-[22px] md:mt-5 pb-2 md:pb-0 hide-scrollbar">
+          <div className="relative">
+            <button
+              type="button"
+              className="md:hidden absolute left-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white border border-[#f0f0f0] text-[#888] text-base leading-none"
+              onClick={() => scrollMobileTabs('left')}
+              aria-label="向左滚动标签"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="md:hidden absolute right-1 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white border border-[#f0f0f0] text-[#888] text-base leading-none"
+              onClick={() => scrollMobileTabs('right')}
+              aria-label="向右滚动标签"
+            >
+              ›
+            </button>
+          <div
+            ref={mobileTabsRef}
+            className="flex md:flex-col gap-0 md:gap-3 overflow-x-auto md:overflow-x-visible px-10 md:px-[22px] md:mt-5 pb-2 md:pb-0 hide-scrollbar scroll-smooth"
+          >
             {sidebarTabs.map(tab => {
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center bg-white cursor-pointer whitespace-nowrap border-none"
+                  className="relative flex items-center bg-white cursor-pointer whitespace-nowrap border-none"
                   style={{
                     gap: 10,
                     padding: '8px 16px',
@@ -192,6 +292,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 </button>
               );
             })}
+          </div>
           </div>
         </div>
 
@@ -279,34 +380,48 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
           {/* === 狸想城身份证 - 居民登记 Tab === */}
           <div style={{ display: activeTab === 'id' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px] overflow-hidden">
-            <div className="flex flex-col md:flex-row gap-8 md:gap-12">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
               {/* Left: 表单区域 */}
-              <div className="flex-1 min-w-0">
+              <div className="w-full max-w-[360px] min-w-0 lg:flex-none">
                 {/* 标题区域 */}
                 <div className="relative mb-6">
-                  {/* 装饰点阵 */}
-                  <div className="absolute right-0 top-0 opacity-50 hidden md:grid grid-cols-11 gap-[2px]" style={{ width: 108 }}>
-                    {Array.from({ length: 33 }).map((_, i) => (
-                      <div key={i} className="w-2 h-2 rounded-sm" style={{ backgroundColor: '#bdbdbd80' }} />
-                    ))}
+                  {/* 活动标签（放在“居民登记”上方） */}
+                  <div className="flex items-center gap-2 mb-3" style={{ marginLeft: 0, marginRight: 0 }}>
+                    <div className="w-[3px] h-5 bg-[#df6d0a] rounded-sm" />
+                    <span className="text-sm font-medium" style={{ color: '#212121' }}>接触季</span>
+                    <span className="text-xs font-medium" style={{ color: '#cecece', fontFamily: 'Montserrat, sans-serif' }}>2026</span>
                   </div>
-                  <h2
-                    className="text-3xl md:text-[40px] font-normal leading-none"
-                    style={{ color: '#df6d0a', fontFamily: 'NanoByongGyeHei, sans-serif' }}
-                  >
-                    居民登记
-                  </h2>
-                </div>
 
-                {/* 活动标签 */}
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="w-[3px] h-5 bg-[#df6d0a] rounded-sm" />
-                  <span className="text-sm font-medium" style={{ color: '#212121' }}>接触季</span>
-                  <span className="text-xs font-medium" style={{ color: '#cecece', fontFamily: 'Montserrat, sans-serif' }}>2026</span>
+                  <div className="flex items-start justify-between gap-4" style={{ width: 262, height: 40 }}>
+                    <h2
+                      className="text-3xl md:text-[40px] font-normal leading-none"
+                      style={{ color: '#df6d0a', fontFamily: 'NanoByongGyeHei, sans-serif' }}
+                    >
+                      居民登记
+                    </h2>
+
+                  {/* 装饰点阵 */}
+                  <div
+                    className="opacity-50 hidden md:grid grid-cols-11 gap-[2px]"
+                    style={{ width: 108, height: 26, marginTop: 9, marginBottom: 9, marginLeft: -21, marginRight: -21 }}
+                  >
+                    {Array.from({ length: 33 })
+                      .map((_, i) => (
+                        <div
+                          key={i}
+                          className="w-2 h-2 rounded-sm"
+                          style={{
+                            backgroundColor: '#bdbdbd80',
+                            visibility: [8, 9, 10, 21].includes(i) ? 'hidden' : 'visible',
+                          }}
+                        />
+                      ))}
+                  </div>
+                  </div>
                 </div>
 
                 {/* 头像上传 */}
-                <div className="flex items-center justify-center gap-4 mb-6">
+                <div className="flex items-center justify-center gap-4 mb-6 max-w-[420px] ml-20">
                   <div
                     className="relative shrink-0 overflow-hidden cursor-pointer group"
                     style={{
@@ -321,18 +436,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                     {regAvatar ? (
                       <img src={regAvatar} alt="头像" className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span
-                          className="text-base"
-                          style={{
-                            color: '#f0f0f0',
-                            fontFamily: 'NanoByongGyeHei, sans-serif',
-                            transform: 'rotate(6deg)',
-                          }}
-                        >
-                          上传照片
-                        </span>
-                      </div>
+                      <img src="/sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
                     )}
                     <div
                       className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -357,15 +461,22 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                     <label className="shrink-0 text-sm font-medium w-16 text-right" style={{ color: '#212121' }}>
                       姓名
                     </label>
-                    <input
-                      value={regName}
-                      onChange={e => setRegName(e.target.value)}
-                      placeholder="请输入你的角色名/昵称"
-                      maxLength={12}
-                      className="outline-none flex-1 text-sm"
-                      style={{ padding: '8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
-                    />
-                    <span className="text-xs shrink-0" style={{ color: '#bdbdbd' }}>{regName.length}/12</span>
+                    <div className="relative flex-1">
+                      <input
+                        value={regName}
+                        onChange={e => setRegName(e.target.value)}
+                        placeholder=""
+                        maxLength={6}
+                        className="outline-none w-full text-sm"
+                        style={{ padding: '8px 44px 8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
+                      />
+                      <span
+                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+                        style={{ color: '#bdbdbd' }}
+                      >
+                        {regName.length}/6
+                      </span>
+                    </div>
                   </div>
 
                   {/* 种族 */}
@@ -373,32 +484,51 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                     <label className="shrink-0 text-sm font-medium w-16 text-right" style={{ color: '#212121' }}>
                       种族
                     </label>
-                    <input
-                      value={regRace}
-                      onChange={e => setRegRace(e.target.value)}
-                      placeholder="如：狐狸、猫、狼等"
-                      className="outline-none flex-1 text-sm"
-                      style={{ padding: '8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
-                    />
+                    <div className="relative flex-1">
+                      <input
+                        value={regRace}
+                        onChange={e => setRegRace(e.target.value)}
+                        placeholder=""
+                        maxLength={2}
+                        className="outline-none w-full text-sm"
+                        style={{ padding: '8px 44px 8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
+                      />
+                      <span
+                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+                        style={{ color: '#bdbdbd' }}
+                      >
+                        {regRace.length}/2
+                      </span>
+                    </div>
                   </div>
 
-                  {/* 个性签名 */}
-                  <div className="flex items-center gap-4">
-                    <label className="shrink-0 text-sm font-medium w-16 text-right" style={{ color: '#212121' }}>
-                      个性签名
+                  {/* 个人简介 */}
+                  <div className="flex items-start gap-4">
+                    <label className="shrink-0 text-sm font-medium w-16 text-right pt-2" style={{ color: '#212121' }}>
+                      个人简介
                     </label>
-                    <input
-                      value={regBio}
-                      onChange={e => setRegBio(e.target.value)}
-                      placeholder="写一句话介绍自己"
-                      className="outline-none flex-1 text-sm"
-                      style={{ padding: '8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
-                    />
+                    <div className="relative flex-1">
+                      <textarea
+                        value={regBio}
+                        onChange={e => setRegBio(e.target.value)}
+                        placeholder=""
+                        maxLength={78}
+                        rows={3}
+                        className="outline-none w-full text-sm resize-none"
+                        style={{ padding: '8px 56px 8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
+                      />
+                      <span
+                        className="pointer-events-none absolute right-3 top-2 text-xs"
+                        style={{ color: '#bdbdbd' }}
+                      >
+                        {regBio.length}/78
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 {/* 完成按钮 */}
-                <div className="mt-8">
+                <div className="mt-8 max-w-[420px] ml-20 flex justify-center">
                   <button
                     onClick={() => setShowConfirmModal(true)}
                     disabled={regSaving}
@@ -411,7 +541,6 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                       padding: '8px 86px',
                       borderRadius: 4,
                       border: 'none',
-                      marginLeft: 80,
                     }}
                   >
                     {regSaving ? '保存中...' : '完成'}
@@ -420,23 +549,202 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               </div>
 
               {/* Right: 预览区域 */}
-              <div className="flex flex-col items-center gap-3 shrink-0">
-                {/* 卡片预览 */}
-                <div
-                  className="overflow-hidden"
-                  style={{
-                    width: 251,
-                    height: 357,
-                    borderRadius: 16,
-                    boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)',
-                    backgroundColor: '#fff',
-                  }}
-                >
-                  <img
-                    src={CARD_TEMPLATES.find(t => t.id === selectedTemplate)?.image || CARD_TEMPLATES[0].image}
-                    alt="通行证预览"
-                    className="w-full h-full object-cover"
-                  />
+              <div className="flex flex-col items-center gap-3 shrink-0 w-full lg:w-[370px]">
+                {/* 卡片预览（底部基准对齐，保证切换按钮位置固定） */}
+                <div className="w-full h-[352px] flex items-end justify-center">
+                  {selectedTemplate === 'vertical' ? (
+                    /* 竖版身份证 - 居民登记 */
+                    <div
+                      className="relative overflow-hidden"
+                      style={{
+                        width: 251,
+                        height: Math.round(251 * 1720 / 1228),
+                        borderRadius: 16,
+                        boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)',
+                      }}
+                    >
+                      <img src="/sucai/id_card_vertical_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                      {/* 头像区域 (缩小到50%) */}
+                      {regAvatar && (
+                        <img
+                          src={regAvatar}
+                          alt="头像"
+                          className="absolute object-cover"
+                          style={{ top: 39, left: 59, width: 138, height: 138 }}
+                        />
+                      )}
+                      {/* 姓名 - 黑色透明底居中 */}
+                      <div
+                        className="absolute flex items-center justify-center"
+                        style={{
+                          top: '62%',
+                          left: '0',
+                          width: '100%',
+                          height: '5%',
+                          marginTop: '-22px',
+                          marginBottom: '-22px',
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#212121',
+                            fontFamily: 'NanoByongGyeHei, sans-serif',
+                            fontSize: 23,
+                            fontWeight: 700,
+                            letterSpacing: 2,
+                            whiteSpace: 'nowrap',
+                            height: 64,
+                            WebkitTextStroke: '1.5px #fff',
+                            paintOrder: 'stroke fill',
+                          }}
+                        >
+                          {regName}
+                        </span>
+                      </div>
+                      {/* NO. 编号 */}
+                      <div
+                        className="absolute"
+                        style={{ top: 206, left: 162, marginLeft: 3, marginRight: 3, marginTop: 1, marginBottom: 1 }}
+                      >
+                        <span
+                          style={{
+                            color: '#212121',
+                            fontFamily: 'NanoByongGyeHei, sans-serif',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            height: 101,
+                          }}
+                        >
+                          NO.{(user.uid || '000000').padStart(6, '0')}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    /* 横版身份证 */
+                    <div
+                      className="relative overflow-hidden"
+                      style={{
+                        width: 370,
+                        height: Math.round(370 * 1200 / 1900),
+                        borderRadius: 12,
+                        boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)',
+                      }}
+                    >
+                      <img src="/sucai/id_card_horizontal_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                      {/* 头像 (缩小到80%) */}
+                      {regAvatar && (
+                        <img
+                          src={regAvatar}
+                          alt="头像"
+                          className="absolute object-cover"
+                          style={{ top: 62, left: 24, width: '22.4%', height: '36.8%', borderRadius: 4 }}
+                        />
+                      )}
+                      {/* 姓名 */}
+                      <div
+                        className="absolute flex items-center"
+                        style={{ top: '23%', left: '51%', height: '8.5%' }}
+                      >
+                        <span style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 11, whiteSpace: 'nowrap' }}>
+                          {regName || ''}
+                        </span>
+                      </div>
+                      {/* 种族 */}
+                      <div
+                        className="absolute flex items-center"
+                        style={{
+                          top: '35%',
+                          left: '51%',
+                          width: 86,
+                          height: 11,
+                          marginLeft: 11,
+                          marginRight: 11,
+                          marginTop: -7,
+                          marginBottom: -7,
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#212121',
+                            fontFamily: 'NanoByongGyeHei, sans-serif',
+                            fontSize: 10,
+                            whiteSpace: 'nowrap',
+                            width: 51,
+                            marginLeft: -11,
+                            marginRight: -11,
+                            marginTop: 0,
+                            marginBottom: 0,
+                            paddingTop: 4,
+                            paddingBottom: 4,
+                            paddingLeft: 0,
+                            paddingRight: 0,
+                            height: 2,
+                          }}
+                        >
+                          {regRace || ''}
+                        </span>
+                      </div>
+                      {/* 编号 */}
+                      <div
+                        className="absolute flex items-center"
+                        style={{
+                          top: 105,
+                          left: 274,
+                          height: '8.5%',
+                          paddingTop: 0,
+                          paddingBottom: 0,
+                          marginTop: -28,
+                          marginBottom: -28,
+                        }}
+                      >
+                        <span style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 10, whiteSpace: 'nowrap' }}>
+                          {(user.uid || '000000').padStart(6, '0')}
+                        </span>
+                      </div>
+                      {/* 个人简介 */}
+                      <div
+                        className="absolute overflow-hidden"
+                        style={{
+                          top: '49%',
+                          left: '51%',
+                          width: '42%',
+                          height: 44,
+                          paddingTop: 0,
+                          paddingBottom: 0,
+                          marginTop: 19,
+                          marginBottom: 19,
+                          marginLeft: -40,
+                          marginRight: -40,
+                        }}
+                      >
+                        <span
+                          className="line-clamp-3"
+                          style={{
+                            color: '#212121',
+                            fontFamily: 'NanoByongGyeHei, sans-serif',
+                            fontSize: 8,
+                            lineHeight: 1.5,
+                            wordBreak: 'break-all',
+                            width: 194,
+                            height: 39,
+                            marginTop: -4,
+                            marginBottom: -4,
+                          }}
+                        >
+                          {regBio || ''}
+                        </span>
+                      </div>
+                      {/* NO. 编号 */}
+                      <div
+                        className="absolute"
+                        style={{ left: 83, top: 187, marginLeft: -56, marginRight: -56 }}
+                      >
+                        <span style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 7, fontWeight: 600 }}>
+                          NO.{(user.uid || '000000').padStart(6, '0')}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* 标签 */}
@@ -458,12 +766,14 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                         width: 56,
                         height: 56,
                         borderRadius: 4,
-                        border: selectedTemplate === tpl.id ? '2px solid #df6d0a' : '2px solid transparent',
-                        backgroundColor: '#efefef',
+                        border: '1px solid #e5e5e5',
+                        boxShadow: selectedTemplate === tpl.id ? '0 0 0 2px #df6d0a' : 'none',
+                        backgroundColor: '#fff',
                         padding: 0,
+                        boxSizing: 'border-box',
                       }}
                     >
-                      <img src={tpl.image} alt={tpl.label} className="w-full h-full object-cover" />
+                      <img src={tpl.thumb} alt={tpl.label} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -473,59 +783,31 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
           {/* === 我的票夹 Tab === */}
           <div style={{ display: activeTab === 'tickets' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
-              {MOCK_TICKETS.length > 0 ? (
-                <>
-                  {MOCK_TICKETS.map(ticket => (
-                    <div
-                      key={ticket.id}
-                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                      style={{
-                        padding: '16px 20px',
-                        backgroundColor: '#fff',
-                        border: '1px solid #f0f0f0',
-                        borderRadius: 12,
-                        marginBottom: 16,
-                      }}
-                    >
-                      <div className="flex items-center gap-3 sm:gap-4">
-                        <div
-                          className="flex items-center justify-center shrink-0"
-                          style={{ width: 48, height: 48, backgroundColor: '#fef3e7', borderRadius: 12 }}
-                        >
-                          <Ticket style={{ width: 24, height: 24, color: '#df6d0a' }} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-sm sm:text-[15px] font-bold truncate" style={{ color: '#212121', marginBottom: 4 }}>{ticket.name}</div>
-                          <div className="text-xs truncate" style={{ color: '#bdbdbd' }}>{ticket.date} &middot; {ticket.code}</div>
-                        </div>
-                      </div>
-                      <div
-                        className="self-start sm:self-auto shrink-0"
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 700,
-                          color: '#df6d0a',
-                          backgroundColor: '#fef3e7',
-                          padding: '4px 14px',
-                          borderRadius: 4,
-                        }}
+              <div className="min-h-[460px] flex justify-center items-start">
+                {loadingTickets ? (
+                  <span className="text-sm" style={{ color: '#bdbdbd' }}>加载票夹中...</span>
+                ) : walletTickets.length > 0 ? (
+                  <div className="w-full pt-2 flex flex-wrap items-start justify-center gap-6">
+                    {walletTickets.map(ticket => (
+                      <button
+                        key={ticket.id}
+                        type="button"
+                        onClick={() => handleOpenTicketQr(ticket)}
+                        className="cursor-pointer p-0 border-none bg-transparent"
                       >
-                        {ticket.status}
-                      </div>
-                    </div>
-                  ))}
-                  <button
-                    className="cursor-pointer"
-                    style={{ color: '#df6d0a', background: 'none', border: 'none', fontSize: 13, fontWeight: 700, letterSpacing: 1, textDecoration: 'underline', marginTop: 8 }}
-                  >
-                    {t.profile.tickets.history}
-                  </button>
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-8">
+                        <img
+                          src={ticket.verified ? '/sucai/YIHEYANPIAO.png' : '/sucai/WEIHEYANPIAO.png'}
+                          alt={ticket.verified ? '已核验票' : '未核验票'}
+                          className="w-full max-w-[672px] h-auto object-contain"
+                          draggable={false}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                   <div
                     className="w-full max-w-[320px] rounded-2xl overflow-hidden shadow-md"
-                    style={{ aspectRatio: '211 / 300' }}
+                    style={{ aspectRatio: '211 / 300', alignSelf: 'center' }}
                   >
                     <img
                       src="/images/身份证背景.png"
@@ -533,9 +815,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <p className="mt-4 text-sm" style={{ color: '#bdbdbd' }}>暂无票券</p>
-                </div>
-              )}
+                )}
+              </div>
           </div>
 
           {/* === 申请通道 Tab === */}
@@ -771,6 +1052,57 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 返回
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* === 票据二维码弹窗 === */}
+      {showTicketQrModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: '#00000066' }}
+          onClick={() => setShowTicketQrModal(false)}
+        >
+          <div
+            className="relative flex flex-col items-center"
+            style={{
+              width: 560,
+              maxWidth: 'calc(100vw - 32px)',
+              minHeight: 560,
+              backgroundColor: '#fff',
+              borderRadius: 24,
+              padding: '44px 32px 36px',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowTicketQrModal(false)}
+              className="cursor-pointer absolute"
+              style={{ top: 18, right: 18, background: 'none', border: 'none', padding: 0 }}
+            >
+              <X style={{ width: 32, height: 32, color: '#bdbdbd' }} />
+            </button>
+
+            <h3 className="font-bold text-center" style={{ color: '#df6d0a', fontSize: 34, lineHeight: 1 }}>
+              {selectedTicket?.eventName || '2026 接触季'}
+            </h3>
+
+            <div className="mt-6 flex items-center justify-center" style={{ width: 280, height: 280 }}>
+              {loadingTicketQr ? (
+                <div className="w-full h-full animate-pulse rounded-md" style={{ backgroundColor: '#f3f3f3' }} />
+              ) : (
+                <img
+                  src={ticketQrUrl || buildFallbackQrUrl(selectedTicket?.qrCodePayload || selectedTicket?.id || 'LIFURRY')}
+                  alt="票据二维码"
+                  className="w-full h-full object-contain"
+                  draggable={false}
+                />
+              )}
+            </div>
+
+            <p className="mt-8 text-center" style={{ color: '#bdbdbd', fontSize: 24, lineHeight: 1.2 }}>
+              *请向工作人员出示二维码
+            </p>
           </div>
         </div>
       )}

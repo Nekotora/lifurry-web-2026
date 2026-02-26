@@ -212,9 +212,7 @@ export const DEFAULT_NEWS_CATEGORIES: NewsCategoryConfig[] = [
   { id: 'announcement', name: '公告', color: '#df6d0a', showInTabs: true },
   { id: 'event', name: '活动', color: '#df0a43', showInTabs: true },
   { id: 'news', name: '新闻', color: '#7de8d2', showInTabs: true },
-];
-
-/** 获取默认的新闻页面配置 */
+];/** 获取默认的新闻页面配置 */
 export function getDefaultNewsPageConfig(): NewsPageConfig {
   return {
     categories: DEFAULT_NEWS_CATEGORIES,

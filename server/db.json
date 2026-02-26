@@ -131,13 +131,13 @@
       "contentEn": "",
       "contentJp": "",
       "metadata": "{\"role\":{\"cn\":\"头衔\",\"en\":\"头衔\",\"jp\":\"头衔\"},\"category\":{\"cn\":\"特邀嘉宾\",\"en\":\"特邀嘉宾\",\"jp\":\"特邀嘉宾\"}}",
-      "image": "/resource/lifurry-main.jpg",
+      "image": "/uploads/63e6993e-f7d6-42a3-9ec1-d3c4b1f650f8.png",
       "images": "",
       "sortOrder": 4,
       "status": "PUBLISHED",
       "authorId": "local-admin",
       "createdAt": "2026-01-16T19:54:50.408Z",
-      "updatedAt": "2026-01-16T19:54:50.408Z",
+      "updatedAt": "2026-02-08T14:29:53.649Z",
       "publishedAt": "2026-01-16T19:54:50.408Z"
     },
     {
@@ -231,14 +231,14 @@
       "contentEn": "",
       "contentJp": "",
       "metadata": "{\"category\":\"活动\",\"date\":\"2026/01/12\",\"showInTicketNotice\":true}",
-      "image": "/images/sucai5/暂用图.png",
+      "image": "/uploads/d9d28132-548b-444b-a4b2-e7b8c8236f7a.png",
       "images": "",
       "sortOrder": 0,
       "status": "PUBLISHED",
       "authorId": "local-admin",
       "createdAt": "2026-01-16T19:54:50.408Z",
-      "updatedAt": "2026-02-05T16:29:51.246Z",
-      "publishedAt": "2026-01-16T19:54:50.408Z"
+      "updatedAt": "2026-02-08T14:23:15.404Z",
+      "publishedAt": "2026-02-08T14:23:15.404Z"
     },
     {
       "id": "cnt_04da4512-a9e1-405d-b0c9-b25d65e65bf0",
@@ -247,7 +247,7 @@
       "titleCn": "第二条新闻2",
       "titleEn": "",
       "titleJp": "",
-      "contentCn": "新闻走了啦啦啦",
+      "contentCn": "[{\"type\":\"text\",\"value\":\"新闻走了啦啦啦\"},{\"type\":\"image\",\"value\":\"/uploads/e20c9747-a10d-42f2-a5b1-01fa1490d482.jpg\"}]",
       "contentEn": "",
       "contentJp": "",
       "metadata": "{\"category\":\"公告\",\"date\":\"2026-02-14\",\"showInTicketNotice\":false}",
@@ -257,7 +257,7 @@
       "status": "PUBLISHED",
       "authorId": "local-admin",
       "createdAt": "2026-01-16T19:54:50.408Z",
-      "updatedAt": "2026-02-07T15:07:58.381Z",
+      "updatedAt": "2026-02-15T06:51:37.588Z",
       "publishedAt": "2026-01-16T19:54:50.408Z"
     },
     {
@@ -381,5 +381,72 @@
       "publishedAt": "2026-01-27T15:00:00.000Z"
     }
   ],
-  "uploads": []
+  "uploads": [
+    {
+      "id": "upl_ef43640b-f247-498f-b1e4-2aa0b0264d25",
+      "filename": "lifurry-main.jpg",
+      "storedName": "aeff2d41-651b-45b5-8ffd-88b15220a583.jpg",
+      "mimeType": "image/jpeg",
+      "size": 857122,
+      "path": "D:\\Python Develop\\lifurry\\server\\uploads\\aeff2d41-651b-45b5-8ffd-88b15220a583.jpg",
+      "url": "/uploads/aeff2d41-651b-45b5-8ffd-88b15220a583.jpg",
+      "alt": "",
+      "category": "test",
+      "uploaderId": "local-admin",
+      "createdAt": "2026-02-08T13:02:01.213Z"
+    },
+    {
+      "id": "upl_26998a8e-7431-4a35-9228-33fd20fe824b",
+      "filename": "Screenshot 2026-01-13 200541.png",
+      "storedName": "76229d70-acff-407a-9cb4-4ed22fdf3b98.png",
+      "mimeType": "image/png",
+      "size": 954435,
+      "path": "D:\\Python Develop\\lifurry\\server\\uploads\\76229d70-acff-407a-9cb4-4ed22fdf3b98.png",
+      "url": "/uploads/76229d70-acff-407a-9cb4-4ed22fdf3b98.png",
+      "alt": "",
+      "category": "新闻",
+      "uploaderId": "local-admin",
+      "createdAt": "2026-02-08T14:21:01.313Z"
+    },
+    {
+      "id": "upl_bf198c9b-b28a-46b6-bdb5-45cecb2e8fdb",
+      "filename": "Screenshot 2026-01-13 222049.png",
+      "storedName": "d9d28132-548b-444b-a4b2-e7b8c8236f7a.png",
+      "mimeType": "image/png",
+      "size": 1277314,
+      "path": "D:\\Python Develop\\lifurry\\server\\uploads\\d9d28132-548b-444b-a4b2-e7b8c8236f7a.png",
+      "url": "/uploads/d9d28132-548b-444b-a4b2-e7b8c8236f7a.png",
+      "alt": "",
+      "category": "新闻",
+      "uploaderId": "local-admin",
+      "createdAt": "2026-02-08T14:21:21.267Z"
+    },
+    {
+      "id": "upl_4598a2bc-6197-47c3-8d09-168c078f475c",
+      "filename": "Screenshot 2026-01-13 230909.png",
+      "storedName": "63e6993e-f7d6-42a3-9ec1-d3c4b1f650f8.png",
+      "mimeType": "image/png",
+      "size": 1155660,
+      "path": "D:\\Python Develop\\lifurry\\server\\uploads\\63e6993e-f7d6-42a3-9ec1-d3c4b1f650f8.png",
+      "url": "/uploads/63e6993e-f7d6-42a3-9ec1-d3c4b1f650f8.png",
+      "alt": "",
+      "category": "嘉宾",
+      "uploaderId": "local-admin",
+      "createdAt": "2026-02-08T14:29:43.470Z"
+    },
+    {
+      "id": "upl_276f0890-f79f-494c-83c9-6c483c3c33fd",
+      "filename": "4c505115-5ba3-4360-9601-1ac9be36f61b.jpg",
+      "storedName": "e20c9747-a10d-42f2-a5b1-01fa1490d482.jpg",
+      "mimeType": "image/jpeg",
+      "size": 1776952,
+      "path": "D:\\Python Develop\\lifurry\\server\\uploads\\e20c9747-a10d-42f2-a5b1-01fa1490d482.jpg",
+      "url": "/uploads/e20c9747-a10d-42f2-a5b1-01fa1490d482.jpg",
+      "alt": "",
+      "category": "新闻",
+      "uploaderId": "anonymous",
+      "createdAt": "2026-02-15T06:51:26.209Z"
+    }
+  ],
+  "users": []
 }
