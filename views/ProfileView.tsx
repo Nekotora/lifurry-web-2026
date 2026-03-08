@@ -298,9 +298,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
         <div className="flex-1 bg-white relative mt-3 md:mt-0 md:ml-[15px] overflow-y-auto overflow-x-hidden">
 
           {/* === 个人信息 Tab === */}
-          <div style={{ display: activeTab === 'info' ? 'block' : 'none' }}>
+          <div style={{ display: activeTab === 'info' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
               {/* Avatar with hover overlay */}
-              <div className="flex justify-center mt-10 md:mt-[66px]">
+              <div className="flex justify-center mt-4 md:mt-8">
                 <div
                   className="group relative rounded-full bg-white overflow-hidden flex items-center justify-center cursor-pointer"
                   style={{ width: 100, height: 100, border: '2px solid #f0f0f0' }}
@@ -803,15 +803,13 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                     ))}
                   </div>
                 ) : (
-                  <div
-                    className="w-full max-w-[320px] rounded-2xl overflow-hidden shadow-md"
-                    style={{ aspectRatio: '211 / 300', alignSelf: 'center' }}
-                  >
+                  <div className="flex flex-col items-center justify-center py-12">
                     <img
-                      src="/images/身份证背景.png"
-                      alt="票夹背景"
-                      className="w-full h-full object-cover"
+                      src="/sucai/smdmy.png"
+                      alt="暂无票券"
+                      className="w-48 h-auto object-contain opacity-60 mb-4"
                     />
+                    <p className="text-sm text-[#bdbdbd]">暂无票券</p>
                   </div>
                 )}
               </div>
