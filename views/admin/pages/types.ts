@@ -37,7 +37,7 @@ export interface StoryConfig {
 // 世界观标签页配置 - 完整的5个标签页数据结构
 // ============================================================
 
-/** 标签页1：理想城 */
+/** 标签页1：狸想城 */
 export interface IdealCityConfig {
   titleImage: string;        // 标题图片路径 (如 /sucai/902.png)
   date: string;              // 日期标识 (如 EDI 2026-01-29)
@@ -102,7 +102,7 @@ export interface GeographyConfig {
 /** 世界观标签页配置 - 整合所有5个标签页 */
 export interface WorldviewTabsConfig {
   intro: StoryIntroConfig;           // 页面顶部介绍文字
-  idealCity: IdealCityConfig;        // 标签1：理想城
+  idealCity: IdealCityConfig;        // 标签1：狸想城
   meteorShower: MeteorShowerConfig;  // 标签2：流星雨
   resident: ResidentPageConfig;      // 标签3：居民
   passport: PassportConfig;          // 标签4：通行证
@@ -153,7 +153,7 @@ export function getDefaultWorldviewConfig(): WorldviewTabsConfig {
           name: '云狸',
           role: '外交官',
           image: '/images/yunli1.png',
-          description: '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n她性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。',
+          description: '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n他性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。',
           tag: 'PROJECT_CLOUD',
         },
         {
@@ -176,7 +176,7 @@ export function getDefaultWorldviewConfig(): WorldviewTabsConfig {
     geography: {
       titleImage: '/sucai/906.png',
       date: 'EDI 2026-01-29',
-      introCn: '理想城是一座基于"愿望力量的城市"，数百年间，无数的"愿望"在此落脚，一层层地将狸想城堆叠成一座数百米高的垂直浮空城。',
+      introCn: '狸想城是一座基于"愿望力量的城市"，数百年间，无数的"愿望"在此落脚，一层层地将狸想城堆叠成一座数百米高的垂直浮空城。',
       locations: [
         { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
         { id: 'loc-2', name: '石桥城区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },

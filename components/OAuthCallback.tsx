@@ -40,7 +40,7 @@ const OAuthCallback: React.FC<OAuthCallbackProps> = ({ onSuccess, onError }) => 
           if (!userResp.success || !userResp.data) {
             throw new Error('获取用户信息失败');
           }
-          account = userResp.data as unknown as OAuthAccount;
+          account = userResp.data;
         } else {
           // 用 code 换取 token
           const response = await oauthApi.exchangeCodeForToken(code!);

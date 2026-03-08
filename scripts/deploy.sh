@@ -292,6 +292,31 @@ EOF
   fi
 }
 
+backup_data() {
+  local backup_root="/root/lifurry-backups"
+  local ts
+  ts=$(date +%Y%m%d-%H%M%S)
+  local backup_dir="$backup_root/pre-deploy-$ts"
+
+  if [[ ! -f "$TARGET_ROOT/server/db.json" ]] && [[ ! -d "$TARGET_ROOT/server/uploads" ]]; then
+    echo "No existing data to back up, skipping pre-deploy backup."
+    return 0
+  fi
+
+  echo "Backing up production data before deploy..."
+  mkdir -p "$backup_dir"
+
+  if [[ -f "$TARGET_ROOT/server/db.json" ]]; then
+    cp -a "$TARGET_ROOT/server/db.json" "$backup_dir/db.json"
+  fi
+  if [[ -d "$TARGET_ROOT/server/uploads" ]]; then
+    cp -a "$TARGET_ROOT/server/uploads" "$backup_dir/uploads"
+  fi
+
+  ln -sfn "$backup_dir" "$backup_root/latest"
+  echo "Pre-deploy backup saved to $backup_dir"
+}
+
 main() {
   if [[ -z "$DOMAIN_FRONT" || -z "$DOMAIN_ADMIN" ]]; then
     usage
@@ -330,6 +355,8 @@ main() {
 
   echo "Building admin..."
   run_in_dir "$ROOT_DIR" "$NPM_BIN" run build:admin
+
+  backup_data
 
   echo "Syncing static assets to $TARGET_ROOT..."
   sync_dir "$ROOT_DIR/dist" "$TARGET_ROOT/dist"

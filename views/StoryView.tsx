@@ -23,7 +23,7 @@ interface StoryViewProps {
    ================================================================ */
 
 const TABS = [
-  { label: '理想城', number: 'NO_01' },
+  { label: '狸想城', number: 'NO_01' },
   { label: '流星雨', number: 'NO_02' },
   { label: '居民', number: 'NO_03' },
   { label: '通行证', number: 'NO_04' },
@@ -42,7 +42,7 @@ const DEFAULT_METEOR_PARAGRAPHS = [
   '宝瓶座η流星雨发生在每年5月，活跃期大致从4月中旬持续到5月下旬，极大期多出现在5月5日前后。它同样源自哈雷彗星留下的尘埃带，流星的辐射点位于宝瓶座η星附近。与猎户座流星雨一样，这些流星进入大气层时的速度也接近每秒66公里，因此亮度高、轨迹长，火流星出现的比例较大。在北半球，宝瓶座η流星雨在极大期的理论流量通常为每小时20到30颗，而在南半球，由于辐射点高度更高，观测条件更好，流量可达到每小时40到60颗。它的最佳观测时间集中在黎明前的几个小时，往往伴随着天空逐渐泛白的过程，因此常被描述为"在晨光中划过夜空"的流星雨，给人一种苏醒、启程和希望将至的感觉。',
 ];
 
-const DEFAULT_RESIDENT_INTRO = '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n她性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。';
+const DEFAULT_RESIDENT_INTRO = '云狸是狸想城的外交官，负责与人类世界的沟通与联络。\n他性格开朗、善于交际，是狸想城中最常出现在人类面前的居民之一。';
 
 const DEFAULT_PASSPORT_CONTENT = '通行证是进入狸想城的必要证件，参与接触季与庆典季的人类需要佩戴证件进入会场。任何美术风格和设定完善度达标的作品都可以在lifury.com上申请成为狸想城居民，成为居民后即可通过网站购买狸想城通行证。';
 
@@ -215,12 +215,12 @@ const SidebarItem: React.FC<{
    Content Pages
    ================================================================ */
 
-/** Page 1 - 理想城 */
+/** Page 1 - 狸想城 */
 const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
   <div className="flex flex-col md:flex-row gap-8 lg:gap-16">
     <div className="space-y-1 flex-shrink-0 max-w-full md:max-w-[425px]">
       <div className="flex items-end justify-between">
-        <TabTitle number="01" title="理想城" />
+        <TabTitle number="01" title="狸想城" />
         <span className="text-lifurry-orange text-sm font-medium" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
           {config.date || 'EDI 2026-01-29'}
         </span>

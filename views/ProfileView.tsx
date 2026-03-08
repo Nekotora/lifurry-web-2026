@@ -50,9 +50,16 @@ const MOCK_WALLET_TICKETS: WalletTicket[] = [
   },
 ];
 
+// 过滤占位邮箱（@lifurry.local 是系统生成的假邮箱）
+function filterEmail(email: string | undefined): string {
+  if (!email || email.endsWith('@lifurry.local')) return '';
+  return email;
+}
+
 const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'id' | 'tickets' | 'apps'>('info');
-  const initialUserRef = useRef(user);
+  const cleanUser = { ...user, email: filterEmail(user.email) };
+  const initialUserRef = useRef(cleanUser);
   const [tempUser, setTempUser] = useState(initialUserRef.current);
   // 居民登记表单
   const [regName, setRegName] = useState('');
@@ -157,19 +164,10 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
     const loadTickets = async () => {
       setLoadingTickets(true);
-      try {
-        const result = await ticketApi.getMyTickets();
-        if (!cancelled && result.success) {
-          setWalletTickets(Array.isArray(result.data) ? result.data : []);
-        }
-      } catch {
-        if (!cancelled) {
-          setWalletTickets(MOCK_WALLET_TICKETS);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingTickets(false);
-        }
+      // 票夹接口尚未上线，直接使用本地数据
+      if (!cancelled) {
+        setWalletTickets(MOCK_WALLET_TICKETS);
+        setLoadingTickets(false);
       }
     };
 
@@ -211,11 +209,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
   };
 
   return (
-    <div className="min-h-screen bg-[#fdfdf9] pt-24 pb-16 relative">
-      <div className="flex flex-col md:flex-row mx-auto px-4 sm:px-6 md:px-6" style={{ maxWidth: 1200 }}>
+    <div className="h-screen bg-[#fdfdf9] pt-24 relative overflow-hidden flex flex-col">
+      <div className="flex flex-col md:flex-row mx-auto px-4 sm:px-6 md:px-6 flex-1 min-h-0 pb-4" style={{ maxWidth: 1200 }}>
 
         {/* ===== Left Sidebar - horizontal tabs on mobile, vertical on desktop ===== */}
-        <div className="shrink-0 bg-white md:w-[249px] md:min-h-[659px]">
+        <div className="shrink-0 bg-white md:w-[249px] md:max-h-full md:overflow-y-auto">
 
           {/* User Info */}
           <div className="flex items-center gap-4 p-5 md:p-[23px_22px]">
@@ -230,7 +228,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 {user.name}
               </span>
               <span className="text-xs" style={{ color: '#bdbdbd' }}>
-                UID{user.uid || '000000'}
+                居民
               </span>
             </div>
           </div>
@@ -297,7 +295,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
         </div>
 
         {/* ===== Right Content Area ===== */}
-        <div className="flex-1 bg-white relative min-h-[400px] md:min-h-[659px] mt-3 md:mt-0 md:ml-[15px]">
+        <div className="flex-1 bg-white relative mt-3 md:mt-0 md:ml-[15px] overflow-y-auto overflow-x-hidden">
 
           {/* === 个人信息 Tab === */}
           <div style={{ display: activeTab === 'info' ? 'block' : 'none' }}>

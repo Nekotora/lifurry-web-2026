@@ -88,7 +88,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
 
                   <div className="flex flex-col items-start gap-1">
                     <h2 className="text-white text-3xl font-black tracking-wide">云狸</h2>
-                    <span className="bg-[#5c5c5c] text-white text-[10px] font-bold px-1.5 py-0.5 leading-none">理想城客服系统</span>
+                    <span className="bg-[#5c5c5c] text-white text-[10px] font-bold px-1.5 py-0.5 leading-none">狸想城客服系统</span>
                   </div>
                 </div>
 

@@ -1,5 +1,15 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+/** Proxy external avatar URLs through our server to bypass CORS */
+export function proxyAvatarUrl(url: string | undefined | null): string | undefined {
+  if (!url) return undefined;
+  // Only proxy absolute http(s) URLs on external domains
+  if (/^https?:\/\//i.test(url)) {
+    return `${API_BASE}/avatar-proxy?url=${encodeURIComponent(url)}`;
+  }
+  return url;
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -212,9 +222,9 @@ export const oauthApi = {
   },
 
   // 获取当前 OAuth 登录用户信息（使用 token）
-  getCurrentUser: async (token: string): Promise<{ success: boolean; data?: User }> => {
+  getCurrentUser: async (token: string): Promise<{ success: boolean; data?: OAuthAccount }> => {
     try {
-      const response = await fetch(`${API_BASE}/v0/account`, {
+      const response = await fetch(`${API_BASE}/v0/account/me`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -226,8 +236,10 @@ export const oauthApi = {
         return { success: false };
       }
 
-      const data = await response.json();
-      return { success: true, data };
+      const json = await response.json();
+      // 次元箱 API 返回格式: { code: 0, data: OAuthAccount }
+      const account = json.data || json;
+      return { success: true, data: account };
     } catch {
       return { success: false };
     }

@@ -130,7 +130,7 @@ const StoryPageView: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">世界观模块</h1>
-          <p className="text-slate-500 mt-1">配置世界观页面的5个标签页内容（理想城、流星雨、居民、通行证、地理）</p>
+          <p className="text-slate-500 mt-1">配置世界观页面的5个标签页内容（狸想城、流星雨、居民、通行证、地理）</p>
         </div>
         <button
           onClick={fetchConfig}

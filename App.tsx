@@ -407,6 +407,7 @@ const App: React.FC = () => {
         onAdminClick={() => window.open(adminUrl, '_blank', 'noopener,noreferrer')}
         onLogout={handleLogout}
         userName={user?.name}
+        userAvatar={user?.avatar}
         isHome={view === 'home'}
       />
 

@@ -13,7 +13,7 @@ type TabKey = 'intro' | 'idealCity' | 'meteorShower' | 'resident' | 'passport' |
 
 const TAB_LABELS: Record<TabKey, string> = {
   intro: '页面介绍',
-  idealCity: '理想城',
+  idealCity: '狸想城',
   meteorShower: '流星雨',
   resident: '居民',
   passport: '通行证',
@@ -84,8 +84,8 @@ const WorldviewTabsSection: React.FC<WorldviewTabsSectionProps> = ({
 
         {activeTab === 'idealCity' && (
           <div className="space-y-4">
-            <h3 className="font-bold text-slate-800">理想城 - 内容</h3>
-            <p className="text-sm text-slate-500">理想城标签页的主要文字内容（支持换行）</p>
+            <h3 className="font-bold text-slate-800">狸想城 - 内容</h3>
+            <p className="text-sm text-slate-500">狸想城标签页的主要文字内容（支持换行）</p>
             <textarea
               value={value.idealCity.contentCn}
               onChange={(e) => onChange({
@@ -94,7 +94,7 @@ const WorldviewTabsSection: React.FC<WorldviewTabsSectionProps> = ({
               })}
               rows={15}
               className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-200 resize-none font-mono text-sm"
-              placeholder="输入理想城的介绍内容..."
+              placeholder="输入狸想城的介绍内容..."
             />
           </div>
         )}

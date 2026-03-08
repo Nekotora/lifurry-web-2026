@@ -13,6 +13,11 @@ dist-ssr
 dist-admin
 *.local
 
+# Server runtime data (local and production should be independent)
+server/db.json
+server/db.backup-*.json
+server/uploads/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

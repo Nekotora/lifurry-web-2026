@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Menu, X, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { User, Menu, X, Settings, LogOut, ChevronRight } from 'lucide-react';
 import { ViewState } from '../types';
 import { Translations } from '../i18n';
+import { proxyAvatarUrl } from '../services/api';
 
 interface NavbarProps {
   t: Translations;
@@ -16,6 +17,7 @@ interface NavbarProps {
   onAdminClick?: () => void;
   onLogout?: () => void;
   userName?: string;
+  userAvatar?: string;
   isHome?: boolean;
   authEnabled?: boolean;
   showAdminEntry?: boolean;
@@ -33,10 +35,12 @@ const Navbar: React.FC<NavbarProps> = ({
   onAdminClick,
   onLogout,
   userName,
+  userAvatar,
   authEnabled = true,
   showAdminEntry = false,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const avatarSrc = proxyAvatarUrl(userAvatar);
 
   // Nav items from the image: Home, Worldview, City Bulletin, Ticket Hall, User Center
   // Mapping these to existing views where possible, or keeping generic labels as per T
@@ -153,31 +157,23 @@ const Navbar: React.FC<NavbarProps> = ({
           {authEnabled ? (
             isLoggedIn ? (
               <motion.div layout className="relative">
+                {/* 圆形头像按钮 */}
                 <motion.button
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center gap-2 px-3 py-2 bg-emerald-100 rounded-full text-emerald-800 font-bold border-2 border-emerald-200 hover:border-emerald-300 transition-colors"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="w-12 h-12 rounded-full overflow-hidden border-2 border-transparent hover:border-[#df6d0a]/30 transition-colors"
+                  whileTap={{ scale: 0.95 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
                 >
-                  <motion.div
-                    className="w-7 h-7 bg-emerald-200 rounded-full flex items-center justify-center"
-                    whileHover={{ rotate: 180 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                  >
-                    <User className="w-4 h-4" />
-                  </motion.div>
-                  <span className="hidden sm:block text-xs font-bold max-w-[80px] truncate">
-                    {userName || "User"}
-                  </span>
-                  <motion.div
-                    animate={{ rotate: showUserMenu ? 180 : 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </motion.div>
+                  {avatarSrc ? (
+                    <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-[#df6d0a]/10 flex items-center justify-center">
+                      <User className="w-6 h-6 text-[#df6d0a]" />
+                    </div>
+                  )}
                 </motion.button>
 
+                {/* 头像浮窗 */}
                 <AnimatePresence>
                   {showUserMenu && (
                     <>
@@ -186,7 +182,6 @@ const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => setShowUserMenu(false)}
                       />
                       <motion.div
-                        layout
                         initial={{ opacity: 0, y: -8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.96 }}
@@ -194,60 +189,74 @@ const Navbar: React.FC<NavbarProps> = ({
                           duration: 0.18,
                           ease: [0.25, 0.1, 0.25, 1],
                         }}
-                        className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 z-50 overflow-hidden"
+                        className="absolute right-0 top-full mt-2 w-[240px] bg-white rounded-2xl py-4 z-50 overflow-hidden"
+                        style={{ boxShadow: '0 0 4px rgba(0,0,0,0.25)' }}
                       >
-                        <div className="px-4 py-2 border-b border-emerald-50">
-                          <p className="font-bold text-emerald-900 truncate">
-                            {userName || "User"}
-                          </p>
-                          <p className="text-xs text-emerald-600">
-                            {isAdmin ? "管理员" : "居民"}
-                          </p>
+                        {/* 用户信息区 */}
+                        <div className="px-4 pb-4 border-b border-[#f0f0f0]">
+                          <div className="flex items-center gap-5">
+                            {/* 头像 48x48 */}
+                            <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                              {avatarSrc ? (
+                                <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full bg-[#df6d0a]/10 flex items-center justify-center">
+                                  <User className="w-6 h-6 text-[#df6d0a]" />
+                                </div>
+                              )}
+                            </div>
+                            {/* 用户名 + 角色 */}
+                            <div className="min-w-0">
+                              <p className="text-base font-medium text-[#df6d0a] truncate">
+                                {userName || "User"}
+                              </p>
+                              <p className="text-xs text-[#202020]">
+                                {isAdmin ? "管理员" : "居民"}
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
-                        <motion.button
-                          onClick={() => {
-                            setView("profile");
-                            setShowUserMenu(false);
-                          }}
-                          className="w-full flex items-center gap-3 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-50 transition-colors"
-                          whileHover={{ x: 3 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ duration: 0.15, ease: "easeOut" }}
-                        >
-                          <User className="w-4 h-4" />
-                          个人中心
-                        </motion.button>
-
-                        {isAdmin && showAdminEntry && (
+                        {/* 按钮区 */}
+                        <div className="flex flex-col gap-2 pt-2">
+                          {/* 个人中心 */}
                           <motion.button
                             onClick={() => {
-                              onAdminClick?.();
+                              setView("profile");
                               setShowUserMenu(false);
                             }}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-50 transition-colors"
-                            whileHover={{ x: 3 }}
-                            whileTap={{ scale: 0.98 }}
-                            transition={{ duration: 0.15, ease: "easeOut" }}
+                            className="w-full flex items-center gap-2 px-6 py-2 text-sm font-medium text-[#202020] hover:bg-[#f0f0f0] transition-colors"
                           >
-                            <Settings className="w-4 h-4" />
-                            管理后台
+                            <User className="w-5 h-5" />
+                            <span className="flex-1 text-left">个人中心</span>
+                            <ChevronRight className="w-5 h-5" />
                           </motion.button>
-                        )}
 
-                        <div className="border-t border-emerald-50 mt-1 pt-1">
+                          {/* 管理后台 */}
+                          {isAdmin && showAdminEntry && (
+                            <motion.button
+                              onClick={() => {
+                                onAdminClick?.();
+                                setShowUserMenu(false);
+                              }}
+                              className="w-full flex items-center gap-2 px-6 py-2 text-sm font-medium text-[#202020] hover:bg-[#f0f0f0] transition-colors"
+                            >
+                              <Settings className="w-5 h-5" />
+                              <span className="flex-1 text-left">管理后台</span>
+                              <ChevronRight className="w-5 h-5" />
+                            </motion.button>
+                          )}
+
+                          {/* 退出登录 */}
                           <motion.button
                             onClick={() => {
                               onLogout?.();
                               setShowUserMenu(false);
                             }}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                            whileHover={{ x: 3 }}
-                            whileTap={{ scale: 0.98 }}
-                            transition={{ duration: 0.15, ease: "easeOut" }}
+                            className="w-full flex items-center gap-2 px-6 py-2 text-sm font-medium text-[#202020] hover:bg-[#f0f0f0] transition-colors"
                           >
-                            <LogOut className="w-4 h-4" />
-                            退出登录
+                            <LogOut className="w-5 h-5" />
+                            <span className="flex-1 text-left">退出登录</span>
                           </motion.button>
                         </div>
                       </motion.div>
@@ -281,18 +290,77 @@ const Navbar: React.FC<NavbarProps> = ({
                 </motion.button>
               </>
             )
-          ) : showAdminEntry ? (
-            <motion.button
-              layout
-              onClick={() => onAdminClick?.()}
-              className="bg-emerald-900 text-white px-6 py-2 rounded-md text-sm font-bold tracking-widest hover:bg-emerald-800 transition-all shadow-sm"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              管理后台
-            </motion.button>
-          ) : null}
+          ) : (
+            /* authEnabled=false 本地预览模式：显示模拟登录态 */
+            <motion.div layout className="relative">
+              <motion.button
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="w-12 h-12 rounded-full overflow-hidden border-2 border-transparent hover:border-[#df6d0a]/30 transition-colors"
+                whileTap={{ scale: 0.95 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                <div className="w-full h-full bg-[#df6d0a]/10 flex items-center justify-center">
+                  <User className="w-6 h-6 text-[#df6d0a]" />
+                </div>
+              </motion.button>
+
+              <AnimatePresence>
+                {showUserMenu && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setShowUserMenu(false)}
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                      transition={{
+                        duration: 0.18,
+                        ease: [0.25, 0.1, 0.25, 1],
+                      }}
+                      className="absolute right-0 top-full mt-2 w-[240px] bg-white rounded-2xl py-4 z-50 overflow-hidden"
+                      style={{ boxShadow: '0 0 4px rgba(0,0,0,0.25)' }}
+                    >
+                      <div className="px-4 pb-4 border-b border-[#f0f0f0]">
+                        <div className="flex items-center gap-5">
+                          <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-[#df6d0a]/10 flex items-center justify-center">
+                            <User className="w-6 h-6 text-[#df6d0a]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-base font-medium text-[#df6d0a] truncate">
+                              {userName || "Preview"}
+                            </p>
+                            <p className="text-xs text-[#202020]">居民</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2 pt-2">
+                        <motion.button
+                          onClick={() => {
+                            setView("profile");
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full flex items-center gap-2 px-6 py-2 text-sm font-medium text-[#202020] hover:bg-[#f0f0f0] transition-colors"
+                        >
+                          <User className="w-5 h-5" />
+                          <span className="flex-1 text-left">个人中心</span>
+                          <ChevronRight className="w-5 h-5" />
+                        </motion.button>
+                        <motion.button
+                          onClick={() => setShowUserMenu(false)}
+                          className="w-full flex items-center gap-2 px-6 py-2 text-sm font-medium text-[#202020] hover:bg-[#f0f0f0] transition-colors"
+                        >
+                          <LogOut className="w-5 h-5" />
+                          <span className="flex-1 text-left">退出登录</span>
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
         </motion.div>
       </motion.div>
     </motion.nav>

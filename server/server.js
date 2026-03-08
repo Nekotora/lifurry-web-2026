@@ -443,6 +443,16 @@ const seedDb = () => {
   };
 };
 
+const backupDbBeforeOverwrite = (reason) => {
+  if (!fs.existsSync(DB_PATH)) return;
+  const stat = fs.statSync(DB_PATH);
+  if (stat.size === 0) return;
+  const ts = new Date().toISOString().replace(/[:.]/g, '-');
+  const backupPath = path.join(__dirname, `db.backup-${ts}.json`);
+  fs.copyFileSync(DB_PATH, backupPath);
+  console.warn(`[backup] db.json backed up to ${path.basename(backupPath)} (reason: ${reason})`);
+};
+
 const loadDb = () => {
   if (!fs.existsSync(DB_PATH)) {
     const seeded = seedDb();
@@ -454,6 +464,7 @@ const loadDb = () => {
     const raw = fs.readFileSync(DB_PATH, 'utf-8');
     const parsed = JSON.parse(raw || '{}');
     if (!parsed.contents || !Array.isArray(parsed.contents) || parsed.contents.length === 0) {
+      backupDbBeforeOverwrite('contents empty or missing, re-seeding');
       const seeded = seedDb();
       fs.writeFileSync(DB_PATH, JSON.stringify(seeded, null, 2), 'utf-8');
       return seeded;
@@ -485,7 +496,8 @@ const loadDb = () => {
       });
     fs.writeFileSync(DB_PATH, JSON.stringify(parsed, null, 2), 'utf-8');
     return parsed;
-  } catch {
+  } catch (err) {
+    backupDbBeforeOverwrite(`JSON parse failed: ${err.message}`);
     const seeded = seedDb();
     fs.writeFileSync(DB_PATH, JSON.stringify(seeded, null, 2), 'utf-8');
     return seeded;
