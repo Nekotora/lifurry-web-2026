@@ -164,9 +164,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
     const loadTickets = async () => {
       setLoadingTickets(true);
-      // 票夹接口尚未上线，直接使用本地数据
+      // 票夹接口尚未上线，显示空状态
       if (!cancelled) {
-        setWalletTickets(MOCK_WALLET_TICKETS);
+        setWalletTickets([]);
         setLoadingTickets(false);
       }
     };
@@ -319,7 +319,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
               {/* Form Fields — responsive layout */}
               <div
-                className="flex flex-col gap-4 w-full max-w-[472px] mx-auto mt-6 md:mt-[35px] px-4 md:px-0"
+                className="flex flex-col gap-4 w-full max-w-[600px] mx-auto mt-6 md:mt-[35px] px-4 md:px-0"
               >
                 {/* Nickname */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">

@@ -920,6 +920,37 @@ app.get('/api/users/stats', adminOnlyMiddleware, (_req, res) => {
 });
 
 // ══════════════════════════════════════════════════
+// AVATAR PROXY
+// ══════════════════════════════════════════════════
+
+app.get('/api/avatar-proxy', async (req, res) => {
+  const { url } = req.query;
+  if (!url || typeof url !== 'string') {
+    return res.status(400).json(error('缺少 url 参数'));
+  }
+  try {
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return res.status(400).json(error('不支持的协议'));
+    }
+    const resp = await fetch(url, {
+      headers: { 'User-Agent': 'LiFurry-AvatarProxy/1.0' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) {
+      return res.status(resp.status).end();
+    }
+    const contentType = resp.headers.get('content-type');
+    if (contentType) res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const buffer = Buffer.from(await resp.arrayBuffer());
+    res.send(buffer);
+  } catch {
+    res.status(502).json(error('获取头像失败'));
+  }
+});
+
+// ══════════════════════════════════════════════════
 // UPLOADS
 // ══════════════════════════════════════════════════
 
