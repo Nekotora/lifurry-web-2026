@@ -3,7 +3,7 @@ import { User, Ticket, FileText, Store, Megaphone, Brush, HeartHandshake, Credit
 import Cropper from 'react-easy-crop';
 import { ViewState } from '../types';
 import { Translations } from '../i18n';
-import { userApi, ticketApi, type WalletTicket } from '../services/api';
+import { userApi, ticketApi, proxyAvatarUrl, type WalletTicket } from '../services/api';
 
 /** 从裁剪区域生成裁剪后的图片 Blob */
 async function getCroppedBlob(
@@ -49,6 +49,8 @@ const MOCK_WALLET_TICKETS: WalletTicket[] = [
     qrCodePayload: 'LIFURRY-TICKET-T1',
   },
 ];
+
+const PROFILE_CONTENT_MAX_WIDTH = 820;
 
 // 过滤占位邮箱（@lifurry.local 是系统生成的假邮箱）
 function filterEmail(email: string | undefined): string {
@@ -209,11 +211,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
   };
 
   return (
-    <div className="h-screen bg-[#fdfdf9] pt-24 relative overflow-hidden flex flex-col">
-      <div className="flex flex-col md:flex-row mx-auto px-4 sm:px-6 md:px-6 flex-1 min-h-0 pb-4" style={{ maxWidth: 1200 }}>
+    <div className="h-screen w-full bg-[#fdfdf9] pt-24 relative overflow-hidden flex flex-col">
+      <div className="w-full flex flex-col md:flex-row mx-auto px-4 sm:px-6 md:px-6 flex-1 min-h-0 pb-4" style={{ maxWidth: 1200 }}>
 
         {/* ===== Left Sidebar - horizontal tabs on mobile, vertical on desktop ===== */}
-        <div className="shrink-0 bg-white md:w-[249px] md:max-h-full md:overflow-y-auto">
+        <div className="w-full shrink-0 bg-white md:w-[249px] md:max-h-full md:overflow-y-auto">
 
           {/* User Info */}
           <div className="flex items-center gap-4 p-5 md:p-[23px_22px]">
@@ -221,14 +223,18 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               className="shrink-0 rounded-full bg-white overflow-hidden flex items-center justify-center"
               style={{ width: 64, height: 64, border: '2px solid #f0f0f0' }}
             >
-              <User className="w-8 h-8 text-gray-300" />
+              {user.avatar ? (
+                <img src={proxyAvatarUrl(user.avatar)} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-8 h-8 text-gray-300" />
+              )}
             </div>
             <div className="flex flex-col gap-1">
               <span className="font-bold text-base" style={{ color: '#212121' }}>
                 {user.name}
               </span>
               <span className="text-xs" style={{ color: '#bdbdbd' }}>
-                居民
+                UID{user.uid}
               </span>
             </div>
           </div>
@@ -295,17 +301,22 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
         </div>
 
         {/* ===== Right Content Area ===== */}
-        <div className="flex-1 bg-white relative mt-3 md:mt-0 md:ml-[15px] overflow-y-auto overflow-x-hidden">
+        <div className="w-full md:flex-1 min-w-0 bg-white relative mt-3 md:mt-0 md:ml-[15px]">
 
           {/* === 个人信息 Tab === */}
           <div style={{ display: activeTab === 'info' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
+            <div className="w-full mx-auto" style={{ maxWidth: PROFILE_CONTENT_MAX_WIDTH }}>
               {/* Avatar with hover overlay */}
               <div className="flex justify-center mt-4 md:mt-8">
                 <div
                   className="group relative rounded-full bg-white overflow-hidden flex items-center justify-center cursor-pointer"
                   style={{ width: 100, height: 100, border: '2px solid #f0f0f0' }}
                 >
-                  <User className="w-12 h-12 text-gray-300" />
+                  {user.avatar ? (
+                    <img src={proxyAvatarUrl(user.avatar)} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <User className="w-12 h-12 text-gray-300" />
+                  )}
                   {/* Hover overlay */}
                   <div
                     className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -319,7 +330,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
               {/* Form Fields — responsive layout */}
               <div
-                className="flex flex-col gap-4 w-full max-w-[600px] mx-auto mt-6 md:mt-[35px] px-4 md:px-0"
+                className="flex flex-col gap-4 w-full max-w-[520px] mx-auto mt-6 md:mt-[35px] px-4 md:px-0"
               >
                 {/* Nickname */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
@@ -374,13 +385,14 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   {t.profile.infoForm.save}
                 </button>
               </div>
+            </div>
           </div>
 
           {/* === 狸想城身份证 - 居民登记 Tab === */}
-          <div style={{ display: activeTab === 'id' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px] overflow-hidden">
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+          <div style={{ display: activeTab === 'id' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
+            <div className="w-full mx-auto flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-10" style={{ maxWidth: PROFILE_CONTENT_MAX_WIDTH }}>
               {/* Left: 表单区域 */}
-              <div className="w-full max-w-[360px] min-w-0 lg:flex-none">
+              <div className="w-full max-w-[360px] min-w-0 xl:flex-none">
                 {/* 标题区域 */}
                 <div className="relative mb-6">
                   {/* 活动标签（放在“居民登记”上方） */}
@@ -547,7 +559,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               </div>
 
               {/* Right: 预览区域 */}
-              <div className="flex flex-col items-center gap-3 shrink-0 w-full lg:w-[370px]">
+              <div className="flex flex-col items-center gap-3 shrink-0 w-full xl:w-[370px] xl:max-w-[370px]">
                 {/* 卡片预览（底部基准对齐，保证切换按钮位置固定） */}
                 <div className="w-full h-[352px] flex items-end justify-center">
                   {selectedTemplate === 'vertical' ? (
@@ -781,6 +793,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
 
           {/* === 我的票夹 Tab === */}
           <div style={{ display: activeTab === 'tickets' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
+            <div className="w-full mx-auto" style={{ maxWidth: PROFILE_CONTENT_MAX_WIDTH }}>
               <div className="min-h-[460px] flex justify-center items-start">
                 {loadingTickets ? (
                   <span className="text-sm" style={{ color: '#bdbdbd' }}>加载票夹中...</span>
@@ -803,20 +816,22 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                     ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12">
+                  <div className="flex flex-col items-center justify-center py-12 w-full">
                     <img
                       src="/sucai/smdmy.png"
                       alt="暂无票券"
-                      className="w-48 h-auto object-contain opacity-60 mb-4"
+                      className="w-64 h-auto object-contain opacity-60 mb-4"
                     />
                     <p className="text-sm text-[#bdbdbd]">暂无票券</p>
                   </div>
                 )}
               </div>
+            </div>
           </div>
 
           {/* === 申请通道 Tab === */}
           <div style={{ display: activeTab === 'apps' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
+            <div className="w-full mx-auto" style={{ maxWidth: PROFILE_CONTENT_MAX_WIDTH }}>
               {[
                 { id: 'market', icon: Store, bg: '#fef3e7' },
                 { id: 'kol', icon: Megaphone, bg: '#e8f5e9' },
@@ -856,6 +871,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   </div>
                 );
               })}
+            </div>
           </div>
         </div>
       </div>

@@ -17,7 +17,7 @@ import { RetroGrid } from './components/RetroGrid';
 import { GlowOrb } from './components/AdvancedDecorations';
 import { ViewState, Language, Resident } from './types';
 import { translations } from './i18n';
-import { authApi, oauthApi, User, OAuthAccount } from './services/api';
+import { authApi, oauthApi, fetchSiteUid, User, OAuthAccount } from './services/api';
 import { buildExternalAuthUrl, getAuthMode, isAuthEnabled, isOAuthMode } from './utils/localAccess';
 
 // Lazy load views for code splitting
@@ -42,6 +42,7 @@ const App: React.FC = () => {
   const [chatLoginPromptOpen, setChatLoginPromptOpen] = useState(false);
   const [isOAuthCallbackProcessing, setIsOAuthCallbackProcessing] = useState(false);
   const [oauthToken, setOauthToken] = useState<string | null>(null);
+  const [siteUid, setSiteUid] = useState<number | null>(null);
   const [bgReady, setBgReady] = useState(false);
   const bgTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const authMode = getAuthMode();
@@ -110,6 +111,8 @@ const App: React.FC = () => {
             updatedAt: new Date().toISOString(),
           };
           setUser(oauthUser);
+          // 获取 lifurry 站内 UID
+          fetchSiteUid(storedAccount.uuid).then(uid => { if (uid) setSiteUid(uid); });
         }
         setIsLoading(false);
         return;
@@ -218,6 +221,8 @@ const App: React.FC = () => {
       updatedAt: new Date().toISOString(),
     };
     setUser(oauthUser);
+    // 获取 lifurry 站内 UID
+    fetchSiteUid(account.uuid).then(uid => { if (uid) setSiteUid(uid); });
     setIsOAuthCallbackProcessing(false);
 
     // 跳转到首页
@@ -323,8 +328,8 @@ const App: React.FC = () => {
     triggerAuth(true);
   };
   const profileUser = authEnabled && user
-    ? { uid: user.id, name: user.name, race: user.race || 'Human', bio: user.bio || '', qq: (user as any).qq || '', email: user.email || '' }
-    : { uid: '', ...localProfile };
+    ? { uid: siteUid ? String(siteUid).padStart(6, '0') : '000000', name: user.name, race: user.race || 'Human', bio: user.bio || '', qq: (user as any).qq || '', email: user.email || '', avatar: user.avatar }
+    : { uid: '000000', ...localProfile };
 
   const handleProfileUpdate = (next: { name: string; race: string; bio: string; qq: string; email: string }) => {
     if (authEnabled && user) {
@@ -422,6 +427,7 @@ const App: React.FC = () => {
       <main className={`min-h-screen transition-all duration-500 bg-[#fdfdf9] ${view === 'home' ? '' : 'pt-[80px]'}`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
+            className="w-full"
             key={view}
             initial={view === 'story'
               ? { opacity: 1, y: 0, scale: 1 }

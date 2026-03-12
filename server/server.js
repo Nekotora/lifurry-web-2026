@@ -475,6 +475,12 @@ const loadDb = () => {
     if (!parsed.users || !Array.isArray(parsed.users)) {
       parsed.users = [];
     }
+    if (!parsed.uidMappings || typeof parsed.uidMappings !== 'object' || Array.isArray(parsed.uidMappings)) {
+      parsed.uidMappings = {};
+    }
+    if (typeof parsed.uidCounter !== 'number') {
+      parsed.uidCounter = Object.keys(parsed.uidMappings).length;
+    }
     const seeded = seedDb();
     const hasType = (type) => parsed.contents.some((item) => item.type === type);
     if (!hasType('RESIDENT')) {
@@ -805,6 +811,25 @@ app.post('/api/v0/auth/oauth/callback', rateLimit, async (req, res) => {
     console.error('OAuth callback error:', err);
     return res.status(502).json({ code: 502, message: '无法连接到授权服务器', data: null });
   }
+});
+
+// GET /api/uid-mapping — 根据 OAuth UUID 获取（或分配）lifurry 站内 UID
+app.get('/api/uid-mapping', (req, res) => {
+  const uuid = (req.query.uuid || '').trim();
+  if (!uuid) {
+    return res.status(400).json({ success: false, message: '缺少 uuid 参数' });
+  }
+  if (!db.uidMappings) db.uidMappings = {};
+  if (typeof db.uidCounter !== 'number') db.uidCounter = Object.keys(db.uidMappings).length;
+
+  if (db.uidMappings[uuid]) {
+    return res.json({ success: true, uid: db.uidMappings[uuid] });
+  }
+  // 分配新 UID
+  db.uidCounter += 1;
+  db.uidMappings[uuid] = db.uidCounter;
+  saveDb();
+  return res.json({ success: true, uid: db.uidCounter });
 });
 
 // GET /api/v0/account/me (proxy to OAuth provider)

@@ -10,6 +10,18 @@ export function proxyAvatarUrl(url: string | undefined | null): string | undefin
   return url;
 }
 
+/** 获取或分配 lifurry 站内 UID（6位顺序编号） */
+export async function fetchSiteUid(uuid: string): Promise<number | null> {
+  try {
+    const res = await fetch(`${API_BASE}/uid-mapping?uuid=${encodeURIComponent(uuid)}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.success ? data.uid : null;
+  } catch {
+    return null;
+  }
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
