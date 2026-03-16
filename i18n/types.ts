@@ -127,6 +127,7 @@ export interface ProfileTranslations {
     id: string;
     tickets: string;
     apps: string;
+    badges: string;
   };
   card: ProfileCardTranslations;
   infoForm: ProfileInfoFormTranslations;
@@ -135,6 +136,15 @@ export interface ProfileTranslations {
     history: string;
   };
   apps: ProfileAppsTranslations;
+  badges: {
+    empty: string;
+    upload: string;
+    register: string;
+    verified: string;
+    pending: string;
+    producing: string;
+    customizable: string;
+  };
   notice: {
     pre: string;
     link: string;

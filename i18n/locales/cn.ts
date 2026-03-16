@@ -120,7 +120,8 @@ export const cn: Translations = {
       info: '个人信息',
       id: '狸想城身份证',
       tickets: '我的票夹',
-      apps: '申请通道'
+      apps: '申请通道',
+      badges: '上传兽牌'
     },
     card: {
       nameLabel: '姓名 / NAME',
@@ -150,6 +151,15 @@ export const cn: Translations = {
       creator: { title: '创作者申请', desc: '成为狸想城的创作者，和我们一起准备专属于您的定制活动（舞蹈节目、故事分享、产品宣发、研讨会等）' },
       apply: '立即申请',
       applied: '审核中'
+    },
+    badges: {
+      empty: '什么都没有...',
+      upload: '上传兽牌',
+      register: '前往登记',
+      verified: '已核验',
+      pending: '待核验',
+      producing: '制作中',
+      customizable: '可定制',
     },
     notice: {
       pre: '若您计划参与',

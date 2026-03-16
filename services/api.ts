@@ -420,7 +420,42 @@ export const ticketApi = {
   },
 };
 
+/* ========== 兽牌 Badge API ========== */
 
+export interface Badge {
+  id: string;
+  imageUrl: string;
+  event: string;
+  year: string;
+  location?: string;
+  date?: string;
+  status: 'verified' | 'pending' | 'producing' | 'customizable';
+}
+
+export const badgeApi = {
+  /** 获取用户兽牌列表 */
+  getMyBadges: async (): Promise<{ success: boolean; data: Badge[] }> => {
+    return request('/badges/my');
+  },
+
+  /** 上传兽牌图片 */
+  uploadBadge: async (file: File, event?: string, year?: string): Promise<{ success: boolean; data?: Badge }> => {
+    const formData = new FormData();
+    formData.append('image', file);
+    if (event) formData.append('event', event);
+    if (year) formData.append('year', year);
+    return fetch(`${API_BASE}/badges/upload`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    }).then(r => r.json());
+  },
+
+  /** 删除兽牌 */
+  deleteBadge: async (badgeId: string): Promise<{ success: boolean }> => {
+    return request(`/badges/${badgeId}`, { method: 'DELETE' });
+  },
+};
 
 export interface Content {
   id: string;

@@ -1,9 +1,9 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { User, Ticket, FileText, Store, Megaphone, Brush, HeartHandshake, CreditCard, Camera, X } from 'lucide-react';
+import { User, Ticket, FileText, Store, Megaphone, Brush, HeartHandshake, CreditCard, Camera, X, Upload, Plus } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { ViewState } from '../types';
 import { Translations } from '../i18n';
-import { userApi, ticketApi, proxyAvatarUrl, type WalletTicket } from '../services/api';
+import { userApi, ticketApi, badgeApi, proxyAvatarUrl, type WalletTicket, type Badge } from '../services/api';
 
 /** 从裁剪区域生成裁剪后的图片 Blob */
 async function getCroppedBlob(
@@ -59,7 +59,7 @@ function filterEmail(email: string | undefined): string {
 }
 
 const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) => {
-  const [activeTab, setActiveTab] = useState<'info' | 'id' | 'tickets' | 'apps'>('info');
+  const [activeTab, setActiveTab] = useState<'info' | 'id' | 'tickets' | 'apps' | 'badges'>('info');
   const cleanUser = { ...user, email: filterEmail(user.email) };
   const initialUserRef = useRef(cleanUser);
   const [tempUser, setTempUser] = useState(initialUserRef.current);
@@ -77,6 +77,12 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
   const [selectedTicket, setSelectedTicket] = useState<WalletTicket | null>(null);
   const [ticketQrUrl, setTicketQrUrl] = useState('');
   const [loadingTicketQr, setLoadingTicketQr] = useState(false);
+  const [badgeImages, setBadgeImages] = useState<Badge[]>([]);
+  const [loadingBadges, setLoadingBadges] = useState(false);
+  const [badgeMode, setBadgeMode] = useState<'list' | 'register'>('list');
+  const [badgeRegImage, setBadgeRegImage] = useState('');
+  const [badgeRegName, setBadgeRegName] = useState('');
+  const badgeInputRef = useRef<HTMLInputElement>(null);
   const mobileTabsRef = useRef<HTMLDivElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   // 图片裁剪
@@ -95,6 +101,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
     { id: 'id' as const, icon: CreditCard, label: t.profile.tabs.id },
     { id: 'tickets' as const, icon: Ticket, label: t.profile.tabs.tickets },
     { id: 'apps' as const, icon: FileText, label: t.profile.tabs.apps },
+    { id: 'badges' as const, icon: Upload, label: t.profile.tabs.badges },
   ];
 
   const handleSave = () => {
@@ -178,6 +185,27 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
     return () => {
       cancelled = true;
     };
+  }, [activeTab]);
+
+  // 加载兽牌列表
+  useEffect(() => {
+    if (activeTab !== 'badges') return;
+    let cancelled = false;
+    const loadBadges = async () => {
+      setLoadingBadges(true);
+      try {
+        const result = await badgeApi.getMyBadges();
+        if (!cancelled && result.success) {
+          setBadgeImages(result.data);
+        }
+      } catch {
+        // API 未上线，保持当前状态
+      } finally {
+        if (!cancelled) setLoadingBadges(false);
+      }
+    };
+    loadBadges();
+    return () => { cancelled = true; };
   }, [activeTab]);
 
   const handleOpenTicketQr = async (ticket: WalletTicket) => {
@@ -871,6 +899,163 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          <div style={{ display: activeTab === 'badges' ? 'block' : 'none' }} className="p-4 sm:p-6 md:p-[38px_40px]">
+            <div className="w-full mx-auto" style={{ maxWidth: PROFILE_CONTENT_MAX_WIDTH }}>
+              <input ref={badgeInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setBadgeRegImage(reader.result as string);
+                reader.readAsDataURL(file);
+                e.target.value = '';
+              }} />
+
+              {badgeMode === 'list' ? (
+                <div className="grid gap-6 sm:gap-8 justify-center" style={{ gridTemplateColumns: 'repeat(auto-fill, 251px)' }}>
+                  {badgeImages.map(badge => {
+                    const hasDarkOverlay = badge.status === 'producing' || badge.status === 'customizable';
+                    return (
+                    <div key={badge.id}>
+                      <div className="relative overflow-hidden flex" style={{ width: 251, height: 357, borderRadius: 16, boxShadow: '0 2px 6px rgba(0,0,0,0.25)' }}>
+                        <div className="shrink-0" style={{ width: 32, backgroundColor: '#df6d0a' }} />
+                        <div className="relative flex-1 overflow-hidden" style={{ backgroundColor: '#fff' }}>
+                          <img src={badge.imageUrl} alt={badge.event} className="w-full h-full object-cover" />
+                          <span className="absolute top-2 right-2" style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 16, fontWeight: 400, WebkitTextStroke: '0.5px #fff', paintOrder: 'stroke fill' }}>狸想城</span>
+                          {badge.status === 'customizable' && (
+                            <div className="absolute top-2 left-2 px-2 py-0.5" style={{ backgroundColor: '#df6d0a', color: '#fff', borderRadius: 4, fontSize: 10, fontWeight: 600 }}>{t.profile.badges.customizable}</div>
+                          )}
+                          {badge.status === 'producing' && (
+                            <div className="absolute top-2 left-2 px-2 py-0.5" style={{ backgroundColor: '#d32f2f', color: '#fff', borderRadius: 4, fontSize: 10, fontWeight: 600 }}>{t.profile.badges.producing}</div>
+                          )}
+                        </div>
+                        <div className="absolute bottom-0 left-0 right-0 flex items-end pl-10 pb-3" style={{
+                          height: 107,
+                          background: hasDarkOverlay
+                            ? 'linear-gradient(to bottom, rgba(223,109,10,0) 0%, rgba(180,80,0,0.85) 60%, rgba(140,55,0,1) 100%)'
+                            : 'linear-gradient(to bottom, rgba(223,109,10,0) 0%, rgba(223,109,10,1) 100%)',
+                        }}>
+                          <span style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 23, fontWeight: 700, letterSpacing: 2, whiteSpace: 'nowrap', WebkitTextStroke: '1.5px #fff', paintOrder: 'stroke fill' }}>{badge.event}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 mt-3">
+                        <div style={{ width: 3, height: 18, backgroundColor: '#df6d0a', borderRadius: 2 }} />
+                        <span className="text-sm" style={{ color: '#212121' }}>接触季</span>
+                        <span className="text-xs font-medium" style={{ color: '#cecece', fontFamily: 'Montserrat, sans-serif' }}>2026</span>
+                      </div>
+                    </div>
+                    );
+                  })}
+
+                  <div className="cursor-pointer" onClick={() => { setBadgeMode('register'); setBadgeRegImage(''); setBadgeRegName(''); }}>
+                    <div className="relative overflow-hidden flex" style={{ width: 251, height: 357, borderRadius: 16, boxShadow: '0 2px 6px rgba(0,0,0,0.12)' }}>
+                      <div className="shrink-0" style={{ width: 32, backgroundColor: '#df6d0a' }} />
+                      <div className="flex-1 flex items-center justify-center" style={{ backgroundColor: '#fff' }}>
+                        <Plus style={{ width: 40, height: 40, color: '#ddd' }} />
+                      </div>
+                    </div>
+                    <div className="h-[26px]" />
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full flex flex-col items-center gap-8 xl:flex-row xl:items-start xl:gap-10">
+                  <div className="w-full max-w-[360px] min-w-0 xl:flex-none">
+                    <div className="relative mb-6">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-[3px] h-5 bg-[#df6d0a] rounded-sm" />
+                        <span className="text-sm font-medium" style={{ color: '#212121' }}>接触季</span>
+                        <span className="text-xs font-medium" style={{ color: '#cecece', fontFamily: 'Montserrat, sans-serif' }}>2026</span>
+                      </div>
+                      <div className="flex items-start justify-between gap-4" style={{ width: 262, height: 40 }}>
+                        <h2
+                          className="text-3xl md:text-[40px] font-normal leading-none"
+                          style={{ color: '#df6d0a', fontFamily: 'NanoByongGyeHei, sans-serif' }}
+                        >
+                          兽牌登记
+                        </h2>
+                        <div
+                          className="opacity-50 hidden md:grid grid-cols-11 gap-[2px]"
+                          style={{ width: 108, height: 26, marginTop: 9, marginBottom: 9, marginLeft: -21, marginRight: -21 }}
+                        >
+                          {Array.from({ length: 33 }).map((_, i) => (
+                            <div key={i} className="w-2 h-2 rounded-sm" style={{ backgroundColor: '#bdbdbd80', visibility: [8, 9, 10, 21].includes(i) ? 'hidden' : 'visible' }} />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-4 mb-6 max-w-[420px] md:ml-20">
+                      <div
+                        className="relative shrink-0 overflow-hidden cursor-pointer group"
+                        style={{ width: 96, height: 96, borderRadius: 8, backgroundColor: '#fafafa', border: '1px solid #cecece' }}
+                        onClick={() => badgeInputRef.current?.click()}
+                      >
+                        {badgeRegImage ? (
+                          <img src={badgeRegImage} alt="预览" className="w-full h-full object-cover" />
+                        ) : (
+                          <img src="/sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
+                        )}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
+                          <Camera className="w-6 h-6 text-white" />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 表单字段 (和居民登记一致) */}
+                    <div className="flex flex-col gap-4 max-w-[420px]">
+                      <div className="flex items-center gap-4">
+                        <label className="shrink-0 text-sm font-medium w-16 text-right" style={{ color: '#212121' }}>姓名</label>
+                        <div className="relative flex-1">
+                          <input
+                            value={badgeRegName}
+                            onChange={e => { if (e.target.value.length <= 12) setBadgeRegName(e.target.value); }}
+                            maxLength={12}
+                            className="outline-none w-full text-sm"
+                            style={{ padding: '8px 44px 8px 12px', backgroundColor: '#fff', border: '1px solid #f0f0f0', borderRadius: 4, color: '#212121' }}
+                          />
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs" style={{ color: '#bdbdbd' }}>{badgeRegName.length}/12</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 max-w-[420px] md:ml-20 flex justify-center">
+                      <button
+                        className="cursor-pointer w-full sm:w-auto"
+                        style={{ backgroundColor: '#df6d0a', color: '#fff', fontSize: 14, fontWeight: 700, padding: '8px 86px', borderRadius: 4, border: 'none' }}
+                        onClick={() => {
+                          if (!badgeRegImage) { badgeInputRef.current?.click(); return; }
+                          setBadgeImages(prev => [...prev, { id: `badge-${Date.now()}`, imageUrl: badgeRegImage, event: badgeRegName || user.name || '未命名', year: '2026', status: 'pending' }]);
+                          setBadgeMode('list'); setBadgeRegImage(''); setBadgeRegName('');
+                        }}
+                      >
+                        完成
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center gap-3 shrink-0 w-full xl:w-[370px] xl:max-w-[370px]">
+                    <div className="mb-1 w-full" style={{ color: '#bdbdbd', lineHeight: 1.4, fontSize: 10, paddingLeft: 20, marginRight: '-75px' }}>*预览图仅供参考，请以实物为准</div>
+                    <div className="relative overflow-hidden flex" style={{ width: 251, height: 357, borderRadius: 16, boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)' }}>
+                      <div className="shrink-0" style={{ width: 32, backgroundColor: '#df6d0a' }} />
+                      <div className="relative flex-1 overflow-hidden" style={{ backgroundColor: '#fff' }}>
+                        {badgeRegImage ? <img src={badgeRegImage} alt="预览" className="w-full h-full object-cover" /> : <div className="w-full h-full" />}
+                        <span className="absolute top-2 right-2" style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 16, fontWeight: 400, WebkitTextStroke: '0.5px #fff', paintOrder: 'stroke fill' }}>狸想城</span>
+                      </div>
+                      <div className="absolute bottom-0 left-0 right-0 flex items-end pl-10 pb-3" style={{ height: 107, background: 'linear-gradient(to bottom, rgba(223,109,10,0) 0%, rgba(223,109,10,1) 100%)' }}>
+                        <span style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 23, fontWeight: 700, letterSpacing: 2, whiteSpace: 'nowrap', WebkitTextStroke: '1.5px #fff', paintOrder: 'stroke fill' }}>
+                          {badgeRegName || ''}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-[3px] h-5 bg-[#df6d0a] rounded-sm" />
+                      <span className="text-xs font-medium" style={{ color: '#212121', fontFamily: 'Montserrat, sans-serif' }}>兽牌</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
