@@ -81,7 +81,7 @@ const OrangeDivider: React.FC<{ width?: number | string }> = ({ width = 425 }) =
 
 /** Tab section title — replaces the old PNG title images (902–906) */
 const TabTitle: React.FC<{ number: string; title: string }> = ({ number, title }) => (
-  <div className="flex flex-col" style={{ gap: 2 }}>
+  <div className="flex flex-col" style={{ gap: 10 }}>
     <div className="flex items-center" style={{ gap: 8 }}>
       <div style={{ width: 60, height: 22, backgroundColor: '#df6d0a', borderRadius: 2 }} />
       <span
@@ -148,43 +148,47 @@ const SidebarItem: React.FC<{
     <button
       onClick={onClick}
       className="relative cursor-pointer outline-none"
-      style={{ width: 160, height: 100 }}
+      style={{ width: 200, height: 40 }}
     >
-      {/* Star wrapper */}
-      <div className="absolute" style={{ left: 0, top: 35, width: 60, height: 60 }}>
-        <AnimatePresence>
+      {/* Cross icon — identical to homepage nav */}
+      <div className="absolute flex items-center justify-center" style={{ left: 0, top: 0, width: 40, height: 40 }}>
+        <AnimatePresence initial={false}>
           {isActive && (
             <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              className="absolute inset-0 flex items-center justify-center"
+              initial={false}
+              animate={{ scale: [1, 1.1, 1], opacity: 1, rotate: [0, 360] }}
               exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="absolute rounded-full bg-white"
-              style={{
-                width: 45,
-                height: 45,
-                left: 7.5,
-                top: 7.5,
-                boxShadow:
-                  '0 0 10px 10px rgba(125,232,210,0.5), 0 0 6px 6px rgba(255,224,46,0.35)',
+              transition={{
+                scale: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 8, repeat: Infinity, ease: 'linear' },
+                opacity: { duration: 0.3 },
               }}
-            />
+            >
+              <img src="/images/被选中十字圈.png" alt="" className="w-20 h-20 object-contain" />
+            </motion.div>
           )}
         </AnimatePresence>
-        <div className="absolute z-10" style={{ left: 14, top: 14 }}>
-          <StarIcon color={color} size={32} />
-        </div>
+        <motion.img
+          src={isActive ? '/images/选中十字.png' : '/images/未选中十字.png'}
+          alt=""
+          className="w-7 h-7 object-contain relative z-10"
+          initial={false}
+          animate={{ scale: isActive ? 1.1 : 1 }}
+          transition={{ duration: 0.3 }}
+        />
       </div>
 
-      {/* Diagonal line */}
-      <div
-        className="absolute"
+      {/* Diagonal dashed line image — rotated like original border approach */}
+      <img
+        src={isActive ? '/images/虚线选中.png' : '/images/虚线未选中.png'}
+        alt=""
+        className="absolute pointer-events-none"
         style={{
           left: 30,
-          top: 65,
+          top: 4,
           width: 140,
-          height: 0,
-          borderTop: `2px dashed ${color}`,
+          height: 8,
           transform: 'rotate(-30deg)',
           transformOrigin: '0 0',
         }}
@@ -194,8 +198,8 @@ const SidebarItem: React.FC<{
       <span
         className="absolute font-bold whitespace-nowrap"
         style={{
-          left: 68,
-          top: 55,
+          left: 55,
+          top: 8,
           color,
           fontFamily: '"Noto Sans SC", sans-serif',
           fontSize: 20,
@@ -329,45 +333,24 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
           src="/sucai/renwuzhanshi.png"
           alt=""
           className="absolute pointer-events-none"
-          style={{ left: 0, top: 69, width: 446, height: 417, objectFit: 'contain' }}
+          style={{
+            left: 0,
+            top: 31,
+            width: 559,
+            height: 530,
+            objectFit: 'contain',
+            marginTop: 28,
+            marginBottom: 28,
+            paddingTop: 0,
+            paddingBottom: 0,
+          }}
         />
 
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={profileIndex}
-            src={image}
-            alt={currentProfile?.name || '云狸'}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-            className="w-full h-full object-contain relative z-[1]"
-          />
-        </AnimatePresence>
-
-        {/* Next character thumbnail */}
-        {nextProfile && (
-          <button
-            onClick={handleCycleProfile}
-            className="absolute overflow-hidden cursor-pointer hover:scale-105 transition-transform z-10"
-            style={{
-              right: -30,
-              bottom: 11,
-              width: 105,
-              height: 105,
-              borderRadius: '0 32px 0 32px',
-              border: '4px solid #bdbdbd',
-              backgroundColor: '#fff7e5',
-            }}
-            title={`切换到 ${nextProfile.name}`}
-          >
-            <img
-              src={nextProfile.image || '/images/yunli2.png'}
-              alt={nextProfile.name}
-              className="w-full h-full object-cover"
-            />
-          </button>
-        )}
+        <img
+          src="/sucai/33885.png"
+          alt="云狸"
+          className="w-full h-full object-contain relative z-[1]"
+        />
       </div>
 
       {/* Info panel */}
@@ -824,7 +807,7 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
         </div>
 
         {/* ── Body: Sidebar + Content ── */}
-        <div className="flex flex-col md:flex-row mt-4 flex-1 min-h-0">
+        <div className="flex flex-col md:flex-row mt-8 flex-1 min-h-0">
           {/* Mobile tab bar */}
           <div className="md:hidden flex gap-2 overflow-x-auto px-4 pb-4 hide-scrollbar flex-shrink-0">
             {TABS.map((tab, i) => (
@@ -841,10 +824,11 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
             ))}
           </div>
 
-          {/* Desktop sidebar */}
+          {/* Desktop sidebar — fixed left, aligned with homepage nav */}
+          <div className="hidden md:flex" style={{ width: 338, flexShrink: 0 }} />
           <div
-            className="hidden md:flex flex-col flex-shrink-0 gap-[23px]"
-            style={{ width: 338, paddingLeft: 0, marginTop: -60 }}
+            className="hidden md:flex flex-col fixed z-40"
+            style={{ left: 64, top: '50%', transform: 'translateY(-50%)', gap: 48 }}
           >
             {TABS.map((tab, i) => (
               <SidebarItem

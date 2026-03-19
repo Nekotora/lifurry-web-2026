@@ -44,7 +44,9 @@ const OAuthCallback: React.FC<OAuthCallbackProps> = ({ onSuccess, onError }) => 
         } else {
           // 用 code 换取 token
           const response = await oauthApi.exchangeCodeForToken(code!);
-          if (response.message !== 'success' || !response.data?.token) {
+          // 兼容两种返回格式：{ code: 0 } 或 { message: 'success' }
+          const ok = response.code === 0 || response.message === 'success';
+          if (!ok || !response.data?.token) {
             throw new Error(response.message || '换取 token 失败');
           }
           token = response.data.token;

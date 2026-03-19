@@ -90,6 +90,80 @@ async function refreshToken(): Promise<boolean> {
 }
 
 
+/* ========== V0 Backend API (api.lifurry.com) ========== */
+
+export interface V0FurryCard {
+  id: number;
+  orderId: number;
+  accountId: number;
+  ticketId: number;
+  activityId: number;
+  activityName: string;
+  name: string | null;
+  banner: string | null;
+  status: number; // 1=可编辑, 2=已提交, 3=处理中, 4=已完成, 5=已失效, 6=删除
+}
+
+export interface V0IdCard {
+  id: number;
+  orderId: number;
+  accountId: number;
+  ticketId: number;
+  activityId: number;
+  activityName: string;
+  status: number;
+  name: string | null;
+  ethnicity: string | null;
+  sign: string | null;
+  banner: string | null;
+}
+
+interface V0Order {
+  id: number;
+  uuid: string;
+  ticketId: number;
+  ticketName: string;
+  accountId: number;
+  type: string;
+  status: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface V0PageData<T> {
+  items: T[];
+  total: number;
+  page: number;
+  size: number;
+  totalPages: number;
+}
+
+interface V0Response<T> {
+  code: number;
+  message: string;
+  data: T;
+}
+
+async function v0Request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem('oauth_token');
+  const url = `${API_BASE}/v0${endpoint}`;
+  const headers: Record<string, string> = {
+    ...(options.headers as Record<string, string>),
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+
+  const response = await fetch(url, { ...options, headers });
+  if (!response.ok) {
+    // 尝试解析错误信息，5xx 可能返回 HTML
+    let msg = `请求失败 (${response.status})`;
+    try { const j = await response.json(); if (j.message) msg = j.message; } catch { /* non-JSON response */ }
+    throw new Error(msg);
+  }
+  const json: V0Response<T> = await response.json();
+  if (json.code !== 0) throw new Error(json.message || '请求失败');
+  return json.data;
+}
 
 export interface User {
   id: string;
@@ -227,7 +301,9 @@ export const oauthApi = {
     });
 
     if (!response.ok) {
-      throw new Error(`换取 token 失败: ${response.status}`);
+      let msg = `换取 token 失败: ${response.status}`;
+      if (response.status === 400) msg = '授权码已过期，请重新登录';
+      throw new Error(msg);
     }
 
     return response.json();
@@ -251,6 +327,16 @@ export const oauthApi = {
       const json = await response.json();
       // 次元箱 API 返回格式: { code: 0, data: OAuthAccount }
       const account = json.data || json;
+      return { success: true, data: account };
+    } catch {
+      return { success: false };
+    }
+  },
+
+  // 获取当前 v0 账户资料，避免页面启动时只依赖本地缓存
+  getProfile: async (): Promise<{ success: boolean; data?: OAuthAccount }> => {
+    try {
+      const account = await v0Request<OAuthAccount>('/account');
       return { success: true, data: account };
     } catch {
       return { success: false };
@@ -396,9 +482,21 @@ export interface TicketQrCodeData {
 }
 
 export const ticketApi = {
-  /** 票夹列表（预留接口） */
+  /** 票夹列表 — 从 v0 订单接口获取 */
   getMyTickets: async (): Promise<{ success: boolean; data: WalletTicket[] }> => {
-    return request('/tickets/my');
+    try {
+      const result = await v0Request<V0PageData<V0Order>>('/order?page=1&size=100&type=TICKET');
+
+      const tickets: WalletTicket[] = result.items.map(o => ({
+        id: String(o.id),
+        eventName: o.ticketName,
+        verified: o.status === 'USED' || o.status === 'CHECKED_IN',
+        qrCodePayload: `LIFURRY-ORDER-${o.uuid}`,
+      }));
+      return { success: true, data: tickets };
+    } catch {
+      return { success: false, data: [] };
+    }
   },
 
   /** 获取票据二维码（预留接口） */
@@ -430,30 +528,84 @@ export interface Badge {
   location?: string;
   date?: string;
   status: 'verified' | 'pending' | 'producing' | 'customizable';
+  // V0 backend fields
+  v0Id?: number;
+  v0Status?: number;
+  v0Name?: string | null;
+  v0Banner?: string | null;
+}
+
+function mapFurryCardStatus(status: number): Badge['status'] {
+  switch (status) {
+    case 1: return 'customizable';
+    case 2: return 'pending';
+    case 3: return 'producing';
+    default: return 'verified';
+  }
 }
 
 export const badgeApi = {
-  /** 获取用户兽牌列表 */
+  /** 获取用户兽牌列表 — 从 v0 furry-card 接口获取 */
   getMyBadges: async (): Promise<{ success: boolean; data: Badge[] }> => {
-    return request('/badges/my');
+    try {
+      const result = await v0Request<V0PageData<V0FurryCard>>('/furry-card?page=1&size=100');
+
+      const badges: Badge[] = result.items
+        .filter(c => c.status !== 5 && c.status !== 6)
+        .map(c => ({
+          id: String(c.id),
+          imageUrl: c.banner || '',
+          event: c.name || '2026接触季',
+          year: '2026',
+          status: mapFurryCardStatus(c.status),
+          v0Id: c.id,
+          v0Status: c.status,
+          v0Name: c.name,
+          v0Banner: c.banner,
+        }));
+      return { success: true, data: badges };
+    } catch {
+      return { success: false, data: [] };
+    }
   },
 
-  /** 上传兽牌图片 */
-  uploadBadge: async (file: File, event?: string, year?: string): Promise<{ success: boolean; data?: Badge }> => {
+  /** 上传文件到 v0 对象存储 */
+  uploadFile: async (file: File): Promise<string> => {
     const formData = new FormData();
-    formData.append('image', file);
-    if (event) formData.append('event', event);
-    if (year) formData.append('year', year);
-    return fetch(`${API_BASE}/badges/upload`, {
+    formData.append('file', file);
+    const result = await v0Request<{ url: string }>('/file/upload', {
       method: 'POST',
-      credentials: 'include',
       body: formData,
-    }).then(r => r.json());
+    });
+    return result.url;
   },
 
-  /** 删除兽牌 */
-  deleteBadge: async (badgeId: string): Promise<{ success: boolean }> => {
-    return request(`/badges/${badgeId}`, { method: 'DELETE' });
+  /** 更新兽牌信息 */
+  updateFurryCard: async (id: number, data: { name?: string; banner?: string }): Promise<void> => {
+    await v0Request(`/furry-card/${id}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+};
+
+export const idCardApi = {
+  /** 获取用户身份证列表 */
+  getMyIdCards: async (): Promise<V0IdCard[]> => {
+    try {
+      const result = await v0Request<V0PageData<V0IdCard>>('/id-card?page=1&size=100');
+      return result.items.filter(c => c.status !== 5 && c.status !== 6);
+    } catch {
+      return [];
+    }
+  },
+
+  /** 更新身份证信息 */
+  updateIdCard: async (id: number, data: { name?: string; ethnicity?: string; sign?: string; banner?: string }): Promise<void> => {
+    await v0Request(`/id-card/${id}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 };
 

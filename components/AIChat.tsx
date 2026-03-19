@@ -9,9 +9,10 @@ interface AIChatProps {
   isOpen?: boolean;
   onToggle?: (open: boolean) => void;
   hideTrigger?: boolean;
+  userAvatar?: string;
 }
 
-const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideTrigger }) => {
+const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideTrigger, userAvatar }) => {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
 
   const isControlled = externalIsOpen !== undefined;
@@ -81,14 +82,13 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
             >
               {/* Header */}
               <div className="bg-[#FDB933] h-[100px] relative flex items-center px-4 sm:px-8 justify-between flex-shrink-0">
-                {/* Dots Pattern Overlay */}
-                <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)', backgroundSize: '12px 12px' }}></div>
+                {/* Dots Pattern removed */}
 
                 <div className="relative z-10 flex items-center gap-5">
 
                   <div className="flex flex-col items-start gap-1">
-                    <h2 className="text-white text-3xl font-black tracking-wide">云狸</h2>
-                    <span className="bg-[#5c5c5c] text-white text-[10px] font-bold px-1.5 py-0.5 leading-none">狸想城客服系统</span>
+                    <h2 className="text-white text-2xl font-black tracking-wide">云狸</h2>
+                    <span className="bg-[#5c5c5c] text-white text-[9px] font-bold px-1.5 py-0.5 leading-none">狸想城客服系统</span>
                   </div>
                 </div>
 
@@ -107,11 +107,13 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
                     <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex-shrink-0 border border-gray-100">
                       {msg.role === 'model' ? (
                         <img src="/images/yunli_correct.png" alt="Icon" className="w-full h-full object-cover" />
+                      ) : userAvatar ? (
+                        <img src={userAvatar} alt="User" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full bg-gray-300 flex items-center justify-center text-gray-500 font-bold text-xs">U</div>
                       )}
                     </div>
-                    <div className={`max-w-[80%] sm:max-w-[70%] p-3 sm:p-4 rounded-xl text-[14px] sm:text-[15px] leading-relaxed relative ${msg.role === 'user'
+                    <div style={{ fontFamily: '"Source Han Sans SC", "Noto Sans SC", sans-serif' }} className={`max-w-[80%] sm:max-w-[70%] p-3 sm:p-4 rounded-xl text-[14px] leading-relaxed relative ${msg.role === 'user'
                       ? 'bg-white border border-gray-200 text-gray-800' // User bubble per design screenshot seems simple
                       : 'bg-white border border-gray-200 text-gray-800'
                       }`}>
@@ -136,10 +138,11 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="输入您的问题..."
-                    className="flex-1 bg-transparent border-none outline-none text-gray-700 placeholder-gray-400 font-medium"
+                    className="flex-1 bg-transparent border-none outline-none text-gray-700 placeholder-gray-400 font-medium text-[14px]"
+                    style={{ fontFamily: '"Source Han Sans SC", "Noto Sans SC", sans-serif' }}
                   />
-                  <button onClick={handleSend} className="text-gray-400 hover:text-[#FDB933] transition-colors">
-                    <Send className="w-5 h-5 -rotate-45 translate-y-[-2px]" />
+                  <button onClick={handleSend} className="hover:opacity-80 transition-opacity">
+                    <img src="/images/send_icon.png" alt="发送" className="w-6 h-6 object-contain" />
                   </button>
                 </div>
                 <div className="text-center">

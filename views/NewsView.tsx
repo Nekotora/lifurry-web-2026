@@ -214,57 +214,26 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
       className="relative w-full max-w-[1440px] mx-auto min-h-[calc(100vh-80px)]"
       style={{ fontFamily: '"Noto Sans SC", "Source Han Sans SC", sans-serif' }}
     >
-      {/* "NEWS" watermark text - hidden on mobile */}
-      <div
-        className="absolute pointer-events-none select-none hidden md:block"
-        style={{
-          left: '1066px',
-          top: '95px',
-          fontSize: '48px',
-          lineHeight: 1,
-          color: '#f0f0f0',
-          fontFamily: 'NanoByongGyeHei, serif',
-          letterSpacing: '2px',
-        }}
-      >
-        NEWS
-      </div>
-
-      {/* Orange L-shape corner decoration - hidden on mobile */}
-      <div className="absolute hidden md:block" style={{ left: '187px', top: '68px' }}>
-        <div style={{ width: '57px', height: '16px', backgroundColor: '#df6d0a' }} />
+      {/* Decorations — only show in list view */}
+      {!selectedNews && (<>
+        {/* "NEWS" watermark text */}
         <div
-          className="absolute top-0 left-0"
-          style={{ width: '16px', height: '57px', backgroundColor: '#df6d0a' }}
-        />
-      </div>
+          className="absolute pointer-events-none select-none hidden md:block"
+          style={{ left: '1066px', top: '95px', fontSize: '48px', lineHeight: 1, color: '#f0f0f0', fontFamily: 'NanoByongGyeHei, serif', letterSpacing: '2px' }}
+        >NEWS</div>
 
-      {/* Orange vertical line - hidden on mobile */}
-      <div
-        className="absolute hidden md:block"
-        style={{
-          left: '187px',
-          top: '96px',
-          width: '2px',
-          bottom: '80px',
-          borderLeft: '2px dashed #df6d0a',
-        }}
-      />
+        {/* Orange L-shape corner */}
+        <div className="absolute hidden md:block" style={{ left: '187px', top: '68px' }}>
+          <div style={{ width: '57px', height: '16px', backgroundColor: '#df6d0a' }} />
+          <div className="absolute top-0 left-0" style={{ width: '16px', height: '57px', backgroundColor: '#df6d0a' }} />
+        </div>
 
-      {/* Added Image 90 - hidden on mobile */}
-      <img
-        src="/images/sucai/90.png"
-        alt=""
-        className="absolute hidden md:block"
-        style={{
-          left: '260px',
-          top: '68px',
-          height: '25px',
-          width: 'auto',
-          objectFit: 'contain',
-          zIndex: 10
-        }}
-      />
+        {/* Orange vertical dashed line */}
+        <div className="absolute hidden md:block" style={{ left: '187px', top: '96px', width: '2px', bottom: '80px', borderLeft: '2px dashed #df6d0a' }} />
+
+        {/* Image 90 */}
+        <img src="/images/sucai/90.png" alt="" className="absolute hidden md:block" style={{ left: '260px', top: '68px', height: '25px', width: 'auto', objectFit: 'contain', zIndex: 10 }} />
+      </>)}
 
       {/* Main content area - responsive padding */}
       <div className="px-4 pt-6 pb-16 md:px-0 md:pt-[103px] md:pb-[80px] md:ml-[220px]">
@@ -281,24 +250,26 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
               <span>返回列表</span>
             </button>
 
-            {/* Article Container */}
-            <div className="bg-white p-4 sm:p-6 md:p-12 border border-gray-100 shadow-sm min-h-[300px] md:min-h-[600px]">
-              {/* Header: Title + Badge */}
-              <div className="flex flex-col sm:flex-row justify-center items-start sm:items-center gap-2 sm:gap-4 mb-4 md:mb-8">
-                <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-[#212121] tracking-wide break-words">
-                  {selectedNews.title}
-                </h1>
-                <span
-                  className="text-white text-sm sm:text-base font-medium flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: categoryColors[selectedNews.category] || '#df6d0a',
-                    borderRadius: '12px 0 12px 0',
-                    padding: '0 12px',
-                    lineHeight: '26px',
-                  }}
-                >
-                  {selectedNews.category}
-                </span>
+            {/* Article Container — no border/shadow */}
+            <div className="min-h-[300px] md:min-h-[600px]">
+              {/* Header: Title centered + Badge top-aligned */}
+              <div className="flex flex-col items-center mb-4 md:mb-8">
+                <div className="flex items-start gap-2 sm:gap-3">
+                  <h1 className="text-lg sm:text-xl md:text-2xl font-black text-[#212121] tracking-wide break-words text-center">
+                    {selectedNews.title}
+                  </h1>
+                  <span
+                    className="text-white text-[10px] font-medium flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: categoryColors[selectedNews.category] || '#df6d0a',
+                      borderRadius: '6px 0 6px 0',
+                      padding: '1px 8px',
+                      lineHeight: '18px',
+                    }}
+                  >
+                    {selectedNews.category}
+                  </span>
+                </div>
               </div>
 
               {/* Meta Line */}
@@ -324,7 +295,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
                   onClick={() => { setActiveTab(tab); setPage(1); }}
                   className="text-sm sm:text-base font-bold transition-colors cursor-pointer whitespace-nowrap"
                   style={{
-                    padding: '4px 16px 4px 10px',
+                    padding: '6px 24px 6px 18px',
                     backgroundColor: activeTab === tab ? '#df6d0a' : 'transparent',
                     color: activeTab === tab ? '#ffffff' : '#212121',
                     border: 'none',
@@ -342,7 +313,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
               style={{
                 height: '2px',
                 backgroundColor: '#dfdedc',
-                marginTop: '15px',
+                marginTop: '6px',
               }}
             />
 

@@ -967,7 +967,9 @@ app.get('/api/avatar-proxy', async (req, res) => {
     }
     const contentType = resp.headers.get('content-type');
     if (contentType) res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const buffer = Buffer.from(await resp.arrayBuffer());
     res.send(buffer);
   } catch {

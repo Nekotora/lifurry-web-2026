@@ -50,7 +50,7 @@ const App: React.FC = () => {
   const oauthMode = isOAuthMode();
 
   const t = translations[lang];
-  const loginPromptText = '请先登录后再使用客服功能';
+  const loginPromptText = '请先登录';
 
   // Delay background decorations until content transition finishes
   useEffect(() => {
@@ -96,23 +96,43 @@ const App: React.FC = () => {
         const storedToken = getStoredOAuthToken();
         const storedAccount = getStoredOAuthAccount();
 
-        if (storedToken && storedAccount) {
+        if (storedToken) {
           setOauthToken(storedToken);
+          let account = storedAccount;
+          // 尝试回源拉最新资料，静默失败回退到缓存
+          try {
+            const API_BASE = import.meta.env.VITE_API_URL || '/api';
+            const res = await fetch(`${API_BASE}/v0/account`, {
+              headers: { 'Authorization': `Bearer ${storedToken}` },
+            });
+            if (res.ok) {
+              const json = await res.json();
+              if (json.code === 0 && json.data) {
+                account = json.data;
+                localStorage.setItem('oauth_account', JSON.stringify(account));
+              }
+            }
+          } catch { /* 网络不可达时用缓存 */ }
+
+          if (account) {
           // 将 OAuth 账户信息转换为 User 格式
-          const oauthUser: User = {
-            id: storedAccount.uuid,
-            name: storedAccount.username || storedAccount.nickname || '用户',
-            email: storedAccount.email || undefined,
-            phone: storedAccount.phone || undefined,
-            avatar: storedAccount.avatar || undefined,
-            role: storedAccount.administrator ? 'ADMIN' : 'RESIDENT',
-            status: 'ACTIVE',
-            createdAt: new Date(storedAccount.created_at).toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-          setUser(oauthUser);
-          // 获取 lifurry 站内 UID
-          fetchSiteUid(storedAccount.uuid).then(uid => { if (uid) setSiteUid(uid); });
+            const oauthUser: User = {
+              id: account.uuid,
+              name: account.username || account.nickname || '用户',
+              email: account.email || undefined,
+              phone: account.phone || undefined,
+              avatar: account.avatar || undefined,
+              role: account.administrator ? 'ADMIN' : 'RESIDENT',
+              status: 'ACTIVE',
+              createdAt: new Date(account.created_at).toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+            setUser(oauthUser);
+            // 获取 lifurry 站内 UID
+            if (account.id) setSiteUid(account.id);
+          } else {
+            setUser(null);
+          }
         }
         setIsLoading(false);
         return;
@@ -221,8 +241,8 @@ const App: React.FC = () => {
       updatedAt: new Date().toISOString(),
     };
     setUser(oauthUser);
-    // 获取 lifurry 站内 UID
-    fetchSiteUid(account.uuid).then(uid => { if (uid) setSiteUid(uid); });
+    // 使用后端 account.id 作为 UID
+    if (account.id) setSiteUid(account.id);
     setIsOAuthCallbackProcessing(false);
 
     // 跳转到首页
@@ -331,7 +351,7 @@ const App: React.FC = () => {
     ? { uid: siteUid ? String(siteUid).padStart(6, '0') : '000000', name: user.name, race: user.race || 'Human', bio: user.bio || '', qq: (user as any).qq || '', email: user.email || '', avatar: user.avatar }
     : { uid: '000000', ...localProfile };
 
-  const handleProfileUpdate = (next: { name: string; race: string; bio: string; qq: string; email: string }) => {
+  const handleProfileUpdate = (next: { name: string; race: string; bio: string; qq: string; email: string; avatar?: string }) => {
     if (authEnabled && user) {
       setUser((prev) => (prev ? { ...prev, ...next } : prev));
     } else {
@@ -361,7 +381,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden">
+    <div className={`relative text-emerald-950 selection:bg-orange-100 selection:text-orange-900 bg-[#fdfdf9] overflow-x-hidden ${view === 'profile' ? 'h-screen overflow-y-hidden' : 'min-h-screen'}`}>
       <FluidBackground />
 
       {/* 动态背景装饰 - not on home or tickets, delayed until content ready */}
@@ -429,7 +449,7 @@ const App: React.FC = () => {
           <motion.div
             className="w-full"
             key={view}
-            initial={view === 'story'
+            initial={view === 'story' || view === 'home'
               ? { opacity: 1, y: 0, scale: 1 }
               : { opacity: 0, y: 12 }
             }
@@ -503,12 +523,13 @@ const App: React.FC = () => {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               onClick={(event) => event.stopPropagation()}
             >
-              <p className="text-emerald-900/50 font-zh">{loginPromptText}</p>
+              <p style={{ color: '#df6d0a', fontSize: 16, fontWeight: 700 }}>{loginPromptText}</p>
               <button
                 onClick={handleChatLogin}
-                className="bg-emerald-900 text-white px-8 py-4 rounded-full font-black tracking-widest shadow-xl"
+                style={{ backgroundColor: '#df6d0a', color: '#fff', fontSize: 14, fontWeight: 700, padding: '8px 43px', borderRadius: 4, border: 'none' }}
+                className="cursor-pointer"
               >
-                {t.nav.login}
+                登入居民系统
               </button>
             </motion.div>
           </motion.div>
@@ -519,6 +540,7 @@ const App: React.FC = () => {
         isOpen={chatOpen}
         onToggle={setChatOpen}
         hideTrigger={view === 'home'}
+        userAvatar={user?.avatar}
       />
 
       {authEnabled && (
