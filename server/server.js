@@ -10,7 +10,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const resolveAllowRemote = () => {
   const raw = process.env.ADMIN_ALLOW_REMOTE ?? process.env.VITE_ADMIN_ALLOW_REMOTE;
-  if (raw === undefined) return true;
+  if (raw === undefined) return false;
   return raw === 'true';
 };
 const ALLOW_REMOTE = resolveAllowRemote();
@@ -528,10 +528,38 @@ const isLocalRequest = (req) => {
 };
 
 // Access control: only block non-public admin APIs for remote access
-const adminOnlyMiddleware = (req, res, next) => {
-  if (ALLOW_REMOTE) return next();
+const adminOnlyMiddleware = async (req, res, next) => {
+  // 方式1：本地 session（内部登录）
+  const token = extractToken(req);
+  const session = getSession(token);
+  if (session) {
+    const user = (db.users || []).find(u => u.id === session.userId);
+    if (user && user.status === 'ACTIVE' && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN')) {
+      req.user = user;
+      req.sessionToken = token;
+      return next();
+    }
+  }
+
+  // 方式2：v0 OAuth token — 验证次元箱账号是否为 administrator
+  if (token) {
+    try {
+      const resp = await fetch('http://api.lifurry.com/api/v0/account', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.code === 0 && json.data && json.data.administrator === true) {
+          req.user = { id: json.data.uuid, name: json.data.username, role: 'ADMIN' };
+          return next();
+        }
+      }
+    } catch { /* v0 不可达，继续检查 */ }
+  }
+
+  // 方式3：本地请求（开发用）
   if (isLocalRequest(req)) return next();
-  return res.status(403).json(error('后台仅允许本地访问'));
+  return res.status(403).json(error('需要管理员权限'));
 };
 
 const buildPaginated = (items, page, limit) => {

@@ -232,13 +232,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 {isActive && (
                   <motion.div
                     className="absolute inset-0 flex items-center justify-center"
-                    initial={false}
+                    initial={{ opacity: 0, scale: 1 }}
                     animate={{
                       scale: [1, 1.1, 1],
                       opacity: 1,
                       rotate: [0, 360]
                     }}
-                    exit={{ scale: 0.5, opacity: 0 }}
+                    exit={{ scale: 1, opacity: 0 }}
                     transition={{
                       scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
                       rotate: { duration: 8, repeat: Infinity, ease: "linear" },
@@ -255,15 +255,10 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               </AnimatePresence>
 
               {/* Cross Icon */}
-              <motion.img
+              <img
                 src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
                 alt={isActive ? "Current section" : "Go to section"}
-                className="w-7 h-7 object-contain relative z-10"
-                initial={false}
-                animate={{
-                  scale: isActive ? 1.1 : 1,
-                }}
-                transition={{ duration: 0.3 }}
+                className={`${isActive ? 'w-7 h-7' : 'w-5 h-5'} object-contain relative z-10 transition-all duration-300`}
               />
             </button>
           );

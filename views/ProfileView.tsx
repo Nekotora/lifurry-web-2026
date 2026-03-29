@@ -643,8 +643,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               {idCardMode === 'list' && (() => {
                 if (allIdCards.length === 0) return (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
-                    <div className="flex flex-col items-center">
-                      <img src="/sucai/smdmy.png" alt="暂无身份证" className="w-64 h-auto object-contain opacity-60 mb-4" />
+                    <div className="flex flex-col items-center gap-3">
+                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无身份证，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
                 );
@@ -945,8 +946,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                   </div>
                 ) : (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
-                    <div className="flex flex-col items-center">
-                      <img src="/sucai/smdmy.png" alt="暂无票券" className="w-64 h-auto object-contain opacity-60 mb-4" />
+                    <div className="flex flex-col items-center gap-3">
+                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无票券，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
                 )}
@@ -1010,8 +1012,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
               {badgeMode === 'list' && (() => {
                 if (badgeImages.length === 0) return (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
-                    <div className="flex flex-col items-center">
-                      <img src="/sucai/smdmy.png" alt="暂无兽牌" className="w-64 h-auto object-contain opacity-60 mb-4" />
+                    <div className="flex flex-col items-center gap-3">
+                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无兽牌，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
                 );

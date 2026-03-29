@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import FluidBackground from './components/FluidBackground';
 import AIChat from './components/AIChat';
@@ -20,6 +21,23 @@ import { translations } from './i18n';
 import { authApi, oauthApi, fetchSiteUid, User, OAuthAccount } from './services/api';
 import { buildExternalAuthUrl, getAuthMode, isAuthEnabled, isOAuthMode } from './utils/localAccess';
 
+// Route <-> ViewState mapping
+const viewToPath: Record<ViewState, string> = {
+  home: '/',
+  story: '/worldview',
+  news: '/news',
+  tickets: '/tickets',
+  profile: '/profile',
+};
+
+const pathToView: Record<string, ViewState> = {
+  '/': 'home',
+  '/worldview': 'story',
+  '/news': 'news',
+  '/tickets': 'tickets',
+  '/profile': 'profile',
+};
+
 // Lazy load views for code splitting
 const HomeView = lazy(() => import('./views/HomeView'));
 const StoryView = lazy(() => import('./views/StoryView'));
@@ -29,7 +47,41 @@ const ProfileView = lazy(() => import('./views/ProfileView'));
 
 const App: React.FC = () => {
   const lang: Language = 'cn';
-  const [view, setView] = useState<ViewState>('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Derive view from current URL pathname; redirect unknown paths to /
+  const view: ViewState = useMemo(() => {
+    const matched = pathToView[location.pathname];
+    if (matched) return matched;
+    // /news/:id → news view
+    if (location.pathname.startsWith('/news/')) return 'news';
+    if (location.pathname !== '/') return 'home';
+    return 'home';
+  }, [location.pathname]);
+
+  // Redirect unknown routes to / (skip API/OAuth/upload paths handled by server)
+  useEffect(() => {
+    if (
+      !pathToView[location.pathname] &&
+      location.pathname !== '/' &&
+      !location.pathname.startsWith('/news/') &&
+      !location.pathname.startsWith('/api') &&
+      !location.pathname.startsWith('/uploads') &&
+      !location.pathname.startsWith('/oauth')
+    ) {
+      navigate('/', { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  // setView wrapper: navigates to the mapped URL path
+  const setView = useCallback((v: ViewState, newsId?: string) => {
+    if (v === 'news' && newsId) {
+      navigate(`/news/${newsId}`);
+    } else {
+      navigate(viewToPath[v] || '/');
+    }
+  }, [navigate]);
   const [showAuth, setShowAuth] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
@@ -216,7 +268,7 @@ const App: React.FC = () => {
     }
     setSelectedNewsId(v === 'news' && newsId ? newsId : null);
     setView(v);
-  }, [authEnabled, user]);
+  }, [authEnabled, user, setView, triggerAuth]);
 
   // If user logs out while on profile, redirect to home
   useEffect(() => {
@@ -480,7 +532,8 @@ const App: React.FC = () => {
                   case 'story':
                     return <StoryView t={t} />;
                   case 'news':
-                    return <NewsView t={t} initialSelectedNewsId={selectedNewsId} />;
+                    const urlNewsId = location.pathname.startsWith('/news/') ? location.pathname.split('/news/')[1] : null;
+                    return <NewsView t={t} initialSelectedNewsId={urlNewsId || selectedNewsId} />;
                   case 'profile':
                     return <ProfileView
                         t={t}

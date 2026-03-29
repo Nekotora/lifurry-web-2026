@@ -2,7 +2,7 @@ import React from 'react';
 import AdminView from './views/admin/AdminView';
 import { canAccessLocalAdmin } from './utils/localAccess';
 
-const DEFAULT_FRONT_URL = 'http://localhost:3000';
+const DEFAULT_FRONT_URL = '/';
 
 const AdminApp: React.FC = () => {
   const allowAdmin = canAccessLocalAdmin();

@@ -48,11 +48,11 @@ const DEFAULT_PASSPORT_CONTENT = '通行证是进入狸想城的必要证件，�
 
 
 const DEFAULT_LOCATIONS: GeographyLocation[] = [
-  { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
-  { id: 'loc-2', name: '石桥城区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },
-  { id: 'loc-3', name: '石桥下区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '是狸想城历史最悠久的区域，位于巨大石桥的正下方，这里有着全城最为古老，最为神秘的文化。据说这里还有些不为人知的狸想城的古老秘密。' },
-  { id: 'loc-4', name: '主城区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '主城区有着全城最高大的建筑和最繁华的街道，也有着全市最令人心旷神怡的绿地和公园，街道旁，建筑上还有令人兴奋的空中轨道。' },
-  { id: 'loc-5', name: '多巴胺区', thumbnail: '/sucai/910.png', mainImage: '/sucai/911.png', description: '位于狸想城的最上层，这里是狸想城最新形成的城区，五彩缤纷的建筑和街道，穿梭于楼宇间的浮空车。这里是狸想城最年轻，最有活力，最有创造力的城区。' },
+  { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/geo_1.png', mainImage: '/sucai/geo_1.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
+  { id: 'loc-2', name: '石桥城区', thumbnail: '/sucai/geo_2.webp', mainImage: '/sucai/geo_2.webp', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },
+  { id: 'loc-3', name: '石桥下区', thumbnail: '/sucai/geo_3.png', mainImage: '/sucai/geo_3.png', description: '是狸想城历史最悠久的区域，位于巨大石桥的正下方，这里有着全城最为古老，最为神秘的文化。据说这里还有些不为人知的狸想城的古老秘密。' },
+  { id: 'loc-4', name: '主城区', thumbnail: '/sucai/geo_4.png', mainImage: '/sucai/geo_4.png', description: '主城区有着全城最高大的建筑和最繁华的街道，也有着全市最令人心旷神怡的绿地和公园，街道旁，建筑上还有令人兴奋的空中轨道。' },
+  { id: 'loc-5', name: '多巴胺区', thumbnail: '/sucai/geo_5.png', mainImage: '/sucai/geo_5.png', description: '位于狸想城的最上层，这里是狸想城最新形成的城区，五彩缤纷的建筑和街道，穿梭于楼宇间的浮空车。这里是狸想城最年轻，最有活力，最有创造力的城区。' },
 ];
 
 const TRANSITION = { duration: 0.35, ease: 'easeInOut' } as const;
@@ -445,33 +445,15 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
       </p>
     </div>
 
-    {/* Photo */}
-    {config.photo && (
-      <div
-        className="relative hidden md:block flex-shrink-0"
-        style={{ width: 320, height: 400, marginLeft: 40, overflow: 'visible' }}
-      >
-        <TiltedPhoto
-          rotation={-12}
-          w={264}
-          h={341}
-          src={config.photo}
-          style={{ position: 'absolute', top: 35, left: 71 }}
-        />
-      </div>
-    )}
+    {/* Passport card image */}
+    <div className="hidden md:block flex-shrink-0" style={{ width: 364, marginLeft: 40 }}>
+      <img src="/sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
+    </div>
 
-    {/* Mobile photo: show below content */}
-    {config.photo && (
-      <div className="md:hidden mx-auto">
-        <TiltedPhoto
-          rotation={-8}
-          w={190}
-          h={245}
-          src={config.photo}
-        />
-      </div>
-    )}
+    {/* Mobile */}
+    <div className="md:hidden mx-auto w-[200px]">
+      <img src="/sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
+    </div>
   </div>
 );
 
@@ -480,7 +462,16 @@ const VISIBLE_THUMBS = 3; // 最多同时显示3个缩略图
 
 const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const locations = config.locations?.length > 0 ? config.locations : DEFAULT_LOCATIONS;
+  // 合并：始终用默认5个位置为基础，后台配置的文字覆盖上去，图片保留默认
+  const locations = DEFAULT_LOCATIONS.map((def, i) => {
+    const remote = config.locations?.[i];
+    if (!remote) return def;
+    return {
+      ...def,
+      name: remote.name || def.name,
+      description: remote.description || def.description,
+    };
+  });
   const activeLoc = locations[activeIndex] || locations[0];
 
   // 计算可见缩略图的起始索引（保持 activeIndex 尽量在中间）
@@ -712,8 +703,10 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
     }, 600); // 0.6s buffer for animation
   }, [activeTab, isScrolling]);
 
-  // Handle Wheel Events
+  // Handle Wheel Events — re-bind after loading finishes
   useEffect(() => {
+    if (loading) return;
+
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
 
@@ -737,10 +730,12 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
         container.removeEventListener('wheel', handleWheel);
       }
     };
-  }, [handleScrollAction]);
+  }, [handleScrollAction, loading]);
 
-  // Handle Touch Events
+  // Handle Touch Events — desktop only, mobile scrolls naturally
   useEffect(() => {
+    if (loading) return;
+    if (window.innerWidth < 768) return; // Don't hijack mobile scroll
     const container = document.getElementById('story-view-container');
     if (!container) return;
 
@@ -775,7 +770,7 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
       container.removeEventListener('touchmove', handleTouchMove);
       container.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [handleScrollAction]);
+  }, [handleScrollAction, loading]);
 
   // 加载中状态
   if (loading) {
@@ -792,7 +787,7 @@ const StoryView: React.FC<StoryViewProps> = ({ t: _t }) => {
   return (
     <div
       id="story-view-container"
-      className="relative w-full bg-[#fdfdf9] overflow-hidden"
+      className="relative w-full bg-[#fdfdf9] overflow-hidden md:overflow-hidden overflow-y-auto"
       style={{ height: 'calc(100vh - 80px)' }}
     >
       <div className="max-w-[1440px] mx-auto relative h-full flex flex-col">

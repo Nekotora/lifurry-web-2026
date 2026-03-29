@@ -3,7 +3,7 @@ import { Language } from '../types';
 
 export const sendMessageToGemini = async (message: string, lang: Language): Promise<string> => {
   try {
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+    const apiBase = import.meta.env.VITE_API_URL || '/api';
     const response = await fetch(`${apiBase}/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -6,7 +6,7 @@
 
 
 function getApiOrigin(): string {
-  const apiBase = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001/api';
+  const apiBase = (import.meta as any).env?.VITE_API_URL || '/api';
   return String(apiBase).replace(/\/api\/?$/, '');
 }
 

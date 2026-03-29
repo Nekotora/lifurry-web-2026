@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Translations } from '../i18n';
@@ -114,12 +115,18 @@ const NewsContentBody: React.FC<{
 };
 
 const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
+  const nav = useNavigate();
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<string>('最新');
-  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const [selectedNews, setSelectedNewsRaw] = useState<NewsItem | null>(null);
+  const setSelectedNews = useCallback((item: NewsItem | null) => {
+    setSelectedNewsRaw(item);
+    if (item) nav(`/news/${item.id}`, { replace: true });
+    else nav('/news', { replace: true });
+  }, [nav]);
   const [pageConfig, setPageConfig] = useState<NewsPageConfig>(getDefaultNewsPageConfig());
 
   // 从配置生成颜色映射
@@ -205,7 +212,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
   useEffect(() => {
     if (initialSelectedNewsId && news.length > 0 && !selectedNews) {
       const target = news.find((n) => n.id === initialSelectedNewsId);
-      if (target) setSelectedNews(target);
+      if (target) setSelectedNewsRaw(target);
     }
   }, [initialSelectedNewsId, news]);
 
