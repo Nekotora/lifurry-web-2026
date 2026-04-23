@@ -22,6 +22,7 @@ interface HomeViewProps {
   setSelectedResident: (r: Resident) => void;
   setShowAuth?: (show: boolean) => void;
   onOpenChat?: () => void;
+  hideLoginEntry?: boolean;
 }
 
 function contentToResident(content: Content): Resident {
@@ -99,7 +100,7 @@ interface TicketTier {
 }
 
 
-const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, setShowAuth, onOpenChat }) => {
+const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, setShowAuth, onOpenChat, hideLoginEntry = false }) => {
   const [guests, setGuests] = useState<Resident[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [tickets, setTickets] = useState<TicketTier[]>([]);
@@ -330,16 +331,18 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     <img src="/images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
                   </motion.button>
 
-                  <motion.button
-                    initial={false}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.3 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => setView('profile')}
-                  >
-                    <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
-                  </motion.button>
+                  {!hideLoginEntry && (
+                    <motion.button
+                      initial={false}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.8, delay: 0.3 }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setView('profile')}
+                    >
+                      <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
+                    </motion.button>
+                  )}
                 </div>
               </div>
             </div>

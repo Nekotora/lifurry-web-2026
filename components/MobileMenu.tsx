@@ -9,16 +9,19 @@ interface MobileMenuProps {
   view: ViewState;
   setView: (view: ViewState) => void;
   onClose: () => void;
+  hideProfileEntry?: boolean;
 }
 
-const MobileMenu: React.FC<MobileMenuProps> = ({ t, isOpen, view, setView, onClose }) => {
+const MobileMenu: React.FC<MobileMenuProps> = ({ t, isOpen, view, setView, onClose, hideProfileEntry = false }) => {
   const navItems: { id: ViewState; label: string }[] = [
     { id: 'home', label: t.nav.home },
     { id: 'story', label: t.nav.story },
     { id: 'news', label: t.nav.news },
     { id: 'tickets', label: t.nav.tickets },
-    { id: 'profile', label: t.nav.profile },
   ];
+  if (!hideProfileEntry) {
+    navItems.push({ id: 'profile', label: t.nav.profile });
+  }
 
   return (
     <AnimatePresence>

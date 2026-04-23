@@ -21,6 +21,8 @@ interface NavbarProps {
   isHome?: boolean;
   authEnabled?: boolean;
   showAdminEntry?: boolean;
+  hideAuthEntry?: boolean;
+  hideProfileEntry?: boolean;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -38,6 +40,8 @@ const Navbar: React.FC<NavbarProps> = ({
   userAvatar,
   authEnabled = true,
   showAdminEntry = false,
+  hideAuthEntry = false,
+  hideProfileEntry = false,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const avatarSrc = proxyAvatarUrl(userAvatar);
@@ -49,8 +53,10 @@ const Navbar: React.FC<NavbarProps> = ({
     { id: "story", label: t.nav.story }, // 世界观
     { id: "news", label: t.nav.news }, // 城中快报
     { id: "tickets", label: t.nav.tickets }, // 票务大厅
-    { id: "profile", label: t.nav.profile }, // 个人中心
   ];
+  if (!hideProfileEntry) {
+    navItems.push({ id: "profile", label: t.nav.profile });
+  }
 
   return (
     <motion.nav
@@ -148,13 +154,14 @@ const Navbar: React.FC<NavbarProps> = ({
         </motion.div>
 
         {/* Right Side: Auth / User - Pushed to right on desktop */}
-        <motion.div
-          layout
-          className="flex items-center gap-4 ml-auto md:ml-auto"
-        >
-          {/* Language Toggle Removed as requested */}
+        {!hideAuthEntry && (
+          <motion.div
+            layout
+            className="flex items-center gap-4 ml-auto md:ml-auto"
+          >
+            {/* Language Toggle Removed as requested */}
 
-          {authEnabled ? (
+            {authEnabled ? (
             isLoggedIn ? (
               <motion.div layout className="relative">
                 {/* 圆形头像按钮 */}
@@ -290,7 +297,7 @@ const Navbar: React.FC<NavbarProps> = ({
                 </motion.button>
               </>
             )
-          ) : (
+            ) : (
             /* authEnabled=false 本地预览模式：显示模拟登录态 */
             <motion.div layout className="relative">
               <motion.button
@@ -360,8 +367,9 @@ const Navbar: React.FC<NavbarProps> = ({
                 )}
               </AnimatePresence>
             </motion.div>
-          )}
-        </motion.div>
+            )}
+          </motion.div>
+        )}
       </motion.div>
     </motion.nav>
   );

@@ -1,3 +1,5 @@
+import { requestLocal } from './requestLocal';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 /** Proxy external avatar URLs through our server to bypass CORS */
@@ -762,28 +764,13 @@ export const configApi = {
 
 
 
-function getApiOrigin(): string {
-
-
-  return API_BASE.replace(/\/api\/?$/, '');
-}
-
-const PUBLIC_API_BASE = `${getApiOrigin()}/api/public`;
-
 export const publicApi = {
 
 
 
   getConfig: async (): Promise<{ success: boolean; data: Record<string, unknown> }> => {
     try {
-      const response = await fetch(`${PUBLIC_API_BASE}/config`, {
-
-        cache: 'no-store',
-      });
-      if (!response.ok) {
-        return { success: false, data: {} };
-      }
-      return response.json();
+      return await requestLocal('/public/config');
     } catch (error) {
       console.error('获取配置失败:', error);
       return { success: false, data: {} };
@@ -797,14 +784,7 @@ export const publicApi = {
     try {
       const query = new URLSearchParams({ type });
       if (limit) query.set('limit', String(limit));
-      const response = await fetch(`${PUBLIC_API_BASE}/contents?${query.toString()}`, {
-
-        cache: 'no-store',
-      });
-      if (!response.ok) {
-        return { success: false, data: [] };
-      }
-      return response.json();
+      return await requestLocal(`/public/contents?${query.toString()}`);
     } catch (error) {
       console.error('获取内容列表失败:', error);
       return { success: false, data: [] };
@@ -816,19 +796,7 @@ export const publicApi = {
 
   getContentBySlug: async (slug: string): Promise<{ success: boolean; data?: Content }> => {
     try {
-      const response = await fetch(`${PUBLIC_API_BASE}/contents/${encodeURIComponent(slug)}`, {
-
-        cache: 'no-store',
-      });
-      if (response.status === 404) {
-        return { success: false };
-      }
-      if (!response.ok) {
-        console.error(`获取内容失败: ${response.status} ${response.statusText}`);
-        return { success: false };
-      }
-      const result = await response.json();
-      return result;
+      return await requestLocal(`/public/contents/${encodeURIComponent(slug)}`);
     } catch (error) {
       console.error('获取内容失败:', error);
       return { success: false };

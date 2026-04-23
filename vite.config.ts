@@ -11,16 +11,16 @@ export default defineConfig({
     allowedHosts: ['www.mitanmime.cn', 'localhost', '127.0.0.1', '::1','www.lifurry.com','lifurry.com','lifurry.mitanmime.com'],
     hmr: { protocol: 'wss', host: 'www.lifurry.com', clientPort: 443 },
     proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:3001',
-        changeOrigin: true,
-        secure: false,
-      },
-      '/uploads': {
-        target: 'http://127.0.0.1:3001',
-        changeOrigin: true,
-        secure: false,
-      },
+      // '/api': {
+      //   target: 'http://127.0.0.1:3001',
+      //   changeOrigin: true,
+      //   secure: false,
+      // },
+      // '/uploads': {
+      //   target: 'http://127.0.0.1:3001',
+      //   changeOrigin: true,
+      //   secure: false,
+      // },
     },
   },
   plugins: [react()],

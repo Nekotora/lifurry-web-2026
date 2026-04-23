@@ -44,6 +44,7 @@ const StoryView = lazy(() => import('./views/StoryView'));
 const NewsView = lazy(() => import('./views/NewsView'));
 const TicketView = lazy(() => import('./views/TicketView'));
 const ProfileView = lazy(() => import('./views/ProfileView'));
+const STATIC_SITE_MODE = true;
 
 const App: React.FC = () => {
   const lang: Language = 'cn';
@@ -53,6 +54,7 @@ const App: React.FC = () => {
   // Derive view from current URL pathname; redirect unknown paths to /
   const view: ViewState = useMemo(() => {
     const matched = pathToView[location.pathname];
+    if (STATIC_SITE_MODE && matched === 'profile') return 'home';
     if (matched) return matched;
     // /news/:id → news view
     if (location.pathname.startsWith('/news/')) return 'news';
@@ -62,6 +64,10 @@ const App: React.FC = () => {
 
   // Redirect unknown routes to / (skip API/OAuth/upload paths handled by server)
   useEffect(() => {
+    if (STATIC_SITE_MODE && location.pathname === '/profile') {
+      navigate('/', { replace: true });
+      return;
+    }
     if (
       !pathToView[location.pathname] &&
       location.pathname !== '/' &&
@@ -98,7 +104,7 @@ const App: React.FC = () => {
   const [bgReady, setBgReady] = useState(false);
   const bgTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const authMode = getAuthMode();
-  const authEnabled = isAuthEnabled();
+  const authEnabled = !STATIC_SITE_MODE && isAuthEnabled();
   const oauthMode = isOAuthMode();
 
   const t = translations[lang];
@@ -486,6 +492,8 @@ const App: React.FC = () => {
         userName={user?.name}
         userAvatar={user?.avatar}
         isHome={view === 'home'}
+        hideAuthEntry={STATIC_SITE_MODE}
+        hideProfileEntry={STATIC_SITE_MODE}
       />
 
       <MobileMenu
@@ -494,6 +502,7 @@ const App: React.FC = () => {
         view={view}
         setView={guardedSetView}
         onClose={() => setMobileMenuOpen(false)}
+        hideProfileEntry={STATIC_SITE_MODE}
       />
 
       <main className={`min-h-screen transition-all duration-500 bg-[#fdfdf9] ${view === 'home' ? '' : 'pt-[80px]'}`}>
@@ -528,7 +537,7 @@ const App: React.FC = () => {
               {(() => {
                 switch (view) {
                   case 'home':
-                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
+                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} hideLoginEntry={STATIC_SITE_MODE} />;
                   case 'story':
                     return <StoryView t={t} />;
                   case 'news':
@@ -544,7 +553,7 @@ const App: React.FC = () => {
                   case 'tickets':
                     return <TicketView t={t} onBuy={handlePurchase} />;
                   default:
-                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} />;
+                    return <HomeView t={t} setView={guardedSetView} setSelectedResident={setSelectedResident} setShowAuth={authEnabled ? triggerAuth : undefined} onOpenChat={handleOpenChat} hideLoginEntry={STATIC_SITE_MODE} />;
                 }
               })()}
             </Suspense>
