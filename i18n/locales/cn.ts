@@ -216,14 +216,10 @@ export const cn: Translations = {
     purchased: '欢迎回家'
   },
   footer: {
-    author: '狸想城委员会 · 艺术部策划',
-    demo: '演示站点：未进行实际交易',
-    specialThanksTitle: '特别鸣谢',
+    author: '狸想城委员会',
+    demo: '',
+    specialThanksTitle: '',
     thanksList: [
-      'StarChaser', 'CloudWalker', 'MossGuardian', 'WindWhisperer',
-      'NightOwl', 'SunSeeker', 'RiverFlow', 'StoneHeart',
-      'SkyDancer', 'DreamWeaver', 'EchoFinder', 'LightKeeper',
-      'ForestSpirit', 'MistTraveler', 'TimeWanderer', 'VoidExplorer'
     ],
     icpNumber: '沪ICP备2026000757号',
     icpLink: 'https://beian.miit.gov.cn/',
