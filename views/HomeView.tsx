@@ -109,6 +109,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
   const [dataLoaded, setDataLoaded] = useState(false);
   const [hoveredPass, setHoveredPass] = useState<number | null>(null);
   const [activeNewsIndex, setActiveNewsIndex] = useState(0);
+  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const [activeSection, setActiveSection] = useState(0);
 
   /* Scroll logic replaced by PageFlipContainer */
@@ -272,14 +273,35 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
       >
 
         {/* Hero Section - Full Screen */}
-        <section className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden flex-shrink-0">
-          {/* Background Layer */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src={heroConfig?.backgroundImage || "/images/banner背景.png"}
-              alt="Hero Background"
-              className="w-full h-full object-cover object-[70%_100%] md:object-bottom"
-            />
+        <section
+          className="relative w-full h-dvh min-h-0 max-h-dvh snap-start overflow-hidden flex-shrink-0"
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setMousePos({
+              x: (e.clientX - rect.left) / rect.width,
+              y: (e.clientY - rect.top) / rect.height,
+            });
+          }}
+        >
+          {/* Background Video Layer with mouse parallax */}
+          <div className="absolute inset-0 z-0" style={{ overflow: 'hidden' }}>
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="absolute object-cover"
+              style={{
+                width: '150%',
+                height: '150%',
+                top: '78%',
+                left: '50%',
+                transform: `translate(calc(-50% + ${(mousePos.x - 0.5) * -15}px), calc(-50% + ${(mousePos.y - 0.5) * -10}px))`,
+                transition: 'transform 0.3s ease-out',
+              }}
+            >
+              <source src="/images/hero_bg.mp4?v=2" type="video/mp4" />
+            </video>
           </div>
 
           {/* Content Layer */}
