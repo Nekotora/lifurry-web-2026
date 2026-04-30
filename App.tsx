@@ -28,6 +28,7 @@ const viewToPath: Record<ViewState, string> = {
   news: '/news',
   tickets: '/tickets',
   profile: '/profile',
+  card: '/card',
 };
 
 const pathToView: Record<string, ViewState> = {
@@ -36,6 +37,7 @@ const pathToView: Record<string, ViewState> = {
   '/news': 'news',
   '/tickets': 'tickets',
   '/profile': 'profile',
+  '/card': 'card',
 };
 
 // Lazy load views for code splitting
@@ -44,6 +46,7 @@ const StoryView = lazy(() => import('./views/StoryView'));
 const NewsView = lazy(() => import('./views/NewsView'));
 const TicketView = lazy(() => import('./views/TicketView'));
 const ProfileView = lazy(() => import('./views/ProfileView'));
+const CardView = lazy(() => import('./views/CardView'));
 const STATIC_SITE_MODE = true;
 
 const App: React.FC = () => {
@@ -434,6 +437,17 @@ const App: React.FC = () => {
           <div className="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4" />
           <p className="text-emerald-900/50 font-zh">正在加载...</p>
         </div>
+      </div>
+    );
+  }
+
+  // Keep /card as a standalone utility page without site chrome.
+  if (view === 'card') {
+    return (
+      <div className="min-h-screen bg-white text-zinc-900">
+        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-[#df6d0a] border-t-transparent rounded-full animate-spin" /></div>}>
+          <CardView />
+        </Suspense>
       </div>
     );
   }

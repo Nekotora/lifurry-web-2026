@@ -6,7 +6,7 @@
 
 export type Language = 'cn';
 
-export type ViewState = 'home' | 'story' | 'news' | 'profile' | 'tickets';
+export type ViewState = 'home' | 'story' | 'news' | 'profile' | 'tickets' | 'card';
 
 export interface Resident {
   id: string;
