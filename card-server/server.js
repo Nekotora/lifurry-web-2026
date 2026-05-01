@@ -2,6 +2,15 @@ import express from 'express';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3012);
+/** 回退 feishu-file URL 时使用；不设则按请求的 Host 拼（反代请配 X-Forwarded-Proto） */
+const getPublicBaseUrl = (req) => {
+  const explicit = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/$/, '');
+  if (explicit) return explicit;
+  const host = req.get('host');
+  if (!host) return `http://127.0.0.1:${PORT}`;
+  const proto = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+  return `${proto}://${host}`;
+};
 const FEISHU_APP_ID = process.env.FEISHU_APP_ID || 'cli_a9799ee526391bc3';
 const FEISHU_APP_SECRET = process.env.FEISHU_APP_SECRET || 'S8avLwLC0TtEPGlhpttK9boqBErCQ5OV';
 const FEISHU_APP_TOKEN = process.env.FEISHU_APP_TOKEN || '';
@@ -247,7 +256,7 @@ app.get('/avatar-url', (req, res) => {
       filename,
       fileToken,
       // Prefer Feishu temporary URL if present; otherwise use local proxy.
-      url: urlFromRecord || `http://127.0.0.1:${PORT}/feishu-file/${encodeURIComponent(fileToken)}`,
+      url: urlFromRecord || `${getPublicBaseUrl(req)}/feishu-file/${encodeURIComponent(fileToken)}`,
     });
   })().catch((error) => {
     return sendError(res, error);

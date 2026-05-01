@@ -15,7 +15,9 @@ interface CardFormValues {
 
 const CARD_BACKGROUND_SRC = '/card/front.png';
 const CARD_BACK_SRC = '/card/back.png';
-const CARD_SERVER_BASE_URL = (import.meta.env.VITE_CARD_SERVER_URL || 'http://127.0.0.1:3012').replace(/\/$/, '');
+const CARD_SERVER_BASE_URL = (
+  import.meta.env.VITE_CARD_SERVER_URL || 'https://lifurry-api.dev.fmoe.cn'
+).replace(/\/$/, '');
 
 /** 打印物理尺寸与 raster 密度（与常见证卡打印机规格对齐） */
 const PRINT_WIDTH_MM = 86;
