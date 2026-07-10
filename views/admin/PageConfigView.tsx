@@ -35,7 +35,7 @@ const PageConfigView: React.FC = () => {
 
   
   const [heroConfig, setHeroConfig] = useState<HeroConfig>({
-    backgroundImage: '/images/banner背景.png',
+    backgroundImage: 'images/banner背景.png',
   });
 
   

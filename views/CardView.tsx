@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Button, Form, Input, Space, Spin, Typography, Upload } from 'antd';
 import type { RcFile } from 'antd/es/upload';
 import 'antd/dist/reset.css';
+import { assetUrl } from '../utils/urlHelper';
 
 const { Text } = Typography;
 
@@ -13,8 +14,8 @@ interface CardFormValues {
   id: string;
 }
 
-const CARD_BACKGROUND_SRC = '/card/front.png';
-const CARD_BACK_SRC = '/card/back.png';
+const CARD_BACKGROUND_SRC = assetUrl('card/front.png');
+const CARD_BACK_SRC = assetUrl('card/back.png');
 const CARD_SERVER_BASE_URL = (
   import.meta.env.VITE_CARD_SERVER_URL || 'https://lifurry-api.dev.fmoe.cn'
 ).replace(/\/$/, '');
@@ -106,7 +107,7 @@ const resolveAvatarSrc = (value: string) => {
   ) {
     return value;
   }
-  return `/card/${value}`;
+  return assetUrl(`card/${value}`);
 };
 
 const limitToChars = (value: string, maxChars: number) => Array.from(value).slice(0, maxChars).join('');

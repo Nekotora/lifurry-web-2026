@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  base: './',
   root: path.resolve(__dirname, 'admin-site'),
   publicDir: path.resolve(__dirname, 'public'),
   envDir: __dirname,
@@ -23,6 +24,9 @@ export default defineConfig({
     },
   },
   plugins: [react()],
+  optimizeDeps: {
+    entries: ['index.html'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
@@ -33,4 +37,3 @@ export default defineConfig({
     emptyOutDir: true,
   },
 });
-

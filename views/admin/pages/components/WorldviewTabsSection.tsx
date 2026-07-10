@@ -301,7 +301,7 @@ const GeographyEditor: React.FC<{
                     value={location.thumbnail}
                     onChange={(e) => updateLocation(index, { thumbnail: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                    placeholder="/sucai/910.png"
+                    placeholder="sucai/910.png"
                   />
                 </div>
                 <div>
@@ -313,7 +313,7 @@ const GeographyEditor: React.FC<{
                     value={location.mainImage}
                     onChange={(e) => updateLocation(index, { mainImage: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-200"
-                    placeholder="/sucai/911.png"
+                    placeholder="sucai/911.png"
                   />
                 </div>
               </div>

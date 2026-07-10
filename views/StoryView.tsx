@@ -13,6 +13,7 @@ import type {
   GeographyLocation,
 } from './admin/pages/types';
 import { getDefaultWorldviewConfig } from './admin/pages/types';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 interface StoryViewProps {
   t: Translations;
@@ -48,11 +49,11 @@ const DEFAULT_PASSPORT_CONTENT = '通行证是进入狸想城的必要证件，�
 
 
 const DEFAULT_LOCATIONS: GeographyLocation[] = [
-  { id: 'loc-1', name: '纪念碑区', thumbnail: '/sucai/geo_1.png', mainImage: '/sucai/geo_1.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
-  { id: 'loc-2', name: '石桥城区', thumbnail: '/sucai/geo_2.webp', mainImage: '/sucai/geo_2.webp', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },
-  { id: 'loc-3', name: '石桥下区', thumbnail: '/sucai/geo_3.png', mainImage: '/sucai/geo_3.png', description: '是狸想城历史最悠久的区域，位于巨大石桥的正下方，这里有着全城最为古老，最为神秘的文化。据说这里还有些不为人知的狸想城的古老秘密。' },
-  { id: 'loc-4', name: '主城区', thumbnail: '/sucai/geo_4.png', mainImage: '/sucai/geo_4.png', description: '主城区有着全城最高大的建筑和最繁华的街道，也有着全市最令人心旷神怡的绿地和公园，街道旁，建筑上还有令人兴奋的空中轨道。' },
-  { id: 'loc-5', name: '多巴胺区', thumbnail: '/sucai/geo_5.png', mainImage: '/sucai/geo_5.png', description: '位于狸想城的最上层，这里是狸想城最新形成的城区，五彩缤纷的建筑和街道，穿梭于楼宇间的浮空车。这里是狸想城最年轻，最有活力，最有创造力的城区。' },
+  { id: 'loc-1', name: '纪念碑区', thumbnail: 'sucai/geo_1.png', mainImage: 'sucai/geo_1.png', description: '狸想城的大门，位于狸想城的地面层，这里有着纪念开拓者们的雄狮纪念碑，迎接狸想城游客与新居民的登岛中心，以及高大雄伟的石桥城电梯。' },
+  { id: 'loc-2', name: '石桥城区', thumbnail: 'sucai/geo_2.webp', mainImage: 'sucai/geo_2.webp', description: '位于狸想城的上层，庞大的石桥传说源于百年前一次巨大的愿望潮，巨量的愿望涌入导致狸想石堆积成一座高高的石塔，这座石塔在愿望潮结束后轰然倒塌，变成一座悬与地面层之上的巨大石桥。如今，它变成了石桥城区的地基。' },
+  { id: 'loc-3', name: '石桥下区', thumbnail: 'sucai/geo_3.png', mainImage: 'sucai/geo_3.png', description: '是狸想城历史最悠久的区域，位于巨大石桥的正下方，这里有着全城最为古老，最为神秘的文化。据说这里还有些不为人知的狸想城的古老秘密。' },
+  { id: 'loc-4', name: '主城区', thumbnail: 'sucai/geo_4.png', mainImage: 'sucai/geo_4.png', description: '主城区有着全城最高大的建筑和最繁华的街道，也有着全市最令人心旷神怡的绿地和公园，街道旁，建筑上还有令人兴奋的空中轨道。' },
+  { id: 'loc-5', name: '多巴胺区', thumbnail: 'sucai/geo_5.png', mainImage: 'sucai/geo_5.png', description: '位于狸想城的最上层，这里是狸想城最新形成的城区，五彩缤纷的建筑和街道，穿梭于楼宇间的浮空车。这里是狸想城最年轻，最有活力，最有创造力的城区。' },
 ];
 
 const TRANSITION = { duration: 0.35, ease: 'easeInOut' } as const;
@@ -129,7 +130,7 @@ const TiltedPhoto: React.FC<{
       ...style,
     }}
   >
-    {src && <img src={src} alt="" className="w-full h-full object-cover" />}
+    {src && <img src={normalizeImageUrl(src)} alt="" className="w-full h-full object-cover" />}
   </div>
 );
 
@@ -165,12 +166,12 @@ const SidebarItem: React.FC<{
                 opacity: { duration: 0.3 },
               }}
             >
-              <img src="/images/被选中十字圈.png" alt="" className="w-20 h-20 object-contain" />
+              <img src="images/被选中十字圈.png" alt="" className="w-20 h-20 object-contain" />
             </motion.div>
           )}
         </AnimatePresence>
         <motion.img
-          src={isActive ? '/images/选中十字.png' : '/images/未选中十字.png'}
+          src={isActive ? 'images/选中十字.png' : 'images/未选中十字.png'}
           alt=""
           className="w-7 h-7 object-contain relative z-10"
           initial={false}
@@ -181,7 +182,7 @@ const SidebarItem: React.FC<{
 
       {/* Diagonal dashed line image — rotated like original border approach */}
       <img
-        src={isActive ? '/images/虚线选中.png' : '/images/虚线未选中.png'}
+        src={isActive ? 'images/虚线选中.png' : 'images/虚线未选中.png'}
         alt=""
         className="absolute pointer-events-none"
         style={{
@@ -247,14 +248,14 @@ const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
         rotation={15}
         w={264}
         h={341}
-        src={config.photos?.image1 || '/sucai/93.png'}
+        src={config.photos?.image1 || 'sucai/93.png'}
         style={{ position: 'absolute', top: 68, left: 0 }}
       />
       <TiltedPhoto
         rotation={0}
         w={258}
         h={345}
-        src={config.photos?.image2 || '/sucai/94.png'}
+        src={config.photos?.image2 || 'sucai/94.png'}
         style={{ position: 'absolute', top: 24, left: 27 }}
       />
     </div>
@@ -268,14 +269,14 @@ const IdealCityPage: React.FC<{ config: IdealCityConfig }> = ({ config }) => (
         rotation={12}
         w={180}
         h={240}
-        src={config.photos?.image1 || '/sucai/93.png'}
+        src={config.photos?.image1 || 'sucai/93.png'}
         style={{ position: 'absolute', top: 58, left: 0 }}
       />
       <TiltedPhoto
         rotation={0}
         w={176}
         h={236}
-        src={config.photos?.image2 || '/sucai/94.png'}
+        src={config.photos?.image2 || 'sucai/94.png'}
         style={{ position: 'absolute', top: 24, left: 78 }}
       />
     </div>
@@ -316,7 +317,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
   const nextProfile = profiles.length > 1 ? profiles[(profileIndex + 1) % profiles.length] : null;
   // 优先使用 profile 描述，其次使用 introCn，最后使用默认值
   const description = currentProfile?.description || config.introCn || DEFAULT_RESIDENT_INTRO;
-  const image = currentProfile?.image || '/images/yunli1.png';
+  const image = currentProfile?.image ? normalizeImageUrl(currentProfile.image) : 'images/yunli1.png';
 
   const handleCycleProfile = () => {
     if (profiles.length > 1) {
@@ -330,7 +331,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
       <div className="relative flex-shrink-0 hidden md:block" style={{ width: 446, height: 486, overflow: 'visible' }}>
         {/* Background decoration frame */}
         <img
-          src="/sucai/renwuzhanshi.png"
+          src="sucai/renwuzhanshi.png"
           alt=""
           className="absolute pointer-events-none"
           style={{
@@ -347,7 +348,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
         />
 
         <img
-          src="/sucai/33885.png"
+          src="sucai/33885.png"
           alt="云狸"
           className="w-full h-full object-contain relative z-[1]"
         />
@@ -380,7 +381,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
       {/* Mobile character area: show below info */}
       <div className="relative flex-shrink-0 md:hidden mx-auto" style={{ width: 280, height: 320, overflow: 'visible' }}>
         <img
-          src="/sucai/renwuzhanshi.png"
+          src="sucai/renwuzhanshi.png"
           alt=""
           className="absolute pointer-events-none"
           style={{ left: 0, top: 48, width: 280, height: 262, objectFit: 'contain' }}
@@ -415,7 +416,7 @@ const ResidentPage: React.FC<{ config: ResidentPageConfig }> = ({ config }) => {
             title={`切换到 ${nextProfile.name}`}
           >
             <img
-              src={nextProfile.image || '/images/yunli2.png'}
+              src={nextProfile.image ? normalizeImageUrl(nextProfile.image) : 'images/yunli2.png'}
               alt={nextProfile.name}
               className="w-full h-full object-cover"
             />
@@ -447,12 +448,12 @@ const PassportPage: React.FC<{ config: PassportConfig }> = ({ config }) => (
 
     {/* Passport card image */}
     <div className="hidden md:block flex-shrink-0" style={{ width: 364, marginLeft: 40 }}>
-      <img src="/sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
+      <img src="sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
     </div>
 
     {/* Mobile */}
     <div className="md:hidden mx-auto w-[200px]">
-      <img src="/sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
+      <img src="sucai/44444.png" alt="通行证" className="w-full h-auto object-contain" />
     </div>
   </div>
 );
@@ -535,7 +536,7 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
                     opacity: realIndex === activeIndex ? 1 : 0.7,
                   }}
                 >
-                  <img src={loc.thumbnail} alt={loc.name} className="w-full h-full object-cover" />
+                  <img src={normalizeImageUrl(loc.thumbnail)} alt={loc.name} className="w-full h-full object-cover" />
                 </button>
               );
             })}
@@ -559,7 +560,7 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
           <AnimatePresence mode="wait">
             <motion.img
               key={activeIndex}
-              src={activeLoc.mainImage}
+              src={normalizeImageUrl(activeLoc.mainImage)}
               alt={activeLoc.name}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -590,7 +591,7 @@ const GeographyPage: React.FC<{ config: GeographyConfig }> = ({ config }) => {
           <AnimatePresence mode="wait">
             <motion.img
               key={activeIndex}
-              src={activeLoc.mainImage}
+              src={normalizeImageUrl(activeLoc.mainImage)}
               alt={activeLoc.name}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}

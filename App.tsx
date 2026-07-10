@@ -308,9 +308,9 @@ const App: React.FC = () => {
 
     // 跳转到首页
     setTimeout(() => {
-      window.location.replace('/');
+      navigate('/', { replace: true });
     }, 1000);
-  }, []);
+  }, [navigate]);
 
   // OAuth 登录失败处理
   const handleOAuthError = useCallback((error: string) => {

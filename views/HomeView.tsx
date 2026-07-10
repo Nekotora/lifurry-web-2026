@@ -13,6 +13,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem, FloatingElement } from '..
 import { ParticleSystem } from '../components/AdvancedDecorations';
 import { MagneticElement } from '../components/EnhancedInteractions';
 import { RetroGrid } from '../components/RetroGrid';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 const SECTION_COUNT = 5;
 
@@ -46,9 +47,7 @@ function contentToResident(content: Content): Resident {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&');
 
-      return decoded.startsWith('http') || decoded.startsWith('/')
-        ? decoded
-        : `/${decoded}`;
+      return normalizeImageUrl(decoded);
     })(),
     description: content.contentCn || '',
     bilibili: metadata.bilibili,
@@ -65,7 +64,7 @@ function contentToNews(content: Content): NewsItem {
     date: metadata.date || new Date(content.createdAt).toLocaleDateString('zh-CN').replace(/\//g, '.'),
     title: content.titleCn,
     excerpt: content.contentCn || '',
-    image: content.image || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
+    image: content.image ? normalizeImageUrl(content.image) : 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
   };
 }
 
@@ -248,7 +247,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     }}
                   >
                     <img
-                      src="/images/被选中十字圈.png"
+                      src="images/被选中十字圈.png"
                       alt=""
                       className="w-20 h-20 object-contain"
                     />
@@ -258,7 +257,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
               {/* Cross Icon */}
               <img
-                src={isActive ? "/images/被选中十字.png" : "/images/十字.png"}
+                src={isActive ? "images/被选中十字.png" : "images/十字.png"}
                 alt={isActive ? "Current section" : "Go to section"}
                 className={`${isActive ? 'w-7 h-7' : 'w-5 h-5'} object-contain relative z-10 transition-all duration-300`}
               />
@@ -301,7 +300,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 transition: 'transform 0.3s ease-out',
               }}
             >
-              <source src="/images/hero_bg.mp4?v=2" type="video/mp4" />
+              <source src="images/hero_bg.mp4?v=2" type="video/mp4" />
             </video>
           </div>
 
@@ -315,7 +314,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   initial={false}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.8 }}
-                  src="/images/hero_title.png"
+                  src="images/hero_title.png"
                   alt="2026 Contact Season"
                   className="w-[90%] max-w-[420px] md:w-auto h-auto md:h-[280px] object-contain"
                 />
@@ -328,7 +327,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setView('tickets')}
                   >
-                    <img src="/images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
+                    <img src="images/btn_ticket.png" alt="Buy Tickets" className="h-14 md:h-16 w-auto object-contain" />
                   </motion.button>
 
                   {!hideLoginEntry && (
@@ -340,7 +339,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                       whileTap={{ scale: 0.95 }}
                       onClick={() => setView('profile')}
                     >
-                      <img src="/images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
+                      <img src="images/btn_login.png" alt="Resident Login" className="h-14 md:h-16 w-auto object-contain" />
                     </motion.button>
                   )}
                 </div>
@@ -354,10 +353,10 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Layer 1: Social Icons */}
             <div className="flex items-center gap-6 md:gap-8 pl-1">
               {[
-                { name: 'Weibo', src: '/images/social_weibo.png', url: 'https://weibo.com/u/4021963344' },
-                { name: 'Douyin', src: '/images/social_douyin.png', url: 'https://v.douyin.com/-rFEcvMCkbM/' },
-                { name: 'Bilibili', src: '/images/social_bilibili.png', url: 'https://space.bilibili.com/522173971' },
-                { name: 'QQ', src: '/images/social_qq.png', url: 'http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=mfeY0prHgenJ9PizKkcqSPK2uX81eR8Q&authKey=4t%2FpQwbZ89lpp2xvAim%2FPyr0loBX8RaJYKw7pje6F0azfgnpqY%2FwKxT8mGT6xDFy&noverify=0&group_code=1075298649' }
+                { name: 'Weibo', src: 'images/social_weibo.png', url: 'https://weibo.com/u/4021963344' },
+                { name: 'Douyin', src: 'images/social_douyin.png', url: 'https://v.douyin.com/-rFEcvMCkbM/' },
+                { name: 'Bilibili', src: 'images/social_bilibili.png', url: 'https://space.bilibili.com/522173971' },
+                { name: 'QQ', src: 'images/social_qq.png', url: 'http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=mfeY0prHgenJ9PizKkcqSPK2uX81eR8Q&authKey=4t%2FpQwbZ89lpp2xvAim%2FPyr0loBX8RaJYKw7pje6F0azfgnpqY%2FwKxT8mGT6xDFy&noverify=0&group_code=1075298649' }
               ].map((social) => (
                 <motion.a
                   key={social.name}
@@ -379,7 +378,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Layer 3: Ticker */}
             <div className="relative mt-2 md:mt-3 group cursor-default" style={{ width: '300px', maxWidth: '100%', height: '39px' }}>
               <div className="absolute inset-0 z-10">
-                <img src="/images/ticker_deco.png" alt="Notification" className="w-full h-full object-fill" />
+                <img src="images/ticker_deco.png" alt="Notification" className="w-full h-full object-fill" />
               </div>
               <div className="absolute top-1/2 left-[60px] md:left-[70px] -translate-y-1/2 h-6 flex items-center overflow-hidden z-20" style={{ width: 'calc(100% - 80px)' }}>
                 <div className="w-full h-full overflow-hidden relative flex items-center">
@@ -407,7 +406,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 className="relative z-10 hover:scale-105 transition-transform cursor-pointer"
                 onClick={() => onOpenChat?.()}
               >
-                <img src="/images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
+                <img src="images/btn_float.png" alt="Chat" className="w-[60px] md:w-[88px] h-auto object-contain drop-shadow-xl" />
               </button>
             </MagneticElement>
           </div>
@@ -418,12 +417,12 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1, duration: 1 }}
-              src="/images/arrow_text.png"
+              src="images/arrow_text.png"
               alt="Discover"
               className="h-4 md:h-6 w-auto object-contain brightness-0 invert opacity-90"
             />
             <FloatingElement intensity="medium" duration={2}>
-              <img src="/images/arrow_down.png" alt="Scroll Down" className="w-8 md:w-10 h-auto object-contain" />
+              <img src="images/arrow_down.png" alt="Scroll Down" className="w-8 md:w-10 h-auto object-contain" />
             </FloatingElement>
           </div>
         </section>
@@ -437,16 +436,16 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 {/* Title with 3 modules: 关于狸想城.png, 关于狸想城2.png, 关于狸想城3.png */}
                 <ScrollReveal direction="up" delay={0.1}>
                   <div className="flex items-end gap-2 md:gap-4 flex-nowrap scale-90 md:scale-100 origin-center md:origin-left">
-                    <img src="/images/关于狸想城.png" alt="关于狸想城" className="h-10 md:h-12 object-contain flex-shrink-0" style={{ maxWidth: '60vw' }} />
-                    <img src="/images/关于狸想城2.png" alt="Decoration" className="h-10 md:h-12 object-contain opacity-70 flex-shrink-0" />
-                    <img src="/images/关于狸想城3.png" alt="Dots Pattern" className="h-10 md:h-12 object-contain flex-shrink-0 hidden md:block" />
+                    <img src="images/关于狸想城.png" alt="关于狸想城" className="h-10 md:h-12 object-contain flex-shrink-0" style={{ maxWidth: '60vw' }} />
+                    <img src="images/关于狸想城2.png" alt="Decoration" className="h-10 md:h-12 object-contain opacity-70 flex-shrink-0" />
+                    <img src="images/关于狸想城3.png" alt="Dots Pattern" className="h-10 md:h-12 object-contain flex-shrink-0 hidden md:block" />
                   </div>
                 </ScrollReveal>
 
                 {/* WELCOME badge */}
                 <ScrollReveal direction="up" delay={0.2}>
                   <div className="w-full flex justify-center md:justify-start">
-                    <img src="/images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
+                    <img src="images/welcome.png" alt="WELCOME!" className="h-6 md:h-7 w-fit object-contain" />
                   </div>
                 </ScrollReveal>
 
@@ -462,7 +461,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     onClick={() => setView('story')}
                     className="mt-2 md:mt-2 hover:scale-105 transition-transform"
                   >
-                    <img src="/images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
+                    <img src="images/btn_read_settings.png" alt="阅读完整设定" className="h-12 md:h-12 w-auto object-contain" style={{ maxWidth: '240px' }} />
                   </button>
                 </ScrollReveal>
               </div>
@@ -475,7 +474,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
                   {/* Combined character + background - single asset */}
                   <img
-                    src="/images/主页2主体.png"
+                    src="images/主页2主体.png"
                     alt="云狸"
                     className="absolute z-[1] object-contain"
                     style={{
@@ -489,7 +488,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   <motion.img
                     animate={{ y: [-3, 3, -3], rotate: [0, 5, 0, -5, 0] }}
                     transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    src="/images/star_decoration.png"
+                    src="images/star_decoration.png"
                     alt=""
                     className="absolute z-20 w-[27%] object-contain"
                     style={{
@@ -502,7 +501,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   <motion.img
                     animate={{ y: [2, -2, 2], rotate: [0, -4, 0, 4, 0] }}
                     transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    src="/images/star_decoration.png"
+                    src="images/star_decoration.png"
                     alt=""
                     className="absolute z-20 w-[25%] object-contain"
                     style={{
@@ -530,7 +529,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             <ParticleSystem particleCount={15} speed="slow" size="small" colors={['#10b981', '#DF6D0A', '#34d399']} className="z-0 opacity-40" />
 
             <img
-              src="/images/sucai3/右侧栏.png"
+              src="images/sucai3/右侧栏.png"
               alt=""
               className="absolute right-[-20%] md:right-[15%] top-0 md:top-[5%] h-full w-auto object-cover z-10 opacity-80 mix-blend-multiply scale-50 md:scale-100 origin-top-right md:origin-top-right"
               style={{
@@ -565,7 +564,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               <ScrollReveal direction="up" delay={0.1}>
                 {/* Top: Large Title "嘉宾委员会" (Restored) */}
                 <img
-                  src="/images/sucai3/嘉宾委员会.png"
+                  src="images/sucai3/嘉宾委员会.png"
                   alt="Guest Committee"
                   className="h-24 md:h-20 object-contain w-auto min-w-[240px] md:min-w-0 md:w-[220px]"
                 />
@@ -576,14 +575,14 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   <div className="flex flex-col gap-1.5">
                     {/* Square (Guest Committee 2) - Larger */}
                     <img
-                      src="/images/sucai3/嘉宾委员会2.png"
+                      src="images/sucai3/嘉宾委员会2.png"
                       alt=""
                       className="w-16 h-16 object-contain"
                     />
 
                     {/* Text (Guest Committee 4) - Below Square */}
                     <img
-                      src="/images/sucai3/嘉宾委员会4.png"
+                      src="images/sucai3/嘉宾委员会4.png"
                       alt="ALL PAWS ON DECK"
                       className="w-16 h-auto object-contain opacity-60"
                     />
@@ -591,7 +590,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
                   {/* Shapes (Guest Committee 3) - Right of 2, Same Height */}
                   <img
-                    src="/images/sucai3/嘉宾委员会3.png"
+                    src="images/sucai3/嘉宾委员会3.png"
                     alt=""
                     className="h-16 w-auto object-contain"
                   />
@@ -605,7 +604,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               data-cursor-element-id="cursor-bottom-right-decoration"
             >
               <img
-                src="/images/sucai3/装饰.png"
+                src="images/sucai3/装饰.png"
                 className="h-3 md:h-4 object-contain"
                 alt="Decoration"
                 data-cursor-element-id="cursor-decoration-img"
@@ -619,7 +618,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             >
               <div className="flex items-center gap-2">
                 <img
-                  src="/images/sucai3/_ ACCESS CODE_ [RESIDENTS] ACCEPTED.png"
+                  src="images/sucai3/_ ACCESS CODE_ [RESIDENTS] ACCEPTED.png"
                   alt="ACCESS CODE"
                   className="h-2.5 md:h-3 object-contain opacity-70"
                 />
@@ -674,13 +673,13 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 <div className="flex items-center gap-2 md:gap-4 scale-75 md:scale-100 origin-center md:origin-left">
                   {/* Title */}
                   <img
-                    src="/images/sucai4/入城通行证.png"
+                    src="images/sucai4/入城通行证.png"
                     alt="Entry Pass Banner"
                     className="h-14 md:h-18 object-contain"
                   />
                   {/* Title Right Decoration */}
                   <img
-                    src="/images/sucai4/入城通行证2.png"
+                    src="images/sucai4/入城通行证2.png"
                     alt="Decoration"
                     className="h-10 md:h-14 object-contain"
                   />
@@ -695,7 +694,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     onClick={() => setView('tickets')}
                   >
                     <img
-                      src="/images/sucai4/前往票务中心按钮.png"
+                      src="images/sucai4/前往票务中心按钮.png"
                       alt="Ticket Center"
                       className="h-14 object-contain"
                     />
@@ -728,7 +727,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                       >
                         {/* Layer 0: Background Card Image */}
                         <img
-                          src={isSelected ? "/images/sucai4/选中卡片.png" : "/images/sucai4/未选中卡片.png"}
+                          src={isSelected ? "images/sucai4/选中卡片.png" : "images/sucai4/未选中卡片.png"}
                           alt="Card Background"
                           className="w-full h-auto object-contain drop-shadow-2xl"
                         />
@@ -738,7 +737,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                           {/* Image Container - Masked */}
                           <div className="w-full aspect-[4/3] relative overflow-hidden rounded-tl-[30px] md:rounded-tl-[50px]">
                             <img
-                              src="/images/sucai4/卡片内图片1.png"
+                              src="images/sucai4/卡片内图片1.png"
                               alt={item.name}
                               className="w-full h-full object-cover"
                             />
@@ -773,7 +772,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
                       {/* Footer Dot - Centered below the card */}
                       <img
-                        src={isSelected ? "/images/sucai4/被选中卡片底部效果.png" : "/images/sucai4/未被选中卡片底部效果.png"}
+                        src={isSelected ? "images/sucai4/被选中卡片底部效果.png" : "images/sucai4/未被选中卡片底部效果.png"}
                         alt="status"
                         className={`
                        object-contain transition-all duration-300 hidden md:block
@@ -797,7 +796,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Material 2 (Decoration 02) */}
             <div className="hidden md:block absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ width: '1919px' }}>
               <img
-                src="/images/sucai4/装饰块02.png"
+                src="images/sucai4/装饰块02.png"
                 alt="Decoration 02"
                 className="h-[60px] w-auto object-contain"
               />
@@ -806,7 +805,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Material 1 (Decoration 01) */}
             <div className="hidden md:block absolute bottom-[16%] left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ height: '50px', marginLeft: '-597px', marginRight: '-597px', marginTop: '-50px', marginBottom: '-50px' }}>
               <img
-                src="/images/sucai4/装饰块01.png"
+                src="images/sucai4/装饰块01.png"
                 alt="Decoration 01"
                 className="w-[120px] h-auto object-contain opacity-90"
               />
@@ -815,7 +814,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
             {/* Access Code - Bottom Right */}
             <div className="hidden md:block absolute bottom-[5%] right-[5%] z-20">
               <img
-                src="/images/sucai4/access_code_new.png"
+                src="images/sucai4/access_code_new.png"
                 alt="Access Code"
                 className="h-3 object-contain opacity-70"
               />
@@ -834,9 +833,9 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
               <div className="flex flex-col items-center md:flex-row md:items-center gap-2 md:gap-6 md:pl-[16px]">
                 {/* Title Group - Centered, hide extras on mobile */}
                 <div className="flex items-center justify-center gap-2 md:gap-3 h-auto md:h-12 shrink-0">
-                  <img src="/images/sucai5/近期动态.png" alt="Recent News" className="h-10 md:h-full w-auto object-contain" />
-                  <img src="/images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-1" />
-                  <img src="/images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[44px] w-auto object-contain self-center" />
+                  <img src="images/sucai5/近期动态.png" alt="Recent News" className="h-10 md:h-full w-auto object-contain" />
+                  <img src="images/sucai5/近期动态2.png" alt="Decoration" className="hidden md:block h-full w-auto object-contain p-1" />
+                  <img src="images/sucai5/近期动态3.png" alt="Subtitle" className="hidden md:block h-[44px] w-auto object-contain self-center" />
                 </div>
 
                 {/* Read All Button - Below Title on Mobile */}
@@ -845,7 +844,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     className="hover:scale-105 transition-transform"
                     onClick={() => setView('news')}
                   >
-                    <img src="/images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
+                    <img src="images/sucai5/查看全部快报按钮.png" alt="View All" className="h-10 md:h-12 w-auto object-contain" />
                   </button>
                 </div>
               </div>
@@ -869,7 +868,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                   <div className="relative w-full md:w-[590px] aspect-video md:h-[354px] rounded-lg overflow-hidden bg-gray-100 shadow-lg mb-2 group cursor-pointer">
                     {hasHomeNews ? (
                       <img
-                        src={activeHomeNews?.image || '/images/sucai5/暂用图.png'}
+                        src={activeHomeNews?.image || 'images/sucai5/暂用图.png'}
                         alt="News Featured"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -882,7 +881,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                     {/* Toggle Button - bottom left of image */}
                     <div className="absolute left-4 bottom-4 z-10 flex-shrink-0 w-[231px] h-[56px] hover:scale-105 transition-transform cursor-pointer">
                       <img
-                        src="/images/sucai5/左右条目切换按钮.png"
+                        src="images/sucai5/左右条目切换按钮.png"
                         alt="Toggle"
                         className="w-full h-full object-contain object-left"
                       />
@@ -907,7 +906,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
 
                   {/* Title & Description with 前面块 */}
                   <div className="hidden md:flex items-start gap-3 mt-2 w-full" style={{ maxWidth: 590 }}>
-                    <img src="/images/sucai5/前面块.png" alt="" className="w-[10px] shrink-0" style={{ height: '100%', maxHeight: 70, objectFit: 'cover', marginTop: 2 }} />
+                    <img src="images/sucai5/前面块.png" alt="" className="w-[10px] shrink-0" style={{ height: '100%', maxHeight: 70, objectFit: 'cover', marginTop: 2 }} />
                     <div className="flex-1 min-w-0">
                       <h3 className="text-xl md:text-2xl font-black text-lifurry-orange leading-tight line-clamp-2">
                         {activeHomeNews?.title || (dataLoaded ? '暂无可展示的新闻标题' : '\u00A0')}
@@ -955,7 +954,7 @@ const HomeView: React.FC<HomeViewProps> = ({ t, setView, setSelectedResident, se
                 ) : null}
                 {/* Bottom Right Decor - aligned with news items right edge */}
                 <div className="hidden md:flex justify-end mt-2">
-                  <img src="/images/sucai5/右下角小装饰.png" alt="Decoration" className="h-10 object-contain" />
+                  <img src="images/sucai5/右下角小装饰.png" alt="Decoration" className="h-10 object-contain" />
                 </div>
               </StaggerContainer>
             </div>

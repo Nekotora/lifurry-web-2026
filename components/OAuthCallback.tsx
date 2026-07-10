@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 import { oauthApi, OAuthAccount } from '../services/api';
+import { getRuntimeBasePath } from '../utils/urlHelper';
 
 interface OAuthCallbackProps {
   onSuccess: (token: string, account: OAuthAccount) => void;
@@ -120,7 +121,9 @@ const OAuthCallback: React.FC<OAuthCallbackProps> = ({ onSuccess, onError }) => 
             <h2 className="text-xl font-bold text-red-700 mb-2">登录失败</h2>
             <p className="text-red-600 mb-6">{message}</p>
             <button
-              onClick={() => window.location.href = '/'}
+              onClick={() => {
+                window.location.href = `${getRuntimeBasePath() || ''}/`;
+              }}
               className="bg-yellow-900 text-white px-8 py-3 rounded-full font-bold hover:bg-yellow-800 transition-colors"
             >
               返回首页

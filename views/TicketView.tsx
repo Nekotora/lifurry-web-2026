@@ -4,6 +4,7 @@ import { Calendar, MapPin, RefreshCw, FileText, ChevronLeft } from 'lucide-react
 import { Translations } from '../i18n';
 import { publicApi, Content } from '../services/api';
 import { safeParseJsonObject } from '../utils/safeJson';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 /* ─── Types ──────────────────────────────────────────── */
 
@@ -29,8 +30,8 @@ interface BenefitDisplay {
 
 const TIER_COLORS = ['#45c3ea', '#e059f8', '#fa9020'];
 const TIER_BADGE_COLORS = ['#45c4ea', '#e059f8', '#fa9020'];
-const TIER_BG_IMAGES = ['/images/98.png', '/images/99.png', '/images/100.png'];
-const TIER_COVER_IMAGES = ['/images/93.png', '/images/94.png', '/images/95.png'];
+const TIER_BG_IMAGES = ['images/98.png', 'images/99.png', 'images/100.png'];
+const TIER_COVER_IMAGES = ['images/93.png', 'images/94.png', 'images/95.png'];
 
 /** Map API color names to hex values */
 const BENEFIT_COLOR_MAP: Record<string, string> = {
@@ -133,7 +134,7 @@ function contentToCard(content: Content, tierIndex: number): TicketCardData {
     name: content.titleCn,
     price: metadata.price || '¥0',
     originalPrice: metadata.originalPrice,
-    image: content.image,
+    image: content.image ? normalizeImageUrl(content.image) : undefined,
     benefits: rawBenefits.length > 0 ? normalizeBenefitsFromApi(rawBenefits) : buildBenefitsForTier(tierIndex),
   };
 }
@@ -287,7 +288,7 @@ const NoticeCard: React.FC<NoticeCardProps> = React.memo(({
   onClick,
 }) => {
   const categoryColor = CATEGORY_COLORS[notice.category || '公告'] || '#df6d0a';
-  const coverImage = notice.image || '/images/96.png';
+  const coverImage = notice.image ? normalizeImageUrl(notice.image) : 'images/96.png';
 
   return (
     <motion.div
@@ -343,7 +344,7 @@ function contentToNotice(content: Content): NoticeData {
     date: dateStr,
     desc: content.contentCn || '',
     category: metadata.category || '公告',
-    image: content.image,
+    image: content.image ? normalizeImageUrl(content.image) : undefined,
   };
 }
 
@@ -434,7 +435,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
           >
             {/* Replace Gray placeholder with 896.png. Removed cropping and rounded corners. */}
             <div className="relative">
-              <img src="/images/896.png" alt="Hero Left" className="w-full h-auto object-contain" />
+              <img src="images/896.png" alt="Hero Left" className="w-full h-auto object-contain" />
             </div>
           </motion.div>
         </div>
@@ -448,7 +449,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
             className="lg:pl-[50%]"
           >
             {/* Replace Title + Date with 897.png */}
-            <img src="/images/897.png" alt="Season and Date" className="w-auto h-auto max-w-[400px]" />
+            <img src="images/897.png" alt="Season and Date" className="w-auto h-auto max-w-[400px]" />
           </motion.div>
         </div>
 
@@ -490,7 +491,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
         {/* Decorative row: Replace Cross + Quote + Year with 895.png */}
         <div className="max-w-[1200px] mx-auto px-6 mt-20 md:mt-36 relative z-[2]">
           <img
-            src="/images/895.png"
+            src="images/895.png"
             alt="Decorative Element"
             className="w-full h-auto object-contain"
           />
@@ -583,7 +584,7 @@ const TicketView: React.FC<TicketViewProps> = ({ t, onBuy }) => {
           <>
             {/* Replace SectionTitle "展会须知" with 898.png */}
             <div className="mb-8 md:mb-10">
-              <img src="/images/898.png" alt="Exhibition Notice" className="max-w-full h-auto" />
+              <img src="images/898.png" alt="Exhibition Notice" className="max-w-full h-auto" />
             </div>
 
             <div className="flex flex-col gap-4 max-w-[1024px]">

@@ -106,7 +106,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
                   <div key={idx} className={`flex items-start gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                     <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex-shrink-0 border border-gray-100">
                       {msg.role === 'model' ? (
-                        <img src="/images/yunli_correct.png" alt="Icon" className="w-full h-full object-cover" />
+                        <img src="images/yunli_correct.png" alt="Icon" className="w-full h-full object-cover" />
                       ) : userAvatar ? (
                         <img src={userAvatar} alt="User" className="w-full h-full object-cover" />
                       ) : (
@@ -142,7 +142,7 @@ const AIChat: React.FC<AIChatProps> = ({ isOpen: externalIsOpen, onToggle, hideT
                     style={{ fontFamily: '"Source Han Sans SC", "Noto Sans SC", sans-serif' }}
                   />
                   <button onClick={handleSend} className="hover:opacity-80 transition-opacity">
-                    <img src="/images/send_icon.png" alt="发送" className="w-6 h-6 object-contain" />
+                    <img src="images/send_icon.png" alt="发送" className="w-6 h-6 object-contain" />
                   </button>
                 </div>
                 <div className="text-center">

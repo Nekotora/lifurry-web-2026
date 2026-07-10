@@ -83,7 +83,7 @@ const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setView("home")}
           >
             <img
-              src="/images/logo.png"
+              src="images/logo.png"
               alt="Lifurry Logo"
               className="h-12 w-auto object-contain"
             />

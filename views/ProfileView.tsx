@@ -85,8 +85,8 @@ interface ProfileViewProps {
 
 /* ID card templates */
 const CARD_TEMPLATES = [
-  { id: 'vertical', image: '/sucai/id_card_vertical_bg.png', thumb: '/sucai/id_selector_vertical.png', label: '居民登记' },
-  { id: 'horizontal', image: '/sucai/id_card_horizontal_bg.png', thumb: '/sucai/HENGWEIXUAN.png', label: '身份证' },
+  { id: 'vertical', image: 'sucai/id_card_vertical_bg.png', thumb: 'sucai/id_selector_vertical.png', label: '居民登记' },
+  { id: 'horizontal', image: 'sucai/id_card_horizontal_bg.png', thumb: 'sucai/HENGWEIXUAN.png', label: '身份证' },
 ];
 
 const PROFILE_CONTENT_MAX_WIDTH = 820;
@@ -349,11 +349,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
   // 本地开发 mock 数据（仅 localhost）
   const IS_LOCAL = typeof window !== 'undefined' && window.location.hostname === 'localhost';
   const MOCK_ID_CARDS: V0IdCard[] = IS_LOCAL ? [
-    { id: 901, orderId: 1, accountId: 1, ticketId: 1, activityId: 1, activityName: '狸想城 2026 接触季', status: 1, name: '测试狐', ethnicity: '狐', sign: '本地测试用', banner: '/sucai/id_card_vertical_bg.png' },
+    { id: 901, orderId: 1, accountId: 1, ticketId: 1, activityId: 1, activityName: '狸想城 2026 接触季', status: 1, name: '测试狐', ethnicity: '狐', sign: '本地测试用', banner: 'sucai/id_card_vertical_bg.png' },
     { id: 902, orderId: 2, accountId: 1, ticketId: 1, activityId: 1, activityName: '狸想城 2026 接触季', status: 1, name: null, ethnicity: null, sign: null, banner: null },
   ] : [];
   const MOCK_BADGES: Badge[] = IS_LOCAL ? [
-    { id: '901', imageUrl: '/sucai/id_card_vertical_bg.png', event: '测试兽牌', year: '2026', status: 'customizable', v0Id: 901, v0Status: 1, v0Name: '测试兽牌', v0Banner: '/sucai/id_card_vertical_bg.png' },
+    { id: '901', imageUrl: 'sucai/id_card_vertical_bg.png', event: '测试兽牌', year: '2026', status: 'customizable', v0Id: 901, v0Status: 1, v0Name: '测试兽牌', v0Banner: 'sucai/id_card_vertical_bg.png' },
     { id: '902', imageUrl: '', event: '狸想城 2026 接触季', year: '2026', status: 'customizable', v0Id: 902, v0Status: 1, v0Name: null, v0Banner: null },
   ] : [];
 
@@ -644,7 +644,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 if (allIdCards.length === 0) return (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
                     <div className="flex flex-col items-center gap-3">
-                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <img src="sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
                       <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无身份证，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
@@ -661,7 +661,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                           boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)',
                         }}>
                           {isConfigured ? (<>
-                          <img src="/sucai/id_card_vertical_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                          <img src="sucai/id_card_vertical_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                           {card.banner && (
                             <img src={card.banner} alt="头像" className="absolute object-cover" style={{ top: 39, left: 59, width: 138, height: 138 }} />
                           )}
@@ -671,7 +671,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                             </span>
                           </div>
                           </>) : (
-                            <img src="/sucai/没配置.png" alt="未配置" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                            <img src="sucai/没配置.png" alt="未配置" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                           )}
                           {card.status === 1 && (
                             <div className="absolute top-2 left-2 px-2 py-0.5" style={{ backgroundColor: '#df6d0a', color: '#fff', borderRadius: 4, fontSize: 10, fontWeight: 600 }}>可定制</div>
@@ -747,7 +747,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                           {regAvatar ? (
                             <img src={regAvatar} alt="头像" className="w-full h-full object-cover" />
                           ) : (
-                            <img src="/sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
+                            <img src="sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
                           )}
                           {!idCardLocked && (
                             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
@@ -844,7 +844,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                             className="relative overflow-hidden"
                             style={{ width: 251, height: Math.round(251 * 1720 / 1228), borderRadius: 16, boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)' }}
                           >
-                            <img src="/sucai/id_card_vertical_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                            <img src="sucai/id_card_vertical_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                             {regAvatar && (
                               <img src={regAvatar} alt="头像" className="absolute object-cover" style={{ top: 39, left: 59, width: 138, height: 138 }} />
                             )}
@@ -864,7 +864,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                             className="relative overflow-hidden"
                             style={{ width: 370, height: Math.round(370 * 1200 / 1900), borderRadius: 12, boxShadow: '0 2px 5.25px rgba(0,0,0,0.25)' }}
                           >
-                            <img src="/sucai/id_card_horizontal_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                            <img src="sucai/id_card_horizontal_bg.png" alt="身份证" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                             {regAvatar && (
                               <img src={regAvatar} alt="头像" className="absolute object-cover" style={{ top: 62, left: 24, width: '22.4%', height: '36.8%', borderRadius: 4 }} />
                             )}
@@ -936,7 +936,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                         className="cursor-pointer p-0 border-none bg-transparent"
                       >
                         <img
-                          src={ticket.verified ? '/sucai/YIHEYANPIAO.png' : '/sucai/WEIHEYANPIAO.png'}
+                          src={ticket.verified ? 'sucai/YIHEYANPIAO.png' : 'sucai/WEIHEYANPIAO.png'}
                           alt={ticket.verified ? '已核验票' : '未核验票'}
                           className="w-full max-w-[672px] h-auto object-contain"
                           draggable={false}
@@ -947,7 +947,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 ) : (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
                     <div className="flex flex-col items-center gap-3">
-                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <img src="sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
                       <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无票券，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
@@ -1013,7 +1013,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                 if (badgeImages.length === 0) return (
                   <div className="min-h-[460px] flex items-center justify-center w-full">
                     <div className="flex flex-col items-center gap-3">
-                      <img src="/sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
+                      <img src="sucai/没有的资源.png" alt="" className="w-48 h-auto object-contain" />
                       <span className="text-sm"><span style={{ color: '#bdbdbd' }}>暂无兽牌，</span><span className="font-bold cursor-pointer" style={{ color: '#df6d0a' }} onClick={() => setView('tickets')}>前往购票</span></span>
                     </div>
                   </div>
@@ -1036,7 +1036,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                           {hasImage ? (
                             <img src={badge.imageUrl} alt={badge.event} className="w-full h-full object-cover" />
                           ) : (
-                            <img src="/sucai/没配置.png" alt="未配置" className="w-full h-full object-cover" />
+                            <img src="sucai/没配置.png" alt="未配置" className="w-full h-full object-cover" />
                           )}
                           <span className="absolute top-2 right-2" style={{ color: '#212121', fontFamily: 'NanoByongGyeHei, sans-serif', fontSize: 16, fontWeight: 400, WebkitTextStroke: '0.5px #fff', paintOrder: 'stroke fill' }}>狸想城</span>
                           {badge.status === 'customizable' && (
@@ -1122,7 +1122,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ t, user, setUser, setView }) 
                         {badgeRegImage ? (
                           <img src={badgeRegImage} alt="预览" className="w-full h-full object-cover" />
                         ) : (
-                          <img src="/sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
+                          <img src="sucai/id_upload_placeholder.png" alt="上传照片" className="w-full h-full object-cover" />
                         )}
                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
                           <Camera className="w-6 h-6 text-white" />

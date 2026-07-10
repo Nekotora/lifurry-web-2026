@@ -13,6 +13,7 @@ import {
   extractTextPreview,
   ContentBlock,
 } from '../components/admin/RichContentEditor';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 interface NewsViewProps {
   t: Translations;
@@ -32,7 +33,7 @@ function contentToNews(content: Content): NewsItem {
     title: content.titleCn,
     excerpt: content.contentCn || '',
     // excerpt for list is text-only preview; full contentCn kept in excerpt for detail parsing
-    image: content.image || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
+    image: content.image ? normalizeImageUrl(content.image) : 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
   };
 }
 
@@ -83,11 +84,7 @@ const NewsContentBody: React.FC<{
           <figure key={i} className="my-6">
             <div className="flex justify-center">
               <img
-                src={
-                  block.value.startsWith('http') || block.value.startsWith('/')
-                    ? block.value
-                    : `/${block.value}`
-                }
+                src={normalizeImageUrl(block.value)}
                 alt={block.caption || title}
                 className="w-full h-auto rounded-sm shadow-sm"
               />
@@ -104,7 +101,7 @@ const NewsContentBody: React.FC<{
       {!hasImageBlocks && coverImage && (
         <div className="mt-12 flex justify-center">
           <img
-            src={coverImage}
+            src={normalizeImageUrl(coverImage)}
             alt={title}
             className="max-w-full h-auto rounded-sm shadow-sm max-h-[500px] object-contain"
           />
@@ -239,7 +236,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
         <div className="absolute hidden md:block" style={{ left: '187px', top: '96px', width: '2px', bottom: '80px', borderLeft: '2px dashed #df6d0a' }} />
 
         {/* Image 90 */}
-        <img src="/images/sucai/90.png" alt="" className="absolute hidden md:block" style={{ left: '260px', top: '68px', height: '25px', width: 'auto', objectFit: 'contain', zIndex: 10 }} />
+        <img src="images/sucai/90.png" alt="" className="absolute hidden md:block" style={{ left: '260px', top: '68px', height: '25px', width: 'auto', objectFit: 'contain', zIndex: 10 }} />
       </>)}
 
       {/* Main content area - responsive padding */}
@@ -366,7 +363,7 @@ const NewsView: React.FC<NewsViewProps> = ({ t, initialSelectedNewsId }) => {
                       {/* Cover image */}
                       <div className="w-full aspect-[2.5/1] sm:aspect-[2/1] md:absolute md:left-0 md:top-0 md:w-[360px] md:h-[240px] overflow-hidden">
                         <img
-                          src={item.image}
+                          src={normalizeImageUrl(item.image)}
                           alt={item.title}
                           className="w-full h-full object-cover"
                           loading="lazy"

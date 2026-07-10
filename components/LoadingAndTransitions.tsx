@@ -13,7 +13,7 @@ export const EnhancedLoadingScreen: React.FC<EnhancedLoadingScreenProps> = ({
   isLoading,
   progress,
   message = '正在加载...',
-  logo = '/images/hero_lifurry_text.png'
+  logo = 'images/hero_lifurry_text.png'
 }) => {
   const [dots, setDots] = useState('');
 

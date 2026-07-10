@@ -7,6 +7,7 @@ import { publicApi, Content } from './api';
 import { Resident, NewsItem } from '../types';
 import { Language } from '../types';
 import { safeParseJsonObject, safeParseJson } from '../utils/safeJson';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 
 let cachedNews: NewsItem[] | null = null;
@@ -77,9 +78,7 @@ function contentToNews(content: Content): NewsItem {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&');
       
-      return decoded.startsWith('http') || decoded.startsWith('/') 
-        ? decoded 
-        : `/${decoded}`;
+      return normalizeImageUrl(decoded);
     })(),
   };
 }
@@ -120,9 +119,7 @@ function contentToGuest(content: Content): Resident {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&');
       
-      return decoded.startsWith('http') || decoded.startsWith('/') 
-        ? decoded 
-        : `/${decoded}`;
+      return normalizeImageUrl(decoded);
     })(),
     description: {
       cn: content.contentCn || '',
@@ -159,9 +156,7 @@ function contentToTicket(content: Content): TicketTier {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&');
       
-      return decoded.startsWith('http') || decoded.startsWith('/') 
-        ? decoded 
-        : `/${decoded}`;
+      return normalizeImageUrl(decoded);
     })(),
   };
 }
@@ -249,6 +244,9 @@ export async function fetchEventInfo(forceRefresh = false): Promise<EventInfo | 
     if (response.success && response.data?.metadata) {
       const parsed = safeParseJson(response.data.metadata);
       cachedEventInfo = typeof parsed === 'object' && parsed !== null ? (parsed as EventInfo) : null;
+      if (cachedEventInfo?.image) {
+        cachedEventInfo.image = normalizeImageUrl(cachedEventInfo.image);
+      }
       return cachedEventInfo;
     }
   } catch (error) {
@@ -271,6 +269,9 @@ export async function fetchHeroConfig(forceRefresh = false): Promise<HeroConfig 
     if (response.success && response.data?.metadata) {
       const parsed = safeParseJson(response.data.metadata);
       cachedHeroConfig = typeof parsed === 'object' && parsed !== null ? (parsed as HeroConfig) : null;
+      if (cachedHeroConfig?.backgroundImage) {
+        cachedHeroConfig.backgroundImage = normalizeImageUrl(cachedHeroConfig.backgroundImage);
+      }
       return cachedHeroConfig;
     }
   } catch (error) {
@@ -318,4 +319,3 @@ export function clearCache(): void {
   cachedEventInfo = null;
   cachedHeroConfig = null;
 }
-

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Wind, ExternalLink } from 'lucide-react';
 import { Resident } from '../types';
+import { normalizeImageUrl } from '../utils/urlHelper';
 
 interface ResidentModalProps {
   resident: Resident | null;
@@ -31,22 +32,7 @@ const ResidentModal: React.FC<ResidentModalProps> = ({ resident, onClose }) => {
             </button>
             <div className="w-full md:w-1/2 h-[400px] md:h-auto relative overflow-hidden">
               <img 
-                src={(() => {
-                  if (!resident.image) return '';
-                  
-                  const decoded = resident.image
-                    .replace(/&\/#x2F;/g, '//') 
-                    .replace(/&#x2F;/g, '/')
-                    .replace(/&#x27;/g, "'")
-                    .replace(/&quot;/g, '"')
-                    .replace(/&lt;/g, '<')
-                    .replace(/&gt;/g, '>')
-                    .replace(/&amp;/g, '&');
-                  
-                  return decoded.startsWith('http') || decoded.startsWith('/') 
-                    ? decoded 
-                    : `/${decoded}`;
-                })()} 
+                src={normalizeImageUrl(resident.image)}
                 alt={resident.name}
                 className="absolute inset-0 w-full h-full object-cover"
                 onError={(e) => {
@@ -87,4 +73,3 @@ const ResidentModal: React.FC<ResidentModalProps> = ({ resident, onClose }) => {
 };
 
 export default ResidentModal;
-
